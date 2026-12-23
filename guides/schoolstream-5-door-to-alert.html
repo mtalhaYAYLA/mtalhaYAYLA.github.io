@@ -80,7 +80,7 @@
         <article class="article__inner">
             <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
             <div class="l-en" lang="en">
-                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 5/5</p>
+                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 5/8</p>
                 <h1>SchoolStream 5: Did the door open? From colour to alert</h1>
                 <p class="article__lead">Where the model is not enough, find the state of a door from the colour of a few points, filter flicker and turn repeated openings into one alert.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-5-door-to-alert.svg" alt="" width="1200" height="420">
@@ -138,15 +138,15 @@ class Door:
 <h2>Exercise</h2>
 <ol><li>Set <code>hold=1</code>. The alerts in the output stay the same and only come 0.4 seconds earlier. Did the shadow at second 40 really have no effect? Look at the <code>door.opens</code> list.</li><li>What does the program say if the door stays open for 5 minutes? Nothing. Add an "open for too long" rule yourself.</li></ol>
 <p>If you are curious about the false-alarm maths behind this logic, continue with <a href="../articles/detection-to-event.html">from detection to event</a>.</p>
-<h2>End of the series</h2>
-<p>In five lessons we went from video to an alert. The next questions come from the field: <a href="../articles/deepstream-rtsp-reconnect.html">what happens when a camera drops</a>, <a href="../articles/gpu-capacity-latency.html">how many cameras one card can carry</a>, <a href="../guides/check-yolo-dataset.html">is the dataset sound</a>.</p>
+<h2>What comes next?</h2>
+<p>In five lessons we went from video to an alert, and the core of the series ends here. The next three lessons help when you build your own system: <a href="../guides/schoolstream-6-your-own-model.html">plug in your own model</a>, <a href="../guides/schoolstream-7-object-colour.html">what colour is the helmet?</a>, <a href="../guides/schoolstream-8-when-to-save.html">when should we take a photo?</a></p>
 <h2>References</h2>
 <ol><li><a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noopener">OpenCV, colour conversions</a></li></ol>
 <p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/kapi_olay_mini.py">kapi_olay_mini.py</a>, <a href="../articles/code/kapi_hsv_sim.py">kapi_hsv_sim.py</a></p>
                 </div>
             </div>
             <div class="l-tr" lang="tr">
-                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 5/5</p>
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 5/8</p>
                 <h1>SchoolStream 5: Kapı açıldı mı? Renkten uyarıya</h1>
                 <p class="article__lead">Modelin yetmediği yerde birkaç noktanın rengine bakarak kapının durumunu bulun, titremeyi süzün ve tekrarlayan açılmaları tek uyarıya çevirin.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-5-door-to-alert.svg" alt="" width="1200" height="420">
@@ -204,14 +204,14 @@ class Door:
 <h2>Alıştırma</h2>
 <ol><li><code>hold=1</code> yapın. Çıktıdaki uyarılar değişmez, yalnızca 0,4 saniye erken gelir. Peki 40. saniyedeki gölge gerçekten etkisiz mi? <code>door.opens</code> listesine bakın.</li><li>Kapı 5 dakika açık kalırsa program ne der? Hiçbir şey. "Çok uzun süre açık" kuralını siz ekleyin.</li></ol>
 <p>Bu mantığın yanlış alarm hesabını merak ediyorsanız devamı <a href="../articles/detection-to-event.html">tespitten olaya</a> yazısında.</p>
-<h2>Serinin sonu</h2>
-<p>Beş derste görüntüden uyarıya geldik. Sıradaki sorular sahadan gelir: <a href="../articles/deepstream-rtsp-reconnect.html">kamera koparsa ne olur</a>, <a href="../articles/gpu-capacity-latency.html">bir kart kaç kamera taşır</a>, <a href="../guides/check-yolo-dataset.html">veri kümesi sağlam mı</a>.</p>
+<h2>Sırada ne var?</h2>
+<p>Beş derste görüntüden uyarıya geldik; serinin temel bölümü burada biter. Sonraki üç ders kendi sisteminizi kurarken gerekir: <a href="../guides/schoolstream-6-your-own-model.html">kendi modelinizi takın</a>, <a href="../guides/schoolstream-7-object-colour.html">baret ne renk?</a>, <a href="../guides/schoolstream-8-when-to-save.html">fotoğraf ne zaman çekilsin?</a></p>
 <h2>Kaynaklar</h2>
 <ol><li><a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noopener">OpenCV, renk dönüşümleri</a></li></ol>
 <p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/kapi_olay_mini.py">kapi_olay_mini.py</a>, <a href="../articles/code/kapi_hsv_sim.py">kapi_hsv_sim.py</a></p>
                 </div>
             </div>
-            <a class="article__next" href="choose-camera-lens.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">How do you choose an industrial camera and lens? The arithmetic in five steps</span><span class="l-tr " lang="tr">Endüstriyel kamera ve lens nasıl seçilir? Beş adımda hesap</span></a>
+            <a class="article__next" href="schoolstream-6-your-own-model.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 6: Plug in your own model</span><span class="l-tr " lang="tr">SchoolStream 6: Kendi modelinizi takın</span></a>
         </article>
     </main>
 

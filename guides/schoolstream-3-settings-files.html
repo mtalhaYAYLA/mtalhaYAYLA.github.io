@@ -80,7 +80,7 @@
         <article class="article__inner">
             <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
             <div class="l-en" lang="en">
-                <p class="article__meta">23 December 2026 · 3 min read · SchoolStream 3/5</p>
+                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 3/8</p>
                 <h1>SchoolStream 3: Two settings files and the silent mistakes</h1>
                 <p class="article__lead">Your first DeepStream pipeline without code. What each line does, what each error message points to, and three settings that ruin the result without any error.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-3-settings-files.svg" alt="" width="1200" height="420">
@@ -123,12 +123,14 @@ enable=1
 type=1
 sync=0</code></pre>
 <p>Each bracket is a station: source, batching, model, drawing, output. <code>type=1</code> throws the output away instead of showing it, which suits tests on a server. To write a file use <code>type=3</code> and <code>output-file=output.mp4</code>.</p>
+<p>First copy the sample model to your own folder; you will see why in a moment:</p>
+<pre tabindex="0"><code>cp /opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx /ders/model.onnx</code></pre>
 <p>The second file describes the <strong>model</strong>, <code>schoolstream_infer.txt</code>:</p>
 <pre tabindex="0"><code>[property]
 gpu-id=0
 gie-unique-id=1
-onnx-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx
-model-engine-file=/ders/model_b1.engine
+onnx-file=/ders/model.onnx
+model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine
 labelfile-path=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/labels.txt
 num-detected-classes=4
 batch-size=1
@@ -143,13 +145,13 @@ cluster-mode=2
 pre-cluster-threshold=0.4
 nms-iou-threshold=0.5
 topk=20</code></pre>
-<ul><li><code>onnx-file</code>: the model you trained.</li><li><code>model-engine-file</code>: the version TensorRT compiles for your card. It is created on the first run; that took 5 seconds for me, and later runs read the ready file.</li><li><code>num-detected-classes</code>: number of classes in the label file.</li><li><code>net-scale-factor</code>: 1/255. Brings pixel values from 0–255 to 0–1.</li><li><code>model-color-format</code>: 0 RGB, 1 BGR.</li><li><code>network-mode</code>: 0 FP32, 1 INT8, 2 FP16.</li><li><code>interval</code>: how many frames the model skips. 0 means every frame.</li></ul>
+<ul><li><code>onnx-file</code>: the model you trained.</li><li><code>model-engine-file</code>: the version TensorRT compiles for your card. It is created on the first run, which took 6 seconds for me. DeepStream writes it next to the <code>.onnx</code> file, under a name of its own. If the path differs from that name, it compiles again at every start; that is why we copied the model to our own folder. Details in <a href="../guides/schoolstream-6-your-own-model.html">lesson 6</a>.</li><li><code>num-detected-classes</code>: number of classes in the label file.</li><li><code>net-scale-factor</code>: 1/255. Brings pixel values from 0–255 to 0–1.</li><li><code>model-color-format</code>: 0 RGB, 1 BGR.</li><li><code>network-mode</code>: 0 FP32, 1 INT8, 2 FP16.</li><li><code>interval</code>: how many frames the model skips. 0 means every frame.</li></ul>
 <p>Run it:</p>
 <pre tabindex="0"><code>deepstream-app -c schoolstream_app.txt</code></pre>
 <p>The last line should be <code>App run successful</code>.</p>
 <h2>Loud mistakes</h2>
 <p>I broke the files one at a time and noted what the program said:</p>
-<div class="article__table"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Reason</th><th scope="col">Where to look</th></tr></thead><tbody><tr><td><code>Configuration file parsing failed</code></td><td>Model settings file not found</td><td><code>config-file</code> in <code>[primary-gie]</code></td></tr><tr><td><code>NVDSINFER_CONFIG_FAILED</code></td><td>The <code>.onnx</code> file is missing</td><td>The <code>onnx-file</code> path</td></tr><tr><td><code>No such file</code></td><td>The video is missing</td><td><code>uri</code>, and its three slashes</td></tr><tr><td><code>Deserialize engine failed ... open error</code></td><td>No engine yet</td><td>Normal on the first run, wait</td></tr><tr><td>No message, <code>Segmentation fault</code></td><td>No <code>font</code> in <code>[osd]</code></td><td>Add <code>font=Serif</code></td></tr></tbody></table></div>
+<div class="article__table"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Reason</th><th scope="col">Where to look</th></tr></thead><tbody><tr><td><code>Configuration file parsing failed</code></td><td>Model settings file not found</td><td><code>config-file</code> in <code>[primary-gie]</code></td></tr><tr><td><code>NVDSINFER_CONFIG_FAILED</code></td><td>The <code>.onnx</code> file is missing</td><td>The <code>onnx-file</code> path</td></tr><tr><td><code>No such file</code></td><td>The video is missing</td><td><code>uri</code>, and its three slashes</td></tr><tr><td><code>Deserialize engine failed ... open error</code></td><td>No engine yet</td><td>Normal on the first run. If it comes at every start, the <code>model-engine-file</code> path is wrong</td></tr><tr><td>No message, <code>Segmentation fault</code></td><td>No <code>font</code> in <code>[osd]</code></td><td>Add <code>font=Serif</code></td></tr></tbody></table></div>
 <p>The last row is there because it happened to me. Setting a text size without a font crashed DeepStream 9.0 without a word of explanation. I found it by setting sections to <code>enable=0</code> one by one. This method always works: go down to the smallest version that runs, then add the parts back.</p>
 <p>When the card, driver or DeepStream version changes, delete the old <code>.engine</code> file and a new one is created. Models such as YOLO also need an extra library that reads the boxes (<code>custom-lib-path</code>); if the <code>.so</code> does not load, rebuild it inside the same container.</p>
 <h2>Silent mistakes</h2>
@@ -165,7 +167,7 @@ topk=20</code></pre>
                 </div>
             </div>
             <div class="l-tr" lang="tr">
-                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 3/5</p>
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 3/8</p>
                 <h1>SchoolStream 3: İki ayar dosyası ve sessiz hatalar</h1>
                 <p class="article__lead">Kod yazmadan ilk DeepStream hattı. Hangi satır ne yapar, hangi hata mesajı neyi gösterir ve hiç hata vermeden sonucu bozan üç ayar.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-3-settings-files.svg" alt="" width="1200" height="420">
@@ -208,12 +210,14 @@ enable=1
 type=1
 sync=0</code></pre>
 <p>Her köşeli parantez bir istasyondur: kaynak, gruplama, model, çizim, çıkış. <code>type=1</code> çıkışı ekrana vermez, atar; sunucuda deneme için uygundur. Dosyaya yazmak için <code>type=3</code> ve <code>output-file=cikti.mp4</code> kullanın.</p>
+<p>Önce örnek modeli kendi klasörünüze kopyalayın; nedenini birazdan göreceksiniz:</p>
+<pre tabindex="0"><code>cp /opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx /ders/model.onnx</code></pre>
 <p>İkinci dosya <strong>modeli</strong> anlatır, <code>schoolstream_infer.txt</code>:</p>
 <pre tabindex="0"><code>[property]
 gpu-id=0
 gie-unique-id=1
-onnx-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx
-model-engine-file=/ders/model_b1.engine
+onnx-file=/ders/model.onnx
+model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine
 labelfile-path=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/labels.txt
 num-detected-classes=4
 batch-size=1
@@ -228,13 +232,13 @@ cluster-mode=2
 pre-cluster-threshold=0.4
 nms-iou-threshold=0.5
 topk=20</code></pre>
-<ul><li><code>onnx-file</code>: eğittiğiniz model.</li><li><code>model-engine-file</code>: TensorRT'nin sizin kartınız için derlediği hâli. İlk çalıştırmada üretilir; bende 5 saniye sürdü, sonrakilerde hazır dosya okundu.</li><li><code>num-detected-classes</code>: etiket dosyasındaki sınıf sayısı.</li><li><code>net-scale-factor</code>: 1/255. Piksel değerlerini 0–255'ten 0–1'e indirir.</li><li><code>model-color-format</code>: 0 RGB, 1 BGR.</li><li><code>network-mode</code>: 0 FP32, 1 INT8, 2 FP16.</li><li><code>interval</code>: modelin kaç kare atlayacağı. 0 her kare demektir.</li></ul>
+<ul><li><code>onnx-file</code>: eğittiğiniz model.</li><li><code>model-engine-file</code>: TensorRT'nin sizin kartınız için derlediği hâli. İlk çalıştırmada üretilir ve bende 6 saniye sürdü. DeepStream bu dosyayı <code>.onnx</code>'in yanına, kendi verdiği adla yazar. Yol o adla aynı değilse her açılışta yeniden derler; modeli kendi klasörünüze kopyalamamızın nedeni bu. Ayrıntısı <a href="../guides/schoolstream-6-your-own-model.html">altıncı derste</a>.</li><li><code>num-detected-classes</code>: etiket dosyasındaki sınıf sayısı.</li><li><code>net-scale-factor</code>: 1/255. Piksel değerlerini 0–255'ten 0–1'e indirir.</li><li><code>model-color-format</code>: 0 RGB, 1 BGR.</li><li><code>network-mode</code>: 0 FP32, 1 INT8, 2 FP16.</li><li><code>interval</code>: modelin kaç kare atlayacağı. 0 her kare demektir.</li></ul>
 <p>Çalıştırın:</p>
 <pre tabindex="0"><code>deepstream-app -c schoolstream_app.txt</code></pre>
 <p>Son satır <code>App run successful</code> olmalı.</p>
 <h2>Gürültülü hatalar</h2>
 <p>Dosyaları tek tek bozdum ve ne dediğine baktım:</p>
-<div class="article__table"><table><thead><tr><th scope="col">Belirti</th><th scope="col">Neden</th><th scope="col">Nereye bakmalı</th></tr></thead><tbody><tr><td><code>Configuration file parsing failed</code></td><td>Model ayar dosyası bulunamadı</td><td><code>[primary-gie]</code> içindeki <code>config-file</code></td></tr><tr><td><code>NVDSINFER_CONFIG_FAILED</code></td><td><code>.onnx</code> dosyası yok</td><td><code>onnx-file</code> yolu</td></tr><tr><td><code>No such file</code></td><td>Video yok</td><td><code>uri</code>, başındaki üç eğik çizgi</td></tr><tr><td><code>Deserialize engine failed ... open error</code></td><td>Engine henüz yok</td><td>İlk çalıştırmada olağan, bekleyin</td></tr><tr><td>Mesaj yok, <code>Segmentation fault</code></td><td><code>[osd]</code> içinde <code>font</code> yok</td><td><code>font=Serif</code> ekleyin</td></tr></tbody></table></div>
+<div class="article__table"><table><thead><tr><th scope="col">Belirti</th><th scope="col">Neden</th><th scope="col">Nereye bakmalı</th></tr></thead><tbody><tr><td><code>Configuration file parsing failed</code></td><td>Model ayar dosyası bulunamadı</td><td><code>[primary-gie]</code> içindeki <code>config-file</code></td></tr><tr><td><code>NVDSINFER_CONFIG_FAILED</code></td><td><code>.onnx</code> dosyası yok</td><td><code>onnx-file</code> yolu</td></tr><tr><td><code>No such file</code></td><td>Video yok</td><td><code>uri</code>, başındaki üç eğik çizgi</td></tr><tr><td><code>Deserialize engine failed ... open error</code></td><td>Engine henüz yok</td><td>İlk çalıştırmada olağan. Her açılışta geliyorsa <code>model-engine-file</code> yolu yanlıştır</td></tr><tr><td>Mesaj yok, <code>Segmentation fault</code></td><td><code>[osd]</code> içinde <code>font</code> yok</td><td><code>font=Serif</code> ekleyin</td></tr></tbody></table></div>
 <p>Son satırı kendi başıma geldiği için ekledim. Yazı boyutu verip yazı tipini unutmak, DeepStream 9.0'da programı tek kelime açıklama yapmadan çökertti. Bölümleri tek tek <code>enable=0</code> yaparak buldum. Bu yöntem her zaman işler: çalışan en küçük hâle inin, sonra parça parça geri ekleyin.</p>
 <p>Kart, sürücü ya da DeepStream sürümü değiştiğinde eski <code>.engine</code> dosyasını silin, yenisi üretilir. YOLO gibi modellerde bir de kutuları okuyan ek kitaplık (<code>custom-lib-path</code>) vardır; <code>.so</code> yüklenemezse onu aynı konteynerin içinde yeniden derleyin.</p>
 <h2>Sessiz hatalar</h2>

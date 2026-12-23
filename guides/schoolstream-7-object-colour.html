@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The first idea for finding the colour inside a box never finds red. I measured why, and a short fix, on synthetic images.">
+    <title data-en="SchoolStream 7: What colour is the helmet? The trap of averaging HSV — Muhammed Talha Yayla" data-tr="SchoolStream 7: Baret ne renk? HSV ortalamasının tuzağı — Muhammed Talha Yayla">SchoolStream 7: What colour is the helmet? The trap of averaging HSV — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-7-object-colour.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-7-object-colour.html">
+    <meta property="og:title" content="SchoolStream 7: What colour is the helmet? The trap of averaging HSV">
+    <meta property="og:description" content="The first idea for finding the colour inside a box never finds red. I measured why, and a short fix, on synthetic images.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-7-object-colour.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 7: What colour is the helmet? The trap of averaging HSV", "alternativeHeadline": "SchoolStream 7: Baret ne renk? HSV ortalamasının tuzağı", "description": "The first idea for finding the colour inside a box never finds red. I measured why, and a short fix, on synthetic images.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-7-object-colour.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-7-object-colour.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=cbc94c0d" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 7/8</p>
+                <h1>SchoolStream 7: What colour is the helmet? The trap of averaging HSV</h1>
+                <p class="article__lead">The first idea for finding the colour inside a box never finds red. I measured why, and a short fix, on synthetic images.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-7-object-colour.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this lesson.</strong> The model says "helmet" and you ask "which colour?" The first calculation that comes to mind scored zero percent on a red helmet. We will see why, fix it, and then find where the fix fails too.</p></div>
+<h2>Why colour?</h2>
+<p>On many sites the colour of a helmet tells the role: visitor, contractor, foreman. You could train a class for every colour, but that needs many labels. You already have the box, so looking at the colour inside it is a cheaper first step.</p>
+<p>We use HSV for this. From lesson 5: hue (H) is which colour, saturation (S) how vivid, value (V) how bright.</p>
+<h2>First, know the scale</h2>
+<p>Most sources give hue from 0 to 360 degrees. OpenCV halves it to fit one byte. I took this table from <code>cv2.cvtColor</code>, not from memory:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Colour</th><th scope="col">0–360 scale</th><th scope="col">OpenCV (0–179)</th></tr></thead><tbody><tr><td>Red</td><td>0</td><td>0</td></tr><tr><td>Yellow</td><td>60</td><td>30</td></tr><tr><td>Green</td><td>120</td><td>60</td></tr><tr><td>Blue</td><td>240</td><td>120</td></tr></tbody></table></div>
+<p>A threshold copied from the internet as "yellow is 60" finds green in OpenCV. There is no error message, only the wrong helmet.</p>
+<h2>First try: The average of the box</h2>
+<pre tabindex="0"><code>hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+h = hsv[:, :, 0].mean()</code></pre>
+<p>I generated helmets in five colours, under three lights, in front of pale backgrounds with random hues, 400 times each. This method did not find the red helmet <strong>even once, under any light</strong>.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" role="img" aria-label="Hues of a red helmet" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="290" rx="8" fill="#160033"/><defs><linearGradient id="ton"><stop offset="0.000" stop-color="hsl(0 90% 50%)"/><stop offset="0.083" stop-color="hsl(30 90% 50%)"/><stop offset="0.167" stop-color="hsl(60 90% 50%)"/><stop offset="0.250" stop-color="hsl(90 90% 50%)"/><stop offset="0.333" stop-color="hsl(120 90% 50%)"/><stop offset="0.417" stop-color="hsl(150 90% 50%)"/><stop offset="0.500" stop-color="hsl(180 90% 50%)"/><stop offset="0.583" stop-color="hsl(210 90% 50%)"/><stop offset="0.667" stop-color="hsl(240 90% 50%)"/><stop offset="0.750" stop-color="hsl(270 90% 50%)"/><stop offset="0.833" stop-color="hsl(300 90% 50%)"/><stop offset="0.917" stop-color="hsl(330 90% 50%)"/><stop offset="1.000" stop-color="hsl(360 90% 50%)"/></linearGradient></defs><rect x="50" y="200" width="580" height="22" rx="4" fill="url(#ton)"/><text x="50.0" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="147.2" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">30</text><text x="244.4" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">60</text><text x="341.6" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">90</text><text x="438.8" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">120</text><text x="536.0" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">150</text><text x="630.0" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">179</text><rect x="50" y="68.0" width="26" height="122.0" rx="3" fill="#e5383b"/><rect x="610" y="102.0" width="20" height="88.0" rx="3" fill="#e5383b"/><text x="86.0" y="88.0" font-size="18" text-anchor="start" fill="#ffffff" font-weight="700">58%</text><text x="600.0" y="118.0" font-size="18" text-anchor="end" fill="#ffffff" font-weight="700">42%</text><text x="86.0" y="108.0" font-size="15" text-anchor="start" fill="#c4bfd2">red</text><text x="600.0" y="138.0" font-size="15" text-anchor="end" fill="#c4bfd2">red</text><path d="M294.3 92V198" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6 5"/><text x="294.3" y="60.0" font-size="18" text-anchor="middle" fill="#ffffff" font-weight="700">average 75</text><text x="294.3" y="81.0" font-size="15" text-anchor="middle" fill="#c4bfd2">green, but no pixels here</text><text x="340.0" y="274.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Hue (OpenCV, 0–179)</text></svg></div><figcaption><strong>Figure 1.</strong> Hues in the middle of a red helmet. The average falls where there is not a single pixel.</figcaption></figure>
+<p>Hue is a circle and red sits exactly at the seam. 58% of the pixels came out next to 0 and 42% next to 179. Both are red, but their plain average is 75, and 75 is green. It is like averaging 11 pm and 1 am and getting noon.</p>
+<h2>Second problem: The box is a rectangle, not a helmet</h2>
+<p>The corners contain background, and it pulls the average. In normal light the yellow helmet was found 0.2% of the time with the average of the whole box and 100% with the middle only.</p>
+<h2>The fix: Vote, do not average</h2>
+<pre tabindex="0"><code>def colour(crop):
+    # 1) drop the edges
+    h, w = crop.shape[:2]
+    mid = crop[h//4:3*h//4, w//4:3*w//4]
+    p = cv2.cvtColor(mid, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    # 2) colourless and dark pixels do not vote
+    vivid = p[(p[:, 1] &gt; 60) &amp; (p[:, 2] &gt; 40)]
+    if len(vivid) &lt; len(p) / 2: return &#x27;white&#x27;
+    # 3) every pixel votes for one colour
+    votes = [name(x) for x in vivid[:, 0]]
+    return max(set(votes), key=votes.count)
+
+def name(h):
+    if h &lt; 10 or h &gt;= 165: return &#x27;red&#x27;    # red is at both ends
+    if h &lt; 40: return &#x27;yellow&#x27;
+    if h &lt; 85: return &#x27;green&#x27;
+    return &#x27;blue&#x27; if h &lt; 130 else &#x27;other&#x27;</code></pre>
+<p>How often each method was right, averaged over the three lights:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Helmet</th><th scope="col">Whole box, average</th><th scope="col">Middle, average</th><th scope="col">Middle, vote</th></tr></thead><tbody><tr><td>Red</td><td>0%</td><td>0%</td><td>100%</td></tr><tr><td>Yellow</td><td>33%</td><td>100%</td><td>100%</td></tr><tr><td>Green</td><td>86%</td><td>100%</td><td>100%</td></tr><tr><td>Blue</td><td>60%</td><td>100%</td><td>100%</td></tr><tr><td>White</td><td>67%</td><td>67%</td><td>67%</td></tr></tbody></table></div>
+<p>Do not be fooled by the 100s: these are clean, synthetic images. The table compares the methods with each other, it does not tell you the success rate in the field.</p>
+<h2>Where the fix is not enough</h2>
+<p>Look at the white row. In yellowish light none of the three methods found the white helmet <strong>at all</strong>; they all said "yellow". The program is right, because in that light the pixels really are yellow. We know it is white from the rest of the room, and that information is not inside a small box.</p>
+<p>What you can do:</p>
+<ul><li>Turn off the camera's automatic white balance and fix it for the light on site.</li><li>Pick a surface of known colour in the image (a white wall, a line) and correct the colours from it.</li><li>If you must separate similar colours, train them as classes.</li></ul>
+<h2>Where does it go in the pipeline?</h2>
+<p>To look at colour the frame must come down to RAM, and that is expensive. Do it <strong>a few times per object</strong>, not in every frame: keep the result while the track number stays the same and take the majority of three looks. A helmet does not change colour while walking.</p>
+<p>The box can extend outside the image. Limit the coordinates before cutting; a negative start gives no error in NumPy, it counts from the end of the array and returns an empty or unrelated piece.</p>
+<h2>Exercise</h2>
+<p>In the script change <code>red</code> from <code>(0, 200, 190)</code> to <code>(5, 200, 190)</code>. Does the averaging method suddenly recover? If it does, explain in one sentence why it still cannot be trusted.</p>
+<p>In the last lesson we save what we found: <a href="../guides/schoolstream-8-when-to-save.html">when should we take a photo?</a></p>
+<h2>References</h2>
+<ol><li><a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noopener">OpenCV, colour conversions</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/renk_sim.py">renk_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 7/8</p>
+                <h1>SchoolStream 7: Baret ne renk? HSV ortalamasının tuzağı</h1>
+                <p class="article__lead">Kutunun içindeki rengi bulmanın akla ilk gelen yolu kırmızıyı hiç bulamıyor. Nedenini ve kısa çözümünü yapay görüntülerle ölçtüm.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-7-object-colour.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu derste.</strong> Model "baret" diyor, siz "hangi renk?" diye soruyorsunuz. Akla ilk gelen hesap kırmızı barette yüzde sıfır başarı verdi. Neden böyle olduğunu görüp düzelteceğiz, sonra çözümün de çalışmadığı yeri bulacağız.</p></div>
+<h2>Neden renk?</h2>
+<p>Birçok sahada baret rengi görev anlatır: ziyaretçi, taşeron, usta. Her renk için ayrı sınıf eğitmek mümkündür ama çok etiket ister. Kutu zaten elinizde olduğuna göre içindeki renge bakmak daha ucuz bir ilk adımdır.</p>
+<p>Bunun için HSV kullanılır. Beşinci dersten hatırlayın: ton (H) hangi renk, doygunluk (S) ne kadar canlı, parlaklık (V) ne kadar aydınlık.</p>
+<h2>Önce ölçeği doğru bilin</h2>
+<p>Çoğu kaynak tonu 0–360 derece verir. OpenCV bunu tek bayta sığdırmak için ikiye böler. Tabloyu ezberden değil, <code>cv2.cvtColor</code> ile çıkardım:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Renk</th><th scope="col">0–360 ölçeği</th><th scope="col">OpenCV (0–179)</th></tr></thead><tbody><tr><td>Kırmızı</td><td>0</td><td>0</td></tr><tr><td>Sarı</td><td>60</td><td>30</td></tr><tr><td>Yeşil</td><td>120</td><td>60</td></tr><tr><td>Mavi</td><td>240</td><td>120</td></tr></tbody></table></div>
+<p>İnternetten "sarı 60'tır" diye kopyalanan bir eşik OpenCV'de yeşili bulur. Hata mesajı yoktur, yalnızca yanlış baret vardır.</p>
+<h2>İlk deneme: Kutunun ortalaması</h2>
+<pre tabindex="0"><code>hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
+h = hsv[:, :, 0].mean()</code></pre>
+<p>Beş renkte bareti, üç ışıkta, rastgele tonlu soluk zeminler önünde 400'er kez ürettim. Bu yöntem kırmızı bareti <strong>hiçbir ışıkta, bir kez bile</strong> bulamadı.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" role="img" aria-label="Kırmızı baretin tonları" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="290" rx="8" fill="#160033"/><defs><linearGradient id="ton"><stop offset="0.000" stop-color="hsl(0 90% 50%)"/><stop offset="0.083" stop-color="hsl(30 90% 50%)"/><stop offset="0.167" stop-color="hsl(60 90% 50%)"/><stop offset="0.250" stop-color="hsl(90 90% 50%)"/><stop offset="0.333" stop-color="hsl(120 90% 50%)"/><stop offset="0.417" stop-color="hsl(150 90% 50%)"/><stop offset="0.500" stop-color="hsl(180 90% 50%)"/><stop offset="0.583" stop-color="hsl(210 90% 50%)"/><stop offset="0.667" stop-color="hsl(240 90% 50%)"/><stop offset="0.750" stop-color="hsl(270 90% 50%)"/><stop offset="0.833" stop-color="hsl(300 90% 50%)"/><stop offset="0.917" stop-color="hsl(330 90% 50%)"/><stop offset="1.000" stop-color="hsl(360 90% 50%)"/></linearGradient></defs><rect x="50" y="200" width="580" height="22" rx="4" fill="url(#ton)"/><text x="50.0" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="147.2" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">30</text><text x="244.4" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">60</text><text x="341.6" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">90</text><text x="438.8" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">120</text><text x="536.0" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">150</text><text x="630.0" y="244.0" font-size="14" text-anchor="middle" fill="#c4bfd2">179</text><rect x="50" y="68.0" width="26" height="122.0" rx="3" fill="#e5383b"/><rect x="610" y="102.0" width="20" height="88.0" rx="3" fill="#e5383b"/><text x="86.0" y="88.0" font-size="18" text-anchor="start" fill="#ffffff" font-weight="700">%58</text><text x="600.0" y="118.0" font-size="18" text-anchor="end" fill="#ffffff" font-weight="700">%42</text><text x="86.0" y="108.0" font-size="15" text-anchor="start" fill="#c4bfd2">kırmızı</text><text x="600.0" y="138.0" font-size="15" text-anchor="end" fill="#c4bfd2">kırmızı</text><path d="M294.3 92V198" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="6 5"/><text x="294.3" y="60.0" font-size="18" text-anchor="middle" fill="#ffffff" font-weight="700">ortalama 75</text><text x="294.3" y="81.0" font-size="15" text-anchor="middle" fill="#c4bfd2">yeşil, ama burada piksel yok</text><text x="340.0" y="274.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Ton (OpenCV, 0–179)</text></svg></div><figcaption><strong>Şekil 1.</strong> Kırmızı bir baretin orta bölgesindeki tonlar. Ortalama, hiçbir pikselin bulunmadığı bir yere düşüyor.</figcaption></figure>
+<p>Ton bir çemberdir ve kırmızı tam ek yerindedir. Piksellerin %58'i 0'ın yanında, %42'si 179'un yanında çıktı. İkisi de kırmızıdır, ama düz ortalamaları 75 eder ve 75 yeşildir. Gece 23 ile sabah 1'in ortalamasını "öğlen 12" bulmak gibi.</p>
+<h2>İkinci sorun: Kutu bareti değil, dikdörtgeni verir</h2>
+<p>Köşelerde zemin vardır. Zemin sarı değilse bile ortalamayı çeker: normal ışıkta sarı baret bütün kutunun ortalamasıyla %0,2, yalnızca orta bölgeyle %100 doğru bulundu.</p>
+<h2>Çözüm: Ortalama değil, oylama</h2>
+<pre tabindex="0"><code>def colour(crop):
+    # 1) kenarlari at
+    h, w = crop.shape[:2]
+    mid = crop[h//4:3*h//4, w//4:3*w//4]
+    p = cv2.cvtColor(mid, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    # 2) renksiz ve karanlik pikseller oy vermez
+    vivid = p[(p[:, 1] &gt; 60) &amp; (p[:, 2] &gt; 40)]
+    if len(vivid) &lt; len(p) / 2: return &#x27;white&#x27;
+    # 3) her piksel bir renge oy verir
+    votes = [name(x) for x in vivid[:, 0]]
+    return max(set(votes), key=votes.count)
+
+def name(h):
+    if h &lt; 10 or h &gt;= 165: return &#x27;red&#x27;    # kirmizi iki uctadir
+    if h &lt; 40: return &#x27;yellow&#x27;
+    if h &lt; 85: return &#x27;green&#x27;
+    return &#x27;blue&#x27; if h &lt; 130 else &#x27;other&#x27;</code></pre>
+<p>Üç yöntemin doğru bulma oranı, üç ışığın ortalaması:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Baret</th><th scope="col">Bütün kutu, ortalama</th><th scope="col">Orta bölge, ortalama</th><th scope="col">Orta bölge, oylama</th></tr></thead><tbody><tr><td>Kırmızı</td><td>%0</td><td>%0</td><td>%100</td></tr><tr><td>Sarı</td><td>%33</td><td>%100</td><td>%100</td></tr><tr><td>Yeşil</td><td>%86</td><td>%100</td><td>%100</td></tr><tr><td>Mavi</td><td>%60</td><td>%100</td><td>%100</td></tr><tr><td>Beyaz</td><td>%67</td><td>%67</td><td>%67</td></tr></tbody></table></div>
+<p>%100'lere aldanmayın: bunlar temiz, yapay görüntüler. Tablo yöntemleri birbiriyle karşılaştırır, sahadaki başarıyı söylemez.</p>
+<h2>Çözümün de yetmediği yer</h2>
+<p>Beyaz satırına bakın. Sarımsı ışıkta üç yöntem de beyaz bareti <strong>hiç</strong> bulamadı; hepsi "sarı" dedi. Program haklıdır, çünkü o ışıkta pikseller gerçekten sarıdır. Biz beyaz olduğunu odanın geri kalanından anlarız, küçük bir kutunun içinde bu bilgi yoktur.</p>
+<p>Yapılabilecekler:</p>
+<ul><li>Kameranın otomatik beyaz ayarını kapatıp sahadaki ışığa göre sabitleyin.</li><li>Görüntüde rengi bilinen bir yüzey (beyaz duvar, çizgi) seçip renkleri ona göre düzeltin.</li><li>Birbirine yakın renkleri ayırmanız şartsa sınıf olarak eğitin.</li></ul>
+<h2>Hatta nereye konur?</h2>
+<p>Renge bakmak için kare RAM'e inmelidir ve bu pahalıdır. Her karede değil, <strong>nesne başına birkaç kez</strong> bakın: takip numarası aynı kaldıkça sonucu saklayın, üç bakışın çoğunluğunu alın. Bir baret yürürken renk değiştirmez.</p>
+<p>Kutu görüntünün dışına taşabilir. Kesmeden önce koordinatları sınırlayın; negatif bir başlangıç NumPy'da hata vermez, dizinin sonundan sayar ve boş ya da alakasız bir parça döndürür.</p>
+<h2>Alıştırma</h2>
+<p>Betikteki <code>red</code> rengini <code>(0, 200, 190)</code> yerine <code>(5, 200, 190)</code> yapın. Ortalama yöntemi birden düzelir mi? Düzelirse neden hâlâ güvenilmez olduğunu bir cümleyle açıklayın.</p>
+<p>Son derste bulduğumuzu kaydediyoruz: <a href="../guides/schoolstream-8-when-to-save.html">fotoğraf ne zaman çekilsin?</a></p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noopener">OpenCV, renk dönüşümleri</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/renk_sim.py">renk_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-8-when-to-save.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 8: When should we take a photo?</span><span class="l-tr " lang="tr">SchoolStream 8: Fotoğraf ne zaman çekilsin?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=4a435302"></script>
+</body>
+
+</html>

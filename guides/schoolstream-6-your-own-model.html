@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="How do you change the model without breaking the pipeline? A silent label mistake, a file path that costs 6 seconds at every start, and a small check that catches both.">
+    <title data-en="SchoolStream 6: Plug in your own model — Muhammed Talha Yayla" data-tr="SchoolStream 6: Kendi modelinizi takın — Muhammed Talha Yayla">SchoolStream 6: Plug in your own model — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-6-your-own-model.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-6-your-own-model.html">
+    <meta property="og:title" content="SchoolStream 6: Plug in your own model">
+    <meta property="og:description" content="How do you change the model without breaking the pipeline? A silent label mistake, a file path that costs 6 seconds at every start, and a small check that catches both.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-6-your-own-model.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 6: Plug in your own model", "alternativeHeadline": "SchoolStream 6: Kendi modelinizi takın", "description": "How do you change the model without breaking the pipeline? A silent label mistake, a file path that costs 6 seconds at every start, and a small check that catches both.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-6-your-own-model.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-6-your-own-model.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=cbc94c0d" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · SchoolStream 6/8</p>
+                <h1>SchoolStream 6: Plug in your own model</h1>
+                <p class="article__lead">How do you change the model without breaking the pipeline? A silent label mistake, a file path that costs 6 seconds at every start, and a small check that catches both.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-6-your-own-model.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this lesson.</strong> We replace the sample model with your own. Copying the files is the easy part. The hard part is changing four places that must agree, all at once. I made the mistakes one by one in DeepStream 9.0; the most dangerous one gave no message at all.</p></div>
+<h2>Four places that must agree</h2>
+<p>Imagine turning a pipeline that finds hard hats into one that finds doors. The model knows four classes: <code>door</code>, <code>hinged</code>, <code>knob</code>, <code>lever</code>.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Place</th><th scope="col">What it says</th><th scope="col">What it must match</th></tr></thead><tbody><tr><td>Model (<code>.onnx</code>)</td><td>Class 0, 1, 2, 3</td><td>The order used in training</td></tr><tr><td><code>labels.txt</code></td><td>One name per line</td><td>The order in the model</td></tr><tr><td><code>num-detected-classes</code></td><td>Number of classes</td><td>The number of lines</td></tr><tr><td>Your application's class list</td><td>Number and name</td><td><code>labels.txt</code></td></tr></tbody></table></div>
+<p>The model knows no names, it only gives numbers. The fact that "zero is a door" lives in the <code>data.yaml</code> file you trained with. Copy the list from there, not from memory.</p>
+<h2>Step 1: Export the model</h2>
+<pre tabindex="0"><code>from ultralytics import YOLO
+model = YOLO(&#x27;best.pt&#x27;)
+print(model.names)
+# {0: &#x27;door&#x27;, 1: &#x27;hinged&#x27;, 2: &#x27;knob&#x27;, 3: &#x27;lever&#x27;}
+model.export(format=&#x27;onnx&#x27;)</code></pre>
+<p>The <code>names</code> line is the source of the order. DeepStream cannot read YOLO output by itself; it needs an extra library that decodes the boxes (<code>custom-lib-path</code>), and often the export is done with that library's own script too. <a href="https://github.com/marcoslucianops/DeepStream-Yolo" target="_blank" rel="noopener">DeepStream-Yolo</a> is a widely used open source project for this.</p>
+<h2>Step 2: Break the labels and look</h2>
+<p>I took the sample model and video from lesson 3 and broke the label file on purpose:</p>
+<div class="article__table"><table><thead><tr><th scope="col">What I did</th><th scope="col">Result</th><th scope="col">Message</th></tr></thead><tbody><tr><td>Nothing</td><td>21,481 <code>car</code>, 33 <code>bicycle</code></td><td>none</td></tr><tr><td>Swapped the first two lines</td><td>21,486 <strong><code>bicycle</code></strong>, 32 <code>car</code></td><td><strong>none</strong></td></tr><tr><td>Added a blank line in between</td><td>Correct</td><td>none</td></tr><tr><td>Deleted the last line</td><td>Correct</td><td>none</td></tr></tbody></table></div>
+<p>The second row is the real danger: every car became a bicycle and the program finished successfully. DeepStream skips the blank line. Deleting the last line also looked harmless, but only because that class never appears in this video. The mistake would have surfaced at the first road sign.</p>
+<p>The rule that follows: <strong>a mistake you cannot see does not mean the settings are right.</strong> Keep a short test video with at least one example of every class.</p>
+<h2>Step 3: Where the compiled file goes</h2>
+<p>TensorRT compiles the model for your card and writes an <code>.engine</code> file. I was surprised when I checked where: <strong>not</strong> to the path I wrote in <code>model-engine-file</code>, but next to the <code>.onnx</code> file, under a name of its own:</p>
+<pre tabindex="0"><code>model.onnx_b1_gpu0_fp16.engine</code></pre>
+<p><code>b1</code> is the batch size, <code>gpu0</code> the card and <code>fp16</code> the precision. If the path in the settings differs from this name, the file counts as "missing" at every start and the model is compiled again. The program still works, it just always starts late.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 100" role="img" aria-label="Total time" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="100" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Wrong path, every start</text><path d="M250 24h306.0q4 0 4 4v12q0 4 -4 4h-306.0z" fill="#e0663a"><title>Wrong path, every start</title></path><text x="568.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">7.1 s</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Right path, ready file</text><path d="M250 62h39.7q4 0 4 4v12q0 4 -4 4h-39.7z" fill="#009dc0"><title>Right path, ready file</title></path><text x="301.7" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1.0 s</text></svg></div><figcaption><strong>Figure 1.</strong> Time to process the same 48-second video from start to finish, including start-up. A small model; compiling a large one can take minutes.</figcaption></figure>
+<p>The correct setting:</p>
+<pre tabindex="0"><code>onnx-file=/ders/model.onnx
+model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine</code></pre>
+<p>The folder must be writable and permanent. If it is a path inside the container, the compiled file disappears when the container is removed.</p>
+<h2>Step 4: When the number of cameras changes</h2>
+<p><code>batch-size</code> is how many frames the model gets at once; it is usually set to the number of cameras. I made the two disagree:</p>
+<ul><li><strong>A file for 1, with 4 cameras:</strong> the warning <code>Backend has maxBatchSize 1 whereas 4 has been requested</code> appeared and the model was compiled again. As long as the path points to the old file, this repeats at every start.</li><li><strong>A file for 4, with 1 camera:</strong> it was read without trouble and started at once.</li></ul>
+<p>So a large file can do the work of a small one, but not the other way round. In a system where cameras come and go, build the file name from the camera count instead of typing it.</p>
+<p>Then there is zero. When the camera list comes back empty because of a network error, the line that divides the screen between cameras tries to divide by zero and the application closes with <code>float division by zero</code>. The message never mentions a camera. If the list is empty, stop there and write "camera list is empty".</p>
+<h2>Step 5: Leave the check to the machine</h2>
+<p>Comparing four places by eye works once, not the tenth time. <a href="https://github.com/mtalhaYAYLA/mtalhaYAYLA.github.io/blob/main/articles/code/model_kontrol.py" target="_blank" rel="noopener">model_kontrol.py</a> does it in seconds:</p>
+<pre tabindex="0"><code>python3 model_kontrol.py infer.txt classes.json 2</code></pre>
+<p>Its output for a label file with a changed order (<code>sinif</code> means class):</p>
+<pre tabindex="0"><code>sinif 1: labels=knob, json=hinged
+sinif 2: labels=hinged, json=knob</code></pre>
+<p>If it finds a problem it exits with an error code; put it on the first line of your start script and the application never starts with settings that disagree.</p>
+<p>It has one limit: the script compares the files with each other and does not know what is inside the model. If every file carries the same wrong order, it says "OK". Only the test video catches that.</p>
+<h2>Exercise</h2>
+<p>Copy the label file used by <code>schoolstream_infer.txt</code> in lesson 3, swap two lines and run the pipeline. Then look at the same files with <code>model_kontrol.py</code>.</p>
+<p>In the next lesson we look inside the box: <a href="../guides/schoolstream-7-object-colour.html">what colour is the helmet?</a></p>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvinfer.html" target="_blank" rel="noopener">NVIDIA, Gst-nvinfer settings</a></li><li><a href="https://docs.ultralytics.com/modes/export/" target="_blank" rel="noopener">Ultralytics, model export</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/model_kontrol.py">model_kontrol.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 6/8</p>
+                <h1>SchoolStream 6: Kendi modelinizi takın</h1>
+                <p class="article__lead">Yeni bir model hattı bozmadan nasıl değişir? Sessiz kalan etiket hatası, her açılışta 6 saniye yiyen dosya yolu ve ikisini de yakalayan küçük bir kontrol.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-6-your-own-model.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu derste.</strong> Hazır modelin yerine kendi modelinizi koyacağız. Dosyaları kopyalamak kolay kısmı. Zor kısmı, birbirini tutması gereken dört yeri aynı anda değiştirmek. Hataları DeepStream 9.0'da tek tek yaptım; en tehlikelisi hiç mesaj vermedi.</p></div>
+<h2>Birbirini tutması gereken dört yer</h2>
+<p>Baret tanıyan bir hattı kapı tanıyacak hâle getirdiğinizi düşünün. Model dört sınıf bilsin: <code>door</code>, <code>hinged</code>, <code>knob</code>, <code>lever</code>.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Yer</th><th scope="col">Ne söyler</th><th scope="col">Neyle aynı olmalı</th></tr></thead><tbody><tr><td>Model (<code>.onnx</code>)</td><td>Sınıf 0, 1, 2, 3</td><td>Eğitimdeki sırayla</td></tr><tr><td><code>labels.txt</code></td><td>Her satır bir ad</td><td>Modelin sırasıyla</td></tr><tr><td><code>num-detected-classes</code></td><td>Sınıf sayısı</td><td>Satır sayısıyla</td></tr><tr><td>Uygulamanızın sınıf listesi</td><td>Numara ve ad</td><td><code>labels.txt</code> ile</td></tr></tbody></table></div>
+<p>Model ad bilmez, yalnızca numara verir. "Sıfır numara kapıdır" bilgisi eğitimde kullandığınız <code>data.yaml</code> dosyasındadır. Listeyi hafızadan değil, oradan kopyalayın.</p>
+<h2>1. Adım: Modeli dışa aktarın</h2>
+<pre tabindex="0"><code>from ultralytics import YOLO
+model = YOLO(&#x27;best.pt&#x27;)
+print(model.names)
+# {0: &#x27;door&#x27;, 1: &#x27;hinged&#x27;, 2: &#x27;knob&#x27;, 3: &#x27;lever&#x27;}
+model.export(format=&#x27;onnx&#x27;)</code></pre>
+<p><code>names</code> satırı sıranın kaynağıdır. YOLO çıktısını DeepStream kendiliğinden okuyamaz; kutuları çözen ek bir kitaplık (<code>custom-lib-path</code>) gerekir ve çoğu zaman dışa aktarma da o kitaplığın kendi betiğiyle yapılır. <a href="https://github.com/marcoslucianops/DeepStream-Yolo" target="_blank" rel="noopener">DeepStream-Yolo</a> bunun için yaygın kullanılan açık kaynak bir projedir.</p>
+<h2>2. Adım: Etiketleri bozup bakalım</h2>
+<p>Üçüncü dersteki örnek modeli ve videoyu aldım, etiket dosyasını bilerek bozdum:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Yaptığım</th><th scope="col">Sonuç</th><th scope="col">Mesaj</th></tr></thead><tbody><tr><td>Hiçbir şey</td><td>21.481 <code>car</code>, 33 <code>bicycle</code></td><td>yok</td></tr><tr><td>İlk iki satırın yerini değiştirdim</td><td>21.486 <strong><code>bicycle</code></strong>, 32 <code>car</code></td><td><strong>yok</strong></td></tr><tr><td>Araya boş satır koydum</td><td>Doğru</td><td>yok</td></tr><tr><td>Son satırı sildim</td><td>Doğru</td><td>yok</td></tr></tbody></table></div>
+<p>İkinci satır asıl tehlikedir: bütün arabalar bisiklet oldu, program başarıyla bitti. Boş satırı DeepStream atlıyor. Son satırı silmek de zararsız göründü, ama yalnızca o sınıf bu videoda hiç geçmediği için. Hata ilk tabelada ortaya çıkardı.</p>
+<p>Buradan çıkan kural: <strong>bir hatanın görünmemesi, ayarın doğru olduğu anlamına gelmez.</strong> Her sınıftan en az bir örnek içeren kısa bir deneme videosu saklayın.</p>
+<h2>3. Adım: Derlenen dosyanın yeri</h2>
+<p>TensorRT modeli sizin kartınız için derler ve <code>.engine</code> dosyasına yazar. Bu dosyayı hangi yola yazdığını ölçtüğümde şaşırdım: <code>model-engine-file</code> satırına yazdığım yere <strong>değil</strong>, <code>.onnx</code> dosyasının yanına, kendi verdiği adla kaydediyor:</p>
+<pre tabindex="0"><code>model.onnx_b1_gpu0_fp16.engine</code></pre>
+<p><code>b1</code> grup boyutu, <code>gpu0</code> kart, <code>fp16</code> hassasiyettir. Ayardaki yol bu adla aynı değilse dosya her açılışta "yok" sayılır ve model yeniden derlenir. Program yine çalışır, yalnızca hep geç açılır.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 100" role="img" aria-label="Toplam süre" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="100" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Yol yanlış, her açılış</text><path d="M250 24h306.0q4 0 4 4v12q0 4 -4 4h-306.0z" fill="#e0663a"><title>Yol yanlış, her açılış</title></path><text x="568.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">7,1 sn</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Yol doğru, hazır dosya</text><path d="M250 62h39.7q4 0 4 4v12q0 4 -4 4h-39.7z" fill="#009dc0"><title>Yol doğru, hazır dosya</title></path><text x="301.7" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1,0 sn</text></svg></div><figcaption><strong>Şekil 1.</strong> Aynı 48 saniyelik videonun baştan sona işlenme süresi, açılış dâhil. Küçük bir model; büyüklerde derleme dakikalar sürebilir.</figcaption></figure>
+<p>Doğru ayar:</p>
+<pre tabindex="0"><code>onnx-file=/ders/model.onnx
+model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine</code></pre>
+<p>Klasör yazılabilir ve kalıcı olmalı. Container içinde kalan bir yola yazılırsa, container silinince derlenen dosya da gider.</p>
+<h2>4. Adım: Kamera sayısı değişince</h2>
+<p><code>batch-size</code>, modele aynı anda kaç kare verileceğidir; genelde kamera sayısına eşitlenir. İkisini uyuşmaz hâle getirip baktım:</p>
+<ul><li><strong>1'lik dosya, 4 kamera:</strong> <code>Backend has maxBatchSize 1 whereas 4 has been requested</code> uyarısı geldi, model yeniden derlendi. Yol eski dosyayı gösterdiği sürece bu her açılışta yinelenir.</li><li><strong>4'lük dosya, 1 kamera:</strong> Sorunsuz okundu, hemen açıldı.</li></ul>
+<p>Yani büyük dosya küçüğün işini görür, tersi olmaz. Kamera ekleyip çıkaran bir sistemde dosya adını elle yazmak yerine kamera sayısından üretin.</p>
+<p>Bir de sıfır var. Kamera listesi bir ağ hatası yüzünden boş geldiğinde, ekranı kameralara bölen satır sıfıra bölmeye kalkar ve uygulama <code>float division by zero</code> ile kapanır. Bu mesaj kameradan hiç söz etmez. Liste boşsa orada durun ve "kamera listesi boş" yazın.</p>
+<h2>5. Adım: Kontrolü makineye bırakın</h2>
+<p>Dört yeri gözle karşılaştırmak bir kez işler, onuncuda işlemez. <a href="https://github.com/mtalhaYAYLA/mtalhaYAYLA.github.io/blob/main/articles/code/model_kontrol.py" target="_blank" rel="noopener">model_kontrol.py</a> bunu saniyeler içinde yapar:</p>
+<pre tabindex="0"><code>python3 model_kontrol.py infer.txt siniflar.json 2</code></pre>
+<p>Sırası değişmiş bir etiket dosyasında çıktısı:</p>
+<pre tabindex="0"><code>sinif 1: labels=knob, json=hinged
+sinif 2: labels=hinged, json=knob</code></pre>
+<p>Sorun bulursa hata koduyla çıkar; açılış betiğinin ilk satırına koyarsanız uyumsuz ayarla uygulama hiç başlamaz.</p>
+<p>Bir sınırı var: betik dosyaları birbiriyle karşılaştırır, modelin içini bilmez. Bütün dosyalar aynı yanlış sırayı taşıyorsa "tamam" der. Onu yalnızca deneme videosu yakalar.</p>
+<h2>Alıştırma</h2>
+<p>Üçüncü dersteki <code>schoolstream_infer.txt</code> için etiket dosyasını kopyalayın, iki satırın yerini değiştirin ve hattı çalıştırın. Sonra aynı dosyalara <code>model_kontrol.py</code> ile bakın.</p>
+<p>Sıradaki derste kutunun içine bakıyoruz: <a href="../guides/schoolstream-7-object-colour.html">baret ne renk?</a></p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvinfer.html" target="_blank" rel="noopener">NVIDIA, Gst-nvinfer ayarları</a></li><li><a href="https://docs.ultralytics.com/modes/export/" target="_blank" rel="noopener">Ultralytics, model dışa aktarma</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/model_kontrol.py">model_kontrol.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-7-object-colour.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 7: What colour is the helmet? The trap of averaging HSV</span><span class="l-tr " lang="tr">SchoolStream 7: Baret ne renk? HSV ortalamasının tuzağı</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=4a435302"></script>
+</body>
+
+</html>

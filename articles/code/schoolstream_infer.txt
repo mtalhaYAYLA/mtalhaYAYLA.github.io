@@ -1,8 +1,8 @@
 [property]
 gpu-id=0
 gie-unique-id=1
-onnx-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx
-model-engine-file=/ders/model_b1.engine
+onnx-file=/ders/model.onnx
+model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine
 labelfile-path=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/labels.txt
 num-detected-classes=4
 batch-size=1
