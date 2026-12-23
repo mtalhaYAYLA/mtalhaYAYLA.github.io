@@ -3675,3 +3675,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
     .slicknav-extras .lang-btn { min-width: 58px; min-height: 44px; margin: 0; border-color: rgba(0, 191, 231, 0.6); border-radius: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .slicknav_menu * { transition: none !important; } }
+
+/* Logo: original colours on white, so the two-tone ends and the white gaps stay visible */
+.header__logo__box { width: 48px; height: 48px; background: #ffffff url('../img/logo-mark.svg') center / contain no-repeat; border-radius: 10px; }
+.header { background: linear-gradient(rgba(16, 0, 40, 0.82), rgba(16, 0, 40, 0.45)); }
+.header__logo .logo-subtitle, .footer__top__logo .footer-logo-subtitle { color: #e2deeb; }
+@media only screen and (max-width: 991px) { .header__logo__box { width: 44px; height: 44px; background-size: contain; } }
+@media only screen and (max-width: 350px) { .slicknav_menu .slicknav_menutxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .slicknav_menu .slicknav_icon { margin-left: 0; } }
