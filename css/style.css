@@ -3641,3 +3641,4 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .about-facts { padding: 20px 0 30px; background: #100028; }
 .about-facts .facts { margin-bottom: 30px; }
 .about-facts .article-list__all { margin: 0; text-align: center; }
+.project-modal__license a { color: #00bfe7; text-decoration: underline; }
