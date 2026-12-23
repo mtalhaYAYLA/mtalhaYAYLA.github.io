@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="I explain a video analytics system built with DeepStream by following a single frame. I timed every stop, and the slowest one was not where I expected.">
+    <title data-en="SchoolStream: The journey of one frame from camera to database — Muhammed Talha Yayla" data-tr="SchoolStream: Bir karenin kameradan veritabanına yolculuğu — Muhammed Talha Yayla">SchoolStream: The journey of one frame from camera to database — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/schoolstream-journey-of-a-frame.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/schoolstream-journey-of-a-frame.html">
+    <meta property="og:title" content="SchoolStream: The journey of one frame from camera to database">
+    <meta property="og:description" content="I explain a video analytics system built with DeepStream by following a single frame. I timed every stop, and the slowest one was not where I expected.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-journey-of-a-frame.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream: The journey of one frame from camera to database", "alternativeHeadline": "SchoolStream: Bir karenin kameradan veritabanına yolculuğu", "description": "I explain a video analytics system built with DeepStream by following a single frame. I timed every stop, and the slowest one was not where I expected.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-journey-of-a-frame.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/schoolstream-journey-of-a-frame.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=11f76951" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 9 min read · SchoolStream · DeepStream</p>
+                <h1>SchoolStream: The journey of one frame from camera to database</h1>
+                <p class="article__lead">I explain a video analytics system built with DeepStream by following a single frame. I timed every stop, and the slowest one was not where I expected.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-journey-of-a-frame.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Summary.</strong> SchoolStream is the training I prepared to teach DeepStream to people joining the team. This article explains the whole of it through the journey of one frame: camera, model, tracking, rule, photo, database. My training notes had an estimated time for each stop. I measured them on DeepStream 9.0. The total was almost right (8 ms estimated, 8.8 ms measured), but the slowest stop turned out to be writing to the database, not copying the image. A pipeline that saves every frame processed 102 frames per second; one that saves only when needed, 841.</p></div>
+<dl class="article__kpi"><div><dt>the price of saving in every frame</dt><dd>8.8 ms</dd></div><div><dt>frames per second once saving is rare</dt><dd>102 → 841</dd></div><div><dt>writing to SQLite with the right settings</dt><dd>4.4 → 0.02 ms</dd></div></dl>
+<p>Someone who looks at a video analytics system for the first time sees dozens of files and does not know where to start. What worked best in the training was to follow <strong>one frame</strong> instead of the files. Where does it enter, who adds what to it, where does it wait, and what is left at the end?</p>
+<h2>What does the system do?</h2>
+<p>Take a system that watches a site. The camera sends video all the time. The business does not want video, it wants this sentence: "At 14:32 door 2 was opened, here is the photo."</p>
+<p>There are three layers in between:</p>
+<ol><li><strong>The image layer</strong> decodes the frame, runs the model and tracks objects. This is DeepStream's job and it happens on the graphics card.</li><li><strong>The logic layer</strong> looks at the boxes and decides: is this an event? This is your Python code.</li><li><strong>The record layer</strong> keeps the evidence: photo, database row, alert.</li></ol>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 324" role="img" aria-label="The stops of a frame" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="324" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="15" text-anchor="start" fill="#c4bfd2">Graphics card</text><text x="100.0" y="172.0" font-size="15" text-anchor="start" fill="#c4bfd2">Processor, your code</text><rect x="24" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="80.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Camera</text><text x="80.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">H.264</text><rect x="24" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="80.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Read boxes</text><text x="80.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.35 ms</text><path d="M137 80L153 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="153,80 144.0,75.7 144.0,84.3" fill="#c4bfd2"/><path d="M137 222L153 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="153,222 144.0,217.7 144.0,226.3" fill="#c4bfd2"/><rect x="154" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="210.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Decode</text><text x="210.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">6.2 MB</text><rect x="154" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="210.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Decide</text><text x="210.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">an event?</text><path d="M267 80L283 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="283,80 274.0,75.7 274.0,84.3" fill="#c4bfd2"/><path d="M267 222L283 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="283,222 274.0,217.7 274.0,226.3" fill="#c4bfd2"/><rect x="284" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="340.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Batch</text><text x="340.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">nvstreammux</text><rect x="284" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="340.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Copy</text><text x="340.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.48 ms</text><path d="M397 80L413 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="413,80 404.0,75.7 404.0,84.3" fill="#c4bfd2"/><path d="M397 222L413 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="413,222 404.0,217.7 404.0,226.3" fill="#c4bfd2"/><rect x="414" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="470.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Model</text><text x="470.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">nvinfer</text><rect x="414" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="470.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">JPEG</text><text x="470.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">3.85 ms</text><path d="M527 80L543 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="543,80 534.0,75.7 534.0,84.3" fill="#c4bfd2"/><path d="M527 222L543 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="543,222 534.0,217.7 534.0,226.3" fill="#c4bfd2"/><rect x="544" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="600.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Track</text><text x="600.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">nvtracker</text><rect x="544" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="600.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Record</text><text x="600.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4.14 ms</text><path d="M600 114V144H80V178" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="80,187 75,177 85,177" fill="#c4bfd2"/><path d="M210 256V286" stroke="#c4bfd2" stroke-width="2" stroke-dasharray="5 4"/><text x="210.0" y="306.0" font-size="14" text-anchor="middle" fill="#c4bfd2">no: the frame ends here</text></svg></div><figcaption><strong>Figure 1.</strong> The stops of a frame. The top row runs on the graphics card, the bottom row on the processor. Times are medians for one 1080p camera.</figcaption></figure>
+<h2>The journey, stop by stop</h2>
+<p><strong>1. Camera and decoding (<code>nvurisrcbin</code>).</strong> The camera sends compressed video. The card unpacks it and keeps the frame in its own memory. From here on the frame should leave the card as rarely as possible.</p>
+<p><strong>2. Batching (<code>nvstreammux</code>).</strong> Frames from several cameras go into one packet, because the model spends less time on four frames together than on four separate jobs. How long the packet waits when a camera drops is also set here. The wrong setting slows down the healthy cameras too; I measured this in the <a href="deepstream-rtsp-reconnect.html">RTSP article</a>.</p>
+<p><strong>3. Model (<code>nvinfer</code>).</strong> For every frame it says "there is a car here". It has no memory and does not know the previous frame.</p>
+<p><strong>4. Tracking (<code>nvtracker</code>).</strong> It numbers the boxes. "Car" becomes "car number 7". The order matters: tracking cannot come before the model, because there are no boxes to track yet.</p>
+<p><strong>5. Callback.</strong> This is where your code runs for the first time. DeepStream calls your function for every batch and hands over the camera, frame number, boxes, names and track numbers. The image itself is still on the card.</p>
+<p><strong>6. Decision.</strong> "Did it cross the line, is the door open, was it seen three times?" In most frames the answer is no and the journey ends here.</p>
+<p><strong>7. Copy, photo, record.</strong> If the answer is yes, the frame comes down to the processor's memory, becomes a JPEG and a row is written to the database.</p>
+<h2>How the data shrinks along the way</h2>
+<p>This is the real job of the pipeline. I measured it on NVIDIA's 48-second sample traffic video:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Stop</th><th scope="col">What we have</th><th scope="col">How much</th></tr></thead><tbody><tr><td>Decoding</td><td>1,443 frames of 6.2 MB</td><td>9 GB</td></tr><tr><td>Model</td><td>Boxes</td><td>25,242 detections</td></tr><tr><td>Tracking</td><td>Numbered objects</td><td>383 objects</td></tr><tr><td>Decision</td><td>Line crossings</td><td>141 events</td></tr></tbody></table></div>
+<p>Nine gigabytes of video become 141 rows. If one stop lets useless data through, every stop after it has to carry it.</p>
+<h2>Estimate and measurement</h2>
+<p>At 30 frames per second you have 33 ms for each frame. My training notes gave these costs for the callback, and then I measured them:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Job</th><th scope="col">Estimate in my notes</th><th scope="col">Measured</th></tr></thead><tbody><tr><td>Reading the boxes</td><td>under 1 ms</td><td>0.35 ms</td></tr><tr><td>Bringing the frame from the card to RAM</td><td>5 ms, "the slowest part"</td><td><strong>0.48 ms</strong></td></tr><tr><td>Saving as JPEG</td><td>2 ms</td><td>3.85 ms</td></tr><tr><td>Writing to the database</td><td>under 1 ms, "very fast"</td><td><strong>4.14 ms</strong></td></tr><tr><td>Total</td><td>8 ms</td><td>8.8 ms</td></tr></tbody></table></div>
+<p>The total looks right and the split is completely wrong. Had I trusted the estimate and tried to speed things up, I would have worked on the copy and gained half a millisecond at most. <strong>A correct total does not show that the parts are correct.</strong></p>
+<p>The notes were for an older DeepStream version and another machine, so they may not have been wrong at the time. The lesson that stays: measure on your own machine.</p>
+<h2>Is 8.8 ms not small?</h2>
+<p>It looks small next to 33 ms. But the callback runs in the thread that carries the data; the next frame does not move until you return. I ran the same video as fast as the pipeline allowed:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 214" role="img" aria-label="Frames per second" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="214" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Only read the boxes</text><path d="M210 24h346.0q4 0 4 4v12q0 4 -4 4h-346.0z" fill="#009dc0"><title>Only read the boxes</title></path><text x="568.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1,222 FPS</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Save once per second</text><path d="M210 62h236.9q4 0 4 4v12q0 4 -4 4h-236.9z" fill="#009dc0"><title>Save once per second</title></path><text x="458.9" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">841 FPS</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">Copy every frame</text><path d="M210 100h217.1q4 0 4 4v12q0 4 -4 4h-217.1z" fill="#a07fe0"><title>Copy every frame</title></path><text x="439.1" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">772 FPS</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">Database every frame</text><path d="M210 138h51.9q4 0 4 4v12q0 4 -4 4h-51.9z" fill="#e0663a"><title>Database every frame</title></path><text x="273.9" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">195 FPS</text><text x="24.0" y="191.0" font-size="15" text-anchor="start" fill="#ffffff">All of it, every frame</text><path d="M210 176h25.2q4 0 4 4v12q0 4 -4 4h-25.2z" fill="#e0663a"><title>All of it, every frame</title></path><text x="247.2" y="191.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">102 FPS</text></svg></div><figcaption><strong>Figure 2.</strong> Frames processed per second for the work done in the callback. One camera, 1080p.</figcaption></figure>
+<p>The pipeline that copied and saved every frame fell from 1,222 to 102. With 30 FPS cameras that means going from a capacity of about 40 cameras to 3. The card can process the same video twelve times faster, so it is mostly waiting meanwhile. You look at its usage and say "the card is enough", and you are right; the card is not what is missing.</p>
+<p>When the same work was done for one frame per second, the speed rose to 841. Same code, same model; the only change is <strong>how often</strong> it is done.</p>
+<h2>The fix: Three small decisions</h2>
+<p><strong>Decide first, touch the image later.</strong> Reading boxes is cheap, touching the image is not. Run the rule on the boxes and copy the frame only when there is an event:</p>
+<pre tabindex="0"><code>def handle_buffer(self, buf):
+    for frame in buf.batch_meta.frame_items:
+        event = self.rule(frame)
+        if not event:
+            continue
+        img = buf.extract(frame.batch_id).clone()
+        try:
+            self.jobs.put_nowait((event, img))
+        except queue.Full:
+            self.dropped += 1
+    return True</code></pre>
+<p><code>rule</code> looks at the boxes and returns <code>None</code> for most frames. Without <code>clone</code> the image you hold is memory that can be overwritten as the pipeline moves on. <code>put_nowait</code> does not wait if the queue is full; losing one photo is better than stopping every camera.</p>
+<p><strong>Give the writing to another thread.</strong> JPEG and database work happen at the other end of the queue. The queue must have a limit; I worked out why in the <a href="frame-saving-queue.html">frame saving article</a>.</p>
+<p><strong>Set up the database properly.</strong> SQLite's 4 ms is not spent writing data, it is spent waiting for the disk to say "written" after every <code>commit</code>. I wrote a record of 18 rows 1,500 times:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Method</th><th scope="col">Average per frame</th><th scope="col">Worst</th></tr></thead><tbody><tr><td><code>commit</code> in every frame, default settings</td><td>4.4 ms</td><td>28 ms</td></tr><tr><td><code>commit</code> every 30 frames</td><td>0.19 ms</td><td>9.4 ms</td></tr><tr><td>WAL mode, <code>synchronous=NORMAL</code></td><td>0.02 ms</td><td>5.9 ms</td></tr></tbody></table></div>
+<pre tabindex="0"><code>db.execute(&#x27;pragma journal_mode=wal&#x27;)
+db.execute(&#x27;pragma synchronous=normal&#x27;)</code></pre>
+<p>There is a price: if the power goes out the last few records may be lost, though the database is not corrupted. Where not even one record may be lost, stay with the default.</p>
+<h2>Where does a new feature go?</h2>
+<p>This was the most common question from people joining the team. The answer depends on what the feature needs:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Request</th><th scope="col">Stop</th><th scope="col">Why</th></tr></thead><tbody><tr><td>Recognise another object</td><td>Model</td><td>Only the model and settings files change, <a href="../guides/schoolstream-6-your-own-model.html">steps here</a></td></tr><tr><td>"Alert if it waits 10 seconds"</td><td>Decision</td><td>Box and number are enough, no image needed</td></tr><tr><td>Tell the colour of the helmet</td><td>After the decision</td><td>Needs the image, but <a href="../guides/schoolstream-7-object-colour.html">a few times</a> per object is enough</td></tr><tr><td>Find small, distant objects</td><td>Before the model</td><td>The frame is <a href="tiled-inference-overlap.html">cut into tiles</a> before it enters the model</td></tr><tr><td>Show it on the dashboard</td><td>Record</td><td>The pipeline is not touched at all</td></tr></tbody></table></div>
+<p>If a request changes two layers at once, stop and look again. Usually a rule is being hidden inside the model.</p>
+<h2>When it breaks, which stop do you check?</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Stop to check first</th></tr></thead><tbody><tr><td>No image at all</td><td>Camera and network</td></tr><tr><td>Boxes are there but shifted</td><td><a href="letterbox-coordinates.html">Coordinate conversion</a></td></tr><tr><td>Names are wrong, no error</td><td>Label file</td></tr><tr><td>The same person keeps getting new numbers</td><td>Tracking</td></tr><tr><td>Too many alerts</td><td><a href="detection-to-event.html">Decision rule</a></td></tr><tr><td>Everything slowed down after adding a camera</td><td>Work done in the callback</td></tr><tr><td>Recording suddenly stopped</td><td><a href="disk-full-mysql.html">Full disk</a></td></tr></tbody></table></div>
+<p>Counting what goes in and out of every stop is the fastest way to find a fault. If the model gives 25 thousand boxes and zero reach the decision, there is only one place left to look.</p>
+<h2>Limits</h2>
+<ul><li>Measured with an RTX 5090, a Ryzen 9 9950X and an NVMe disk. Your numbers will differ; this article showed that even the order can.</li><li>The sample model is small. With a heavy model the card can really be the limit; that calculation is in the <a href="gpu-capacity-latency.html">GPU capacity article</a>.</li><li>The video was read from a file at full speed. Camera counts were calculated by dividing by 30 FPS; that many real cameras were not connected.</li><li>In the "once per second" test the writing was still inside the callback. I did not measure the speed of the version with a queue here.</li></ul>
+<h2>Try it yourself</h2>
+<p>The timing code is <a href="https://github.com/mtalhaYAYLA/mtalhaYAYLA.github.io/blob/main/articles/code/kare_yolculugu.py" target="_blank" rel="noopener">kare_yolculugu.py</a>, the database test <a href="https://github.com/mtalhaYAYLA/mtalhaYAYLA.github.io/blob/main/articles/code/sqlite_kayit_deney.py" target="_blank" rel="noopener">sqlite_kayit_deney.py</a>. The second one needs no graphics card. If you are new to DeepStream, start with the eight-lesson <a href="../guides/schoolstream-1-camera-to-event.html">SchoolStream series</a>.</p>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/" target="_blank" rel="noopener">NVIDIA, DeepStream SDK Developer Guide</a></li><li><a href="https://gstreamer.freedesktop.org/documentation/additional/design/probes.html" target="_blank" rel="noopener">GStreamer, Probes</a></li><li><a href="https://www.sqlite.org/wal.html" target="_blank" rel="noopener">SQLite, Write-Ahead Logging</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/kare_yolculugu.py">kare_yolculugu.py</a>, <a href="../articles/code/sqlite_kayit_deney.py">sqlite_kayit_deney.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 7 dk okuma · SchoolStream · DeepStream</p>
+                <h1>SchoolStream: Bir karenin kameradan veritabanına yolculuğu</h1>
+                <p class="article__lead">DeepStream ile kurulan bir görüntü analiz sistemini tek bir karenin peşinden giderek anlatıyorum. Her durağın süresini ölçtüm; en yavaşı beklediğim yer çıkmadı.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-journey-of-a-frame.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> SchoolStream, ekibe yeni katılanlara DeepStream'i anlatmak için hazırladığım eğitim. Bu yazı onun bütününü tek bir karenin yolculuğuyla anlatıyor: kamera, model, takip, kural, fotoğraf, veritabanı. Eğitim notlarımda her durak için tahminî bir süre yazıyordu. Bunları DeepStream 9.0'da ölçtüm. Toplam neredeyse tuttu (tahmin 8 ms, ölçüm 8,8 ms), ama en yavaş durak görüntüyü kopyalamak değil, veritabanına yazmak çıktı. Her karede kayıt yapan hat saniyede 102 kare işledi, yalnızca gerektiğinde kaydeden 841.</p></div>
+<dl class="article__kpi"><div><dt>her karede kayıt yapmanın bedeli</dt><dd>8,8 ms</dd></div><div><dt>saniyede işlenen kare, kayıt seyrekleşince</dt><dd>102 → 841</dd></div><div><dt>SQLite'a yazma, doğru ayarla</dt><dd>4,4 → 0,02 ms</dd></div></dl>
+<p>Bir görüntü analiz sistemine ilk kez bakan kişi onlarca dosya görür ve nereden başlayacağını bilemez. Eğitimde en çok işe yarayan yol, dosyaları değil <strong>bir kareyi</strong> izlemek oldu. Kare nereden giriyor, kim ona ne ekliyor, nerede bekliyor, sonunda ne kalıyor?</p>
+<h2>Sistem ne yapıyor?</h2>
+<p>Örneğimiz sahayı izleyen bir sistem olsun. Kamera sürekli görüntü verir. İşletme ise görüntü istemez, şu cümleyi ister: "Saat 14.32'de 2 numaralı kapı açıldı, fotoğrafı burada."</p>
+<p>Arada üç katman vardır:</p>
+<ol><li><strong>Görüntü katmanı</strong> kareyi çözer, modeli çalıştırır, nesneleri takip eder. Bu DeepStream'in işidir ve ekran kartında geçer.</li><li><strong>Mantık katmanı</strong> kutulara bakıp karar verir: bu bir olay mı? Bu sizin Python kodunuzdur.</li><li><strong>Kayıt katmanı</strong> kanıtı saklar: fotoğraf, veritabanı satırı, uyarı.</li></ol>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 324" role="img" aria-label="Bir karenin durakları" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="324" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="15" text-anchor="start" fill="#c4bfd2">Ekran kartı</text><text x="100.0" y="172.0" font-size="15" text-anchor="start" fill="#c4bfd2">İşlemci, sizin kodunuz</text><rect x="24" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="80.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Kamera</text><text x="80.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">H.264</text><rect x="24" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="80.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Kutuları oku</text><text x="80.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,35 ms</text><path d="M137 80L153 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="153,80 144.0,75.7 144.0,84.3" fill="#c4bfd2"/><path d="M137 222L153 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="153,222 144.0,217.7 144.0,226.3" fill="#c4bfd2"/><rect x="154" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="210.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Çöz</text><text x="210.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">6,2 MB</text><rect x="154" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="210.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Karar</text><text x="210.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">olay mı?</text><path d="M267 80L283 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="283,80 274.0,75.7 274.0,84.3" fill="#c4bfd2"/><path d="M267 222L283 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="283,222 274.0,217.7 274.0,226.3" fill="#c4bfd2"/><rect x="284" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="340.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Grupla</text><text x="340.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">nvstreammux</text><rect x="284" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="340.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Kopyala</text><text x="340.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,48 ms</text><path d="M397 80L413 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="413,80 404.0,75.7 404.0,84.3" fill="#c4bfd2"/><path d="M397 222L413 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="413,222 404.0,217.7 404.0,226.3" fill="#c4bfd2"/><rect x="414" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="470.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Model</text><text x="470.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">nvinfer</text><rect x="414" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="470.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">JPEG</text><text x="470.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">3,85 ms</text><path d="M527 80L543 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="543,80 534.0,75.7 534.0,84.3" fill="#c4bfd2"/><path d="M527 222L543 222" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="543,222 534.0,217.7 534.0,226.3" fill="#c4bfd2"/><rect x="544" y="46" width="112" height="68" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="600.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Takip</text><text x="600.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">nvtracker</text><rect x="544" y="188" width="112" height="68" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="600.0" y="219.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Kaydet</text><text x="600.0" y="239.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4,14 ms</text><path d="M600 114V144H80V178" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="80,187 75,177 85,177" fill="#c4bfd2"/><path d="M210 256V286" stroke="#c4bfd2" stroke-width="2" stroke-dasharray="5 4"/><text x="210.0" y="306.0" font-size="14" text-anchor="middle" fill="#c4bfd2">hayır: kare burada biter</text></svg></div><figcaption><strong>Şekil 1.</strong> Bir karenin durakları. Üst sıra ekran kartında, alt sıra işlemcide çalışır. Süreler 1080p tek kamerada ortanca değerlerdir.</figcaption></figure>
+<h2>Yolculuk, durak durak</h2>
+<p><strong>1. Kamera ve çözme (<code>nvurisrcbin</code>).</strong> Kamera sıkıştırılmış video yollar. Kart onu açar ve kareyi kendi belleğinde tutar. Kare buradan sonra mümkün olduğunca karttan çıkmamalıdır.</p>
+<p><strong>2. Gruplama (<code>nvstreammux</code>).</strong> Birkaç kameranın kareleri tek pakete konur, çünkü model dört kareyi birlikte işlerken dört ayrı işten daha az zaman harcar. Bir kamera koparsa paketin ne kadar bekleyeceği de burada belirlenir. Yanlış ayar, sağlam kameraları da yavaşlatır; bunu <a href="deepstream-rtsp-reconnect.html">RTSP kopması yazısında</a> ölçtüm.</p>
+<p><strong>3. Model (<code>nvinfer</code>).</strong> Her kare için "şurada bir araba var" der. Hafızası yoktur, bir önceki kareyi bilmez.</p>
+<p><strong>4. Takip (<code>nvtracker</code>).</strong> Kutulara numara verir. "Araba" burada "7 numaralı araba" olur. Sıra önemlidir: takip, modelden önce gelemez, çünkü takip edecek kutu henüz yoktur.</p>
+<p><strong>5. Geri çağrı.</strong> Sizin kodunuz ilk kez burada çalışır. DeepStream her grup için fonksiyonunuzu çağırır ve şunu verir: kamera, kare numarası, kutular, adlar, takip numaraları. Görüntünün kendisi hâlâ karttadır.</p>
+<p><strong>6. Karar.</strong> "Çizgiyi geçti mi, kapı açık mı, üç kez görüldü mü?" Çoğu karede yanıt hayırdır ve yolculuk burada biter.</p>
+<p><strong>7. Kopyalama, fotoğraf, kayıt.</strong> Yanıt evetse kare işlemcinin belleğine iner, JPEG olur ve veritabanına bir satır yazılır.</p>
+<h2>Yol boyunca veri nasıl küçülür?</h2>
+<p>Hattın asıl işi budur. NVIDIA'nın 48 saniyelik örnek trafik videosunda ölçtüm:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Durak</th><th scope="col">Elde ne var</th><th scope="col">Ne kadar</th></tr></thead><tbody><tr><td>Çözme</td><td>1.443 kare, her biri 6,2 MB</td><td>9 GB</td></tr><tr><td>Model</td><td>Kutular</td><td>25.242 tespit</td></tr><tr><td>Takip</td><td>Numaralı nesneler</td><td>383 nesne</td></tr><tr><td>Karar</td><td>Çizgi geçişleri</td><td>141 olay</td></tr></tbody></table></div>
+<p>Dokuz gigabayt görüntüden 141 satır kalır. Bir durak gereksiz veri geçirirse sonrakilerin hepsi onu taşır.</p>
+<h2>Tahmin ve ölçüm</h2>
+<p>Saniyede 30 karede her kare için 33 ms'niz vardır. Eğitim notlarımda geri çağrının bedelini şöyle yazmıştım, sonra ölçtüm:</p>
+<div class="article__table"><table><thead><tr><th scope="col">İş</th><th scope="col">Notlarımdaki tahmin</th><th scope="col">Ölçülen</th></tr></thead><tbody><tr><td>Kutuları okumak</td><td>1 ms'den az</td><td>0,35 ms</td></tr><tr><td>Kareyi karttan RAM'e almak</td><td>5 ms, "en yavaş kısım"</td><td><strong>0,48 ms</strong></td></tr><tr><td>JPEG olarak kaydetmek</td><td>2 ms</td><td>3,85 ms</td></tr><tr><td>Veritabanına yazmak</td><td>1 ms'den az, "çok hızlı"</td><td><strong>4,14 ms</strong></td></tr><tr><td>Toplam</td><td>8 ms</td><td>8,8 ms</td></tr></tbody></table></div>
+<p>Toplam doğru görünüyor, dağılım tamamen yanlış. Tahmine güvenip hızlandırmaya kalksaydım kopyalamayla uğraşacak, en fazla yarım milisaniye kazanacaktım. <strong>Doğru bir toplam, parçaların doğru olduğunu göstermez.</strong></p>
+<p>Notlar eski bir DeepStream sürümü ve başka bir makine içindi, yani o gün yanlış olmayabilirler. Değişmeyen ders şu: süreyi kendi makinenizde ölçün.</p>
+<h2>8,8 ms az değil mi?</h2>
+<p>33 ms'nin yanında küçük görünür. Ama geri çağrı, veriyi taşıyan iş parçacığında çalışır; siz dönene kadar arkadaki kare ilerlemez. Aynı videoyu hattın izin verdiği en yüksek hızla geçirdim:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 214" role="img" aria-label="Saniyede işlenen kare" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="214" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Yalnız kutuları oku</text><path d="M210 24h346.0q4 0 4 4v12q0 4 -4 4h-346.0z" fill="#009dc0"><title>Yalnız kutuları oku</title></path><text x="568.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1.222 FPS</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Saniyede bir kaydet</text><path d="M210 62h236.9q4 0 4 4v12q0 4 -4 4h-236.9z" fill="#009dc0"><title>Saniyede bir kaydet</title></path><text x="458.9" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">841 FPS</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">Her karede kopyala</text><path d="M210 100h217.1q4 0 4 4v12q0 4 -4 4h-217.1z" fill="#a07fe0"><title>Her karede kopyala</title></path><text x="439.1" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">772 FPS</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">Her karede veritabanı</text><path d="M210 138h51.9q4 0 4 4v12q0 4 -4 4h-51.9z" fill="#e0663a"><title>Her karede veritabanı</title></path><text x="273.9" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">195 FPS</text><text x="24.0" y="191.0" font-size="15" text-anchor="start" fill="#ffffff">Her karede hepsi</text><path d="M210 176h25.2q4 0 4 4v12q0 4 -4 4h-25.2z" fill="#e0663a"><title>Her karede hepsi</title></path><text x="247.2" y="191.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">102 FPS</text></svg></div><figcaption><strong>Şekil 2.</strong> Geri çağrıda yapılan işe göre saniyede işlenen kare. Tek kamera, 1080p.</figcaption></figure>
+<p>Her karede kopyalayıp kaydeden hat 1.222'den 102'ye düştü. 30 FPS'lik kameralarla bu, yaklaşık 40 kameralık bir kapasiteden 3 kameraya inmek demektir. Kart aynı videoyu on iki kat hızlı işleyebildiğine göre bu sırada çoğunlukla bekler. Kullanımına bakıp "kart yetiyor" dersiniz, haklı da olursunuz; yetmeyen kart değildir.</p>
+<p>Aynı işi saniyede bir kareye indirince hız 841'e çıktı. Kod aynı, model aynı, değişen yalnızca <strong>ne sıklıkta</strong> yapıldığı.</p>
+<h2>Çözüm: Üç küçük karar</h2>
+<p><strong>Önce karar, sonra görüntü.</strong> Kutuları okumak ucuzdur, görüntüye dokunmak değildir. Kuralı kutularla çalıştırın, kareyi yalnızca olay varsa kopyalayın:</p>
+<pre tabindex="0"><code>def handle_buffer(self, buf):
+    for frame in buf.batch_meta.frame_items:
+        event = self.rule(frame)
+        if not event:
+            continue
+        img = buf.extract(frame.batch_id).clone()
+        try:
+            self.jobs.put_nowait((event, img))
+        except queue.Full:
+            self.dropped += 1
+    return True</code></pre>
+<p><code>rule</code> kutulara bakar ve çoğu karede <code>None</code> döner. <code>clone</code> olmadan elinizdeki görüntü, hat ilerleyince üzerine yazılabilecek bir bellektir. <code>put_nowait</code> ise kuyruk doluysa beklemez; bir fotoğraf kaybetmek bütün kameraları durdurmaktan iyidir.</p>
+<p><strong>Yazmayı başka bir iş parçacığına verin.</strong> JPEG ve veritabanı kuyruğun öbür ucunda çalışır. Kuyruğun boyu sınırlı olmalıdır, nedenini <a href="frame-saving-queue.html">kare kaydetme yazısında</a> hesapladım.</p>
+<p><strong>Veritabanını doğru ayarlayın.</strong> SQLite'ın 4 ms'si veriyi yazmaya değil, her <code>commit</code> sonrasında diskin "yazdım" demesini beklemeye gidiyor. 18 satırlık kaydı 1.500 kez yazdım:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Yöntem</th><th scope="col">Kare başına ortalama</th><th scope="col">En kötü</th></tr></thead><tbody><tr><td>Her karede <code>commit</code>, varsayılan ayar</td><td>4,4 ms</td><td>28 ms</td></tr><tr><td>30 karede bir <code>commit</code></td><td>0,19 ms</td><td>9,4 ms</td></tr><tr><td>WAL kipi, <code>synchronous=NORMAL</code></td><td>0,02 ms</td><td>5,9 ms</td></tr></tbody></table></div>
+<pre tabindex="0"><code>db.execute(&#x27;pragma journal_mode=wal&#x27;)
+db.execute(&#x27;pragma synchronous=normal&#x27;)</code></pre>
+<p>Bedeli vardır: elektrik kesilirse son birkaç kayıt kaybolabilir, veritabanı bozulmaz. Tek bir kaydın bile kaybolmaması gereken yerde varsayılan ayarda kalın.</p>
+<h2>Yeni bir özellik nereye eklenir?</h2>
+<p>Ekibe katılanların en sık sorusu buydu. Yanıt, özelliğin neye ihtiyaç duyduğuna bağlıdır:</p>
+<div class="article__table"><table><thead><tr><th scope="col">İstek</th><th scope="col">Durak</th><th scope="col">Neden</th></tr></thead><tbody><tr><td>Başka bir nesne tanısın</td><td>Model</td><td>Yalnızca model ve ayar dosyaları değişir, <a href="../guides/schoolstream-6-your-own-model.html">adımları burada</a></td></tr><tr><td>"10 saniye beklerse uyar"</td><td>Karar</td><td>Kutu ve numara yeter, görüntü gerekmez</td></tr><tr><td>Baretin rengini söylesin</td><td>Karardan sonra</td><td>Görüntü gerekir, nesne başına <a href="../guides/schoolstream-7-object-colour.html">birkaç kez</a> yeter</td></tr><tr><td>Uzaktaki küçük nesneleri bulsun</td><td>Modelden önce</td><td>Kare modele girmeden <a href="tiled-inference-overlap.html">parçalara bölünür</a></td></tr><tr><td>Panelde gözüksün</td><td>Kayıt</td><td>Hatta hiç dokunulmaz</td></tr></tbody></table></div>
+<p>Bir istek iki katmanı birden değiştiriyorsa durup bir daha bakın. Çoğu zaman kural, modelin içine saklanmaya çalışılıyordur.</p>
+<h2>Bozulunca hangi durağa bakılır?</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Belirti</th><th scope="col">Önce bakılacak durak</th></tr></thead><tbody><tr><td>Görüntü hiç yok</td><td>Kamera ve ağ</td></tr><tr><td>Kutular var ama kayık</td><td><a href="letterbox-coordinates.html">Koordinat dönüşümü</a></td></tr><tr><td>Adlar yanlış, hata yok</td><td>Etiket dosyası</td></tr><tr><td>Aynı kişi sürekli yeni numara alıyor</td><td>Takip</td></tr><tr><td>Çok fazla uyarı</td><td><a href="detection-to-event.html">Karar kuralı</a></td></tr><tr><td>Kamera eklenince her şey yavaşladı</td><td>Geri çağrıda yapılan iş</td></tr><tr><td>Kayıt birden durdu</td><td><a href="disk-full-mysql.html">Dolan disk</a></td></tr></tbody></table></div>
+<p>Her durağın girişini ve çıkışını saymak hatayı en hızlı bulan yöntemdir. Model 25 bin kutu verirken karar durağına sıfır ulaşıyorsa arada kalan tek yere bakarsınız.</p>
+<h2>Sınırlar</h2>
+<ul><li>Ölçümler RTX 5090, Ryzen 9 9950X ve NVMe diskle yapıldı. Sizde sayılar değişir; sıranın bile değişebileceğini bu yazı gösterdi.</li><li>Örnek model küçük. Ağır bir modelde kart gerçekten sınır olabilir, bunun hesabı <a href="gpu-capacity-latency.html">GPU kapasitesi yazısında</a>.</li><li>Video dosyadan, en yüksek hızda okundu. Kamera sayıları 30 FPS'e bölünerek hesaplandı, o kadar gerçek kamera bağlanmadı.</li><li>"Saniyede bir" denemesinde yazma hâlâ geri çağrının içindeydi. Kuyruklu sürümün hızını burada ölçmedim.</li></ul>
+<h2>Kendiniz deneyin</h2>
+<p>Süreleri ölçen kod <a href="https://github.com/mtalhaYAYLA/mtalhaYAYLA.github.io/blob/main/articles/code/kare_yolculugu.py" target="_blank" rel="noopener">kare_yolculugu.py</a>, veritabanı denemesi <a href="https://github.com/mtalhaYAYLA/mtalhaYAYLA.github.io/blob/main/articles/code/sqlite_kayit_deney.py" target="_blank" rel="noopener">sqlite_kayit_deney.py</a>. İkincisi ekran kartı istemez. DeepStream'e yeni başlıyorsanız önce sekiz derslik <a href="../guides/schoolstream-1-camera-to-event.html">SchoolStream serisini</a> izleyin.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/" target="_blank" rel="noopener">NVIDIA, DeepStream SDK Developer Guide</a></li><li><a href="https://gstreamer.freedesktop.org/documentation/additional/design/probes.html" target="_blank" rel="noopener">GStreamer, Probes</a></li><li><a href="https://www.sqlite.org/wal.html" target="_blank" rel="noopener">SQLite, Write-Ahead Logging</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/kare_yolculugu.py">kare_yolculugu.py</a>, <a href="../articles/code/sqlite_kayit_deney.py">sqlite_kayit_deney.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="letterbox-coordinates.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms</span><span class="l-tr " lang="tr">YOLO kutusu neden kayık çıkar? Letterbox ve koordinat dönüşümü</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=26488c52"></script>
+    <script src="../js/i18n.js?v=4a435302"></script>
+</body>
+
+</html>

@@ -32,6 +32,12 @@
         '</li>'
     );
 
+    /* A tap outside the open mobile menu, or Escape, closes it */
+    $(document).on('click keydown', function (e) {
+        if (e.type === 'keydown' ? e.key !== 'Escape' : $(e.target).closest('#mobile-menu-wrap').length) return;
+        if ($('.slicknav_btn').hasClass('slicknav_open')) $('.mobile-menu').slicknav('close');
+    });
+
     /* Copyright year */
     $('#year').text(new Date().getFullYear());
 
