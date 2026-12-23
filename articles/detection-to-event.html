@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="One error per thousand frames sounds small. At 30 FPS it means 108 false events per hour. On designing event logic with probability and choosing thresholds by measurement.">
+    <title data-en="False alarms in video analytics: from frame detections to reliable events — Muhammed Talha Yayla" data-tr="Video analitiğinde yanlış alarm: Kare tespitinden güvenilir olaya — Muhammed Talha Yayla">False alarms in video analytics: from frame detections to reliable events — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/detection-to-event.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/detection-to-event.html">
+    <meta property="og:title" content="False alarms in video analytics: from frame detections to reliable events">
+    <meta property="og:description" content="One error per thousand frames sounds small. At 30 FPS it means 108 false events per hour. On designing event logic with probability and choosing thresholds by measurement.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/detection-to-event.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "False alarms in video analytics: from frame detections to reliable events", "alternativeHeadline": "Video analitiğinde yanlış alarm: Kare tespitinden güvenilir olaya", "description": "One error per thousand frames sounds small. At 30 FPS it means 108 false events per hour. On designing event logic with probability and choosing thresholds by measurement.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/detection-to-event.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/detection-to-event.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 7 min read · Video Analytics · Reliability</p>
+                <h1>False alarms in video analytics: from frame detections to reliable events</h1>
+                <p class="article__lead">One error per thousand frames sounds small. At 30 FPS it means 108 false events per hour. On designing event logic with probability and choosing thresholds by measurement.</p>
+                <img class="article__cover" src="../img/articles/detection-to-event.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> Detection models care about frames, businesses care about events. I modelled a door-monitoring logic as a state machine with two thresholds and tested it in a 200-hour simulation. A false detection rate of 0.1% per frame produced 106 false openings per hour when a single frame was enough to open. If errors are independent, waiting for two frames is enough. If they arrive in bursts, as they do in practice, even 15 frames do not bring the number to zero.</p></div>
+<dl class="article__kpi"><div><dt>false openings per hour, K = 1</dt><dd>106</dd></div><div><dt>per hour, K = 5, bursty errors</dt><dd>7.1</dd></div><div><dt>per hour, K = 5, independent errors</dt><dd>0</dd></div></dl>
+<p>In a video analytics system the model says "there is an open door in this frame". The business asks something else: "How many times did the door open?" Between the two sits a layer that most projects cover with a few <code>if</code> lines. A good share of false alarms is born there.</p>
+<p>The example comes from a door-monitoring logic I worked on. The model recognises only an open door: a detection means open, no detection means closed. Two openings within 30 seconds raise a warning.</p>
+<h2>The asymmetry in the first design</h2>
+<p>In the first design, closing required 15 frames without a detection. Opening needed <strong>a single frame</strong>. We were protected against missed detections, not against false ones.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 268" role="img" aria-label="State machine" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="268" rx="8" fill="#160033"/><rect x="60" y="100" width="190" height="76" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="155.0" y="143.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">CLOSED</text><rect x="430" y="100" width="190" height="76" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="525.0" y="143.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">OPEN</text><path d="M252 120L426 120" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="426,120 417.0,115.7 417.0,124.3" fill="#e0663a"/><path d="M428 158L254 158" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="254,158 263.0,162.3 263.0,153.7" fill="#009dc0"/><text x="340.0" y="108.0" font-size="14" text-anchor="middle" fill="#ffffff">K detections in a row</text><text x="340.0" y="182.0" font-size="14" text-anchor="middle" fill="#ffffff">M misses in a row</text><text x="24.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">Two thresholds, two different errors</text><text x="24.0" y="224.0" font-size="15" text-anchor="start" fill="#c4bfd2">K too small: one false frame creates an event</text><text x="24.0" y="248.0" font-size="15" text-anchor="start" fill="#c4bfd2">M too small: one missed frame splits an event</text></svg></div><figcaption><strong>Figure 1.</strong> The state machine. K protects against false detections, M against missed ones. The first design had K = 1 and M = 15.</figcaption></figure>
+<p>This is the same idea as hysteresis in electronics: changing a state needs more evidence than staying in it.</p>
+<h2>The numbers with independent errors</h2>
+<p>Let <code>p</code> be the probability of a false detection per frame while the door is closed. The expected waiting time for <code>K</code> false frames in a row is a known result [1]. At frame rate <code>f</code>, false openings per hour are approximately:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>R</mi></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mi>K</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>=</mo></mrow><mrow><mn>3600</mn></mrow><mrow><mo>·</mo></mrow><mrow><mi>f</mi></mrow><mrow><mo>·</mo></mrow><mrow><mfrac><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>p</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><msup><mrow><mi>p</mi></mrow><mi>K</mi></msup></mrow><mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><msup><mrow><mi>p</mi></mrow><mi>K</mi></msup></mrow></mfrac></mrow></mrow></math></div>
+<p>For <code>p = 0.001</code> and <code>f = 30</code>:</p>
+<div class="article__table"><table><thead><tr><th scope="col">K</th><th scope="col">Theory (per hour)</th><th scope="col">Simulation (per hour)</th></tr></thead><tbody><tr><td>1</td><td>108</td><td>105.7</td></tr><tr><td>2</td><td>0.108</td><td>0.065</td></tr><tr><td>3</td><td>0.0001</td><td>0</td></tr></tbody></table></div>
+<p>At K = 1 theory is expected to sit slightly higher: after opening, no new opening counts during the 15-frame closing period. At K = 2 there are only 13 events in 200 hours, so that estimate is noisy.</p>
+<p>It is easy to look at this table and say "two frames are enough". That is where the mistake begins.</p>
+<h2>Real errors come in bursts</h2>
+<p>A reflection or a shadow does not appear for one frame and vanish. At 30 FPS neighbouring frames are nearly identical; if the model is wrong on one, it is likely wrong on the next. To see the effect I <strong>kept the overall false-frame rate constant</strong> and changed only how errors cluster.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 368" role="img" aria-label="False openings" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="368" rx="8" fill="#160033"/><path d="M84 310.0H554" stroke="#3b2c57"/><text x="76.0" y="315.0" font-size="14" text-anchor="end" fill="#c4bfd2">0.01</text><path d="M84 260.0H554" stroke="#3b2c57"/><text x="76.0" y="265.0" font-size="14" text-anchor="end" fill="#c4bfd2">0.1</text><path d="M84 210.0H554" stroke="#3b2c57"/><text x="76.0" y="215.0" font-size="14" text-anchor="end" fill="#c4bfd2">1</text><path d="M84 160.0H554" stroke="#3b2c57"/><text x="76.0" y="165.0" font-size="14" text-anchor="end" fill="#c4bfd2">10</text><path d="M84 110.0H554" stroke="#3b2c57"/><text x="76.0" y="115.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><path d="M84 60.0H554" stroke="#3b2c57"/><text x="76.0" y="65.0" font-size="14" text-anchor="end" fill="#c4bfd2">1,000</text><text x="84.0" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="151.1" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">3</text><text x="218.3" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">5</text><text x="386.1" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="554.0" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">15</text><text x="319.0" y="354.0" font-size="14" text-anchor="middle" fill="#c4bfd2">K: consecutive frames required to open</text><text x="24.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">False openings per hour (log scale)</text><path d="M84.0 108.8L117.6 269.4" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Independent</title></path><circle cx="84.0" cy="108.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>Independent</title></circle><circle cx="117.6" cy="269.4" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>Independent</title></circle><text x="129.6" y="267.4" font-size="14" text-anchor="start" fill="#ffffff">Independent</text><path d="M84.0 132.3L117.6 140.9L151.1 149.7L184.7 158.6L218.3 167.4L251.9 175.9L285.4 184.5L319.0 192.3L352.6 201.4L386.1 210.9L419.7 220.9L453.3 232.2L486.9 240.5L520.4 245.5L554.0 251.9" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Bursts, mean 3</title></path><circle cx="84.0" cy="132.3" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="117.6" cy="140.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="151.1" cy="149.7" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="184.7" cy="158.6" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="218.3" cy="167.4" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="251.9" cy="175.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="285.4" cy="184.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="319.0" cy="192.3" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="352.6" cy="201.4" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="386.1" cy="210.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="419.7" cy="220.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="453.3" cy="232.2" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="486.9" cy="240.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="520.4" cy="245.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><circle cx="554.0" cy="251.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Bursts, mean 3</title></circle><text x="566.0" y="256.9" font-size="14" text-anchor="start" fill="#ffffff">Bursts, mean 3</text><path d="M84.0 147.9L117.6 151.8L151.1 155.6L184.7 159.7L218.3 163.6L251.9 167.5L285.4 171.0L319.0 175.5L352.6 179.4L386.1 183.2L419.7 186.7L453.3 190.3L486.9 193.5L520.4 197.5L554.0 201.9" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Bursts, mean 6</title></path><circle cx="84.0" cy="147.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="117.6" cy="151.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="151.1" cy="155.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="184.7" cy="159.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="218.3" cy="163.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="251.9" cy="167.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="285.4" cy="171.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="319.0" cy="175.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="352.6" cy="179.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="386.1" cy="183.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="419.7" cy="186.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="453.3" cy="190.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="486.9" cy="193.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="520.4" cy="197.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><circle cx="554.0" cy="201.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Bursts, mean 6</title></circle><text x="566.0" y="206.9" font-size="14" text-anchor="start" fill="#ffffff">Bursts, mean 6</text></svg></div><figcaption><strong>Figure 2.</strong> The false detection rate per frame is 0.1% in all three curves. The only thing that changes is how strongly errors cluster.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">False openings (per hour)</th><th scope="col">K = 1</th><th scope="col">K = 3</th><th scope="col">K = 5</th><th scope="col">K = 10</th><th scope="col">K = 15</th></tr></thead><tbody><tr><td>Independent errors</td><td>105.7</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Bursts, mean 3 frames</td><td>35.8</td><td>16.1</td><td>7.1</td><td>0.96</td><td>0.15</td></tr><tr><td>Bursts, mean 6 frames</td><td>17.5</td><td>12.2</td><td>8.5</td><td>3.4</td><td>1.5</td></tr></tbody></table></div>
+<p>All three rows have the same false detection rate per frame, yet at K = 5 one produces zero events and another 8.5 per hour. <strong>Precision measured per frame does not determine behaviour at event level on its own.</strong> The second number you need is the length of the false bursts.</p>
+<p>What the operator sees is not the opening but the warning. With the "two openings in 30 seconds" rule and a 60-second pause between warnings:</p>
+<div class="article__table"><table><thead><tr><th scope="col">False warnings (per hour)</th><th scope="col">K = 1</th><th scope="col">K = 3</th><th scope="col">K = 5</th></tr></thead><tbody><tr><td>Independent errors</td><td>26</td><td>0</td><td>0</td></tr><tr><td>Bursts, mean 3 frames</td><td>6.5</td><td>1.8</td><td>0.4</td></tr><tr><td>Bursts, mean 6 frames</td><td>1.8</td><td>0.9</td><td>0.4</td></tr></tbody></table></div>
+<p>At K = 5, 0.4 warnings per hour looks small. For a single door watched around the clock it means ten false warnings a day.</p>
+<p>With bursts of mean length <code>L</code>, every extra frame multiplies false openings by roughly <code>(1 − 1/L)</code>: 0.67 for L = 3, 0.83 for L = 6. Under the independence assumption that factor was 0.001.</p>
+<h2>The price of K is delay</h2>
+<p>For a model that catches an open door with probability <code>r</code> per frame, the expected wait for K detections in a row is:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>E</mi></mrow><mrow><mo stretchy="false">[</mo></mrow><mrow><mtext>frames</mtext></mrow><mrow><mo stretchy="false">]</mo></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><msup><mrow><mi>r</mi></mrow><mi>K</mi></msup></mrow><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>r</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><msup><mrow><mi>r</mi></mrow><mi>K</mi></msup></mrow></mfrac></mrow></mrow></math></div>
+<div class="article__table"><table><thead><tr><th scope="col">K</th><th scope="col">Expected frames at r = 0.9</th><th scope="col">Time at 30 FPS</th></tr></thead><tbody><tr><td>1</td><td>1.1</td><td>0.04 s</td></tr><tr><td>3</td><td>3.7</td><td>0.12 s</td></tr><tr><td>5</td><td>6.9</td><td>0.23 s</td></tr><tr><td>15</td><td>38.6</td><td>1.29 s</td></tr></tbody></table></div>
+<p>At K = 15 delay is not the only issue. A door that stays open for less than a second may never be seen. At that point "K of the last N frames" suits better than "K in a row", because one missed frame does not reset the counter.</p>
+<h2>The M side: not splitting one event in two</h2>
+<p>Missed frames come in bursts as well. With a 5% miss rate and bursts averaging 5 frames:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 244" role="img" aria-label="False closings" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="244" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">False closings per hour</text><text x="24.0" y="70.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 5</text><path d="M100 54h456.8q4 0 4 4v12q0 4 -4 4h-456.8z" fill="#009dc0"><title>441.24</title></path><text x="568.8" y="70.0" font-size="15" text-anchor="start" fill="#ffffff">441</text><text x="24.0" y="106.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 10</text><path d="M100 90h147.1q4 0 4 4v12q0 4 -4 4h-147.1z" fill="#009dc0"><title>144.65</title></path><text x="259.1" y="106.0" font-size="15" text-anchor="start" fill="#ffffff">145</text><text x="24.0" y="142.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 15</text><path d="M100 126h46.3q4 0 4 4v12q0 4 -4 4h-46.3z" fill="#009dc0"><title>48.14</title></path><text x="158.3" y="142.0" font-size="15" text-anchor="start" fill="#ffffff">48</text><text x="24.0" y="178.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 30</text><path d="M100 162h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title>1.76</title></path><text x="110.0" y="178.0" font-size="15" text-anchor="start" fill="#ffffff">1.76</text><text x="24.0" y="214.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 45</text><path d="M100 198h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title>0.05</title></path><text x="110.0" y="214.0" font-size="15" text-anchor="start" fill="#ffffff">0.05</text></svg></div><figcaption><strong>Figure 3.</strong> False closings per hour for a door that stays open. Miss rate 5%, bursts of 5 frames on average.</figcaption></figure>
+<p>With M = 15 the logic says "closed, then opened again" 48 times an hour. M = 30 brings that down to 1.8. This matters for false alarms too: every false closing is followed by a fake opening.</p>
+<h2>Write thresholds in seconds, not frames</h2>
+<p>15 frames is half a second at 30 FPS and one and a half seconds at 10 FPS. When the frame rate changes under load, your logic silently changes with it.</p>
+<pre tabindex="0"><code>from dataclasses import dataclass
+
+@dataclass
+class EventGate:
+    open_after: float = 0.20    # seconds of uninterrupted detection
+    close_after: float = 1.00   # seconds of uninterrupted absence
+    max_gap: float = 0.50       # seconds; a longer frame gap is not evidence
+    is_open: bool = False
+    last: float | None = None
+    since: float | None = None  # when the contrary evidence began
+
+    def update(self, detected: bool, t: float) -&gt; str | None:
+        if self.last is not None and t - self.last &gt; self.max_gap:
+            self.since = None             # source dropped, restart the wait
+        self.last = t
+        if detected == self.is_open:      # supports the current state
+            self.since = None
+            return None
+        if self.since is None:
+            self.since = t
+        need = self.close_after if self.is_open else self.open_after
+        if t - self.since &lt; need:
+            return None
+        self.is_open, self.since = detected, None
+        return &quot;opened&quot; if detected else &quot;closed&quot;</code></pre>
+<p>Take time from the frame's timestamp, not from a frame counter. The <code>max_gap</code> line handles dropouts: if the camera goes silent for ten seconds, that time is not evidence that the door was closed. "No image" and "no detection" are different things.</p>
+<h2>How to choose the thresholds</h2>
+<ol><li>Collect at least a few hours of footage in which nothing happens.</li><li>Extract the <strong>distribution of burst lengths</strong>, not just the false detection rate.</li><li>Agree with the business on how many false events are acceptable. One per day, for example.</li><li>Pick the smallest K that meets this number and check the delay.</li><li>If the delay is too long, do not push the threshold. Retrain the model on that false object.</li></ol>
+<p>The last point matters. A temporal filter removes short errors. No K removes a shadow that stays for minutes.</p>
+<h2>Limits</h2>
+<ul><li>The results come from simulation. I drew burst lengths from a geometric distribution; the tail may be longer in the field.</li><li>The 0.1% false detection and 5% miss rates are example values, not measurements of a particular model.</li><li>One door and one class were considered. With object tracking involved, identity switches are a separate source of error.</li></ul>
+<h2>References</h2>
+<ol><li>Feller, W. An Introduction to Probability Theory and Its Applications, Vol. 1, Chapter XIII (success runs).</li><li><a href="https://en.wikipedia.org/wiki/Hysteresis" target="_blank" rel="noopener">Hysteresis</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/kapi_sim.py">kapi_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 5 dk okuma · Video Analitiği · Güvenilirlik</p>
+                <h1>Video analitiğinde yanlış alarm: Kare tespitinden güvenilir olaya</h1>
+                <p class="article__lead">Kare başına binde bir hata küçük görünür. 30 FPS'te saatte 108 yanlış olay demektir. Olay mantığını olasılıkla tasarlamak ve eşikleri ölçerek seçmek üzerine.</p>
+                <img class="article__cover" src="../img/articles/detection-to-event.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Tespit modelleri kareyi, işletmeler ise olayı umursar. Bir kapı izleme mantığını iki eşikli bir durum makinesi olarak modelledim ve 200 saatlik simülasyonla sınadım. Kare başına %0,1 yanlış tespit, tek kareyle açılan bir mantıkta saatte 106 yanlış açılma üretti. Hatalar birbirinden bağımsızsa iki kare beklemek yetiyor. Gerçekte olduğu gibi art arda geliyorsa 15 kare bile sıfıra indirmiyor.</p></div>
+<dl class="article__kpi"><div><dt>saatte yanlış açılma, K = 1</dt><dd>106</dd></div><div><dt>saatte, K = 5, hatalar seri</dt><dd>7,1</dd></div><div><dt>saatte, K = 5, hatalar bağımsız</dt><dd>0</dd></div></dl>
+<p>Bir video analiz sisteminde model "bu karede açık kapı var" der. İşletmenin sorusu ise başkadır: "Kapı kaç kez açıldı?" İkisinin arasında, çoğu projede birkaç <code>if</code> satırıyla geçilen bir katman var. Yanlış alarmların önemli bir kısmı orada doğar.</p>
+<p>Bu yazıdaki örnek, üzerinde çalıştığım bir kapı izleme mantığından geliyor. Model yalnızca açık kapıyı tanıyor: tespit varsa kapı açık, yoksa kapalı. 30 saniyede iki açılma uyarı üretiyor.</p>
+<h2>İlk tasarımdaki asimetri</h2>
+<p>İlk tasarımda kapanmak için 15 kare boyunca tespit olmaması gerekiyordu. Açılmak için ise <strong>tek kare</strong> yetiyordu. Kaçan tespitlere karşı korunmuştuk, yanlış tespitlere karşı değil.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 268" role="img" aria-label="Durum makinesi" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="268" rx="8" fill="#160033"/><rect x="60" y="100" width="190" height="76" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="155.0" y="143.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">KAPALI</text><rect x="430" y="100" width="190" height="76" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="525.0" y="143.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">AÇIK</text><path d="M252 120L426 120" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="426,120 417.0,115.7 417.0,124.3" fill="#e0663a"/><path d="M428 158L254 158" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="254,158 263.0,162.3 263.0,153.7" fill="#009dc0"/><text x="340.0" y="108.0" font-size="14" text-anchor="middle" fill="#ffffff">K ardışık tespit</text><text x="340.0" y="182.0" font-size="14" text-anchor="middle" fill="#ffffff">M ardışık yokluk</text><text x="24.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">İki eşik, iki farklı hata</text><text x="24.0" y="224.0" font-size="15" text-anchor="start" fill="#c4bfd2">K küçükse: tek yanlış kare olay üretir</text><text x="24.0" y="248.0" font-size="15" text-anchor="start" fill="#c4bfd2">M küçükse: tek kaçan kare olayı ikiye böler</text></svg></div><figcaption><strong>Şekil 1.</strong> Durum makinesi. K yanlış tespitlere, M kaçan tespitlere karşı korur. İlk tasarımda K = 1, M = 15 idi.</figcaption></figure>
+<p>Bu yapı elektronikteki histerezisin aynısı: durumu değiştirmek, durumda kalmaktan daha fazla kanıt ister.</p>
+<h2>Bağımsız hatalarda hesap</h2>
+<p>Kapalı bir kapıda her karenin yanlış tespit olasılığı <code>p</code> olsun. Art arda <code>K</code> yanlış karenin beklenen gelme süresi bilinen bir sonuçtur [1]. Kare hızı <code>f</code> iken saatteki yanlış açılma sayısı yaklaşık olarak:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>R</mi></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mi>K</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>=</mo></mrow><mrow><mn>3600</mn></mrow><mrow><mo>·</mo></mrow><mrow><mi>f</mi></mrow><mrow><mo>·</mo></mrow><mrow><mfrac><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>p</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><msup><mrow><mi>p</mi></mrow><mi>K</mi></msup></mrow><mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><msup><mrow><mi>p</mi></mrow><mi>K</mi></msup></mrow></mfrac></mrow></mrow></math></div>
+<p><code>p = 0,001</code> ve <code>f = 30</code> için:</p>
+<div class="article__table"><table><thead><tr><th scope="col">K</th><th scope="col">Teori (saatte)</th><th scope="col">Simülasyon (saatte)</th></tr></thead><tbody><tr><td>1</td><td>108</td><td>105,7</td></tr><tr><td>2</td><td>0,108</td><td>0,065</td></tr><tr><td>3</td><td>0,0001</td><td>0</td></tr></tbody></table></div>
+<p>K = 1'de teorinin biraz üstte kalması beklenen bir şey: açıldıktan sonra 15 karelik kapanma süresi boyunca yeni açılma sayılmıyor. K = 2'de ise 200 saatte yalnızca 13 olay var, bu yüzden tahmin gürültülü.</p>
+<p>Bu tabloya bakıp "iki kare yeter" demek kolay. Hata da burada başlıyor.</p>
+<h2>Gerçek hatalar art arda gelir</h2>
+<p>Bir yansıma ya da gölge tek karede belirip kaybolmaz. 30 FPS'te ardışık kareler neredeyse aynıdır; model birinde yanılıyorsa sonrakinde de yanılır. Bunu görmek için <strong>toplam yanlış kare oranını sabit tutup</strong> yalnızca hataların kümelenmesini değiştirdim.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 368" role="img" aria-label="Yanlış açılma" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="368" rx="8" fill="#160033"/><path d="M84 310.0H554" stroke="#3b2c57"/><text x="76.0" y="315.0" font-size="14" text-anchor="end" fill="#c4bfd2">0,01</text><path d="M84 260.0H554" stroke="#3b2c57"/><text x="76.0" y="265.0" font-size="14" text-anchor="end" fill="#c4bfd2">0,1</text><path d="M84 210.0H554" stroke="#3b2c57"/><text x="76.0" y="215.0" font-size="14" text-anchor="end" fill="#c4bfd2">1</text><path d="M84 160.0H554" stroke="#3b2c57"/><text x="76.0" y="165.0" font-size="14" text-anchor="end" fill="#c4bfd2">10</text><path d="M84 110.0H554" stroke="#3b2c57"/><text x="76.0" y="115.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><path d="M84 60.0H554" stroke="#3b2c57"/><text x="76.0" y="65.0" font-size="14" text-anchor="end" fill="#c4bfd2">1.000</text><text x="84.0" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="151.1" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">3</text><text x="218.3" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">5</text><text x="386.1" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="554.0" y="331.0" font-size="14" text-anchor="middle" fill="#c4bfd2">15</text><text x="319.0" y="354.0" font-size="14" text-anchor="middle" fill="#c4bfd2">K: açılmak için gereken ardışık kare</text><text x="24.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Saatte yanlış açılma (logaritmik)</text><path d="M84.0 108.8L117.6 269.4" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Bağımsız</title></path><circle cx="84.0" cy="108.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>Bağımsız</title></circle><circle cx="117.6" cy="269.4" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>Bağımsız</title></circle><text x="129.6" y="267.4" font-size="14" text-anchor="start" fill="#ffffff">Bağımsız</text><path d="M84.0 132.3L117.6 140.9L151.1 149.7L184.7 158.6L218.3 167.4L251.9 175.9L285.4 184.5L319.0 192.3L352.6 201.4L386.1 210.9L419.7 220.9L453.3 232.2L486.9 240.5L520.4 245.5L554.0 251.9" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Seri, ort. 3</title></path><circle cx="84.0" cy="132.3" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="117.6" cy="140.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="151.1" cy="149.7" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="184.7" cy="158.6" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="218.3" cy="167.4" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="251.9" cy="175.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="285.4" cy="184.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="319.0" cy="192.3" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="352.6" cy="201.4" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="386.1" cy="210.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="419.7" cy="220.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="453.3" cy="232.2" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="486.9" cy="240.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="520.4" cy="245.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><circle cx="554.0" cy="251.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>Seri, ort. 3</title></circle><text x="566.0" y="256.9" font-size="14" text-anchor="start" fill="#ffffff">Seri, ort. 3</text><path d="M84.0 147.9L117.6 151.8L151.1 155.6L184.7 159.7L218.3 163.6L251.9 167.5L285.4 171.0L319.0 175.5L352.6 179.4L386.1 183.2L419.7 186.7L453.3 190.3L486.9 193.5L520.4 197.5L554.0 201.9" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Seri, ort. 6</title></path><circle cx="84.0" cy="147.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="117.6" cy="151.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="151.1" cy="155.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="184.7" cy="159.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="218.3" cy="163.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="251.9" cy="167.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="285.4" cy="171.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="319.0" cy="175.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="352.6" cy="179.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="386.1" cy="183.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="419.7" cy="186.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="453.3" cy="190.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="486.9" cy="193.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="520.4" cy="197.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><circle cx="554.0" cy="201.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>Seri, ort. 6</title></circle><text x="566.0" y="206.9" font-size="14" text-anchor="start" fill="#ffffff">Seri, ort. 6</text></svg></div><figcaption><strong>Şekil 2.</strong> Kare başına yanlış tespit oranı üç eğride de %0,1. Değişen tek şey hataların art arda gelme eğilimi.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Yanlış açılma (saatte)</th><th scope="col">K = 1</th><th scope="col">K = 3</th><th scope="col">K = 5</th><th scope="col">K = 10</th><th scope="col">K = 15</th></tr></thead><tbody><tr><td>Bağımsız hata</td><td>105,7</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>Seri, ortalama 3 kare</td><td>35,8</td><td>16,1</td><td>7,1</td><td>0,96</td><td>0,15</td></tr><tr><td>Seri, ortalama 6 kare</td><td>17,5</td><td>12,2</td><td>8,5</td><td>3,4</td><td>1,5</td></tr></tbody></table></div>
+<p>Üç satırın da kare düzeyindeki yanlış tespit oranı aynı, ama K = 5'te biri sıfır, biri saatte 8,5 olay üretiyor. <strong>Kare başına ölçülen precision, olay düzeyindeki davranışı tek başına belirlemiyor.</strong> Ölçmeniz gereken ikinci sayı, yanlış serilerin uzunluğu.</p>
+<p>Operatörün gördüğü ise açılma değil, uyarıdır. "30 saniyede iki açılma" kuralını ve uyarılar arasında 60 saniyelik beklemeyi ekleyince:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Yanlış uyarı (saatte)</th><th scope="col">K = 1</th><th scope="col">K = 3</th><th scope="col">K = 5</th></tr></thead><tbody><tr><td>Bağımsız hata</td><td>26</td><td>0</td><td>0</td></tr><tr><td>Seri, ortalama 3 kare</td><td>6,5</td><td>1,8</td><td>0,4</td></tr><tr><td>Seri, ortalama 6 kare</td><td>1,8</td><td>0,9</td><td>0,4</td></tr></tbody></table></div>
+<p>K = 5'te saatte 0,4 uyarı küçük görünür. Günde 24 saat çalışan tek bir kapıda bu, on yanlış uyarı demek.</p>
+<p>Ortalama uzunluğu <code>L</code> olan serilerde her ek kare yanlış açılmayı yaklaşık <code>(1 − 1/L)</code> ile çarpar. L = 3 için 0,67, L = 6 için 0,83. Bağımsız varsayımda bu çarpan 0,001'di.</p>
+<h2>K'nin bedeli gecikme</h2>
+<p>Açık kapıyı her karede <code>r</code> olasılıkla yakalayan bir modelde K ardışık tespit için beklenen süre:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>E</mi></mrow><mrow><mo stretchy="false">[</mo></mrow><mrow><mtext>kare</mtext></mrow><mrow><mo stretchy="false">]</mo></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><msup><mrow><mi>r</mi></mrow><mi>K</mi></msup></mrow><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>r</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><msup><mrow><mi>r</mi></mrow><mi>K</mi></msup></mrow></mfrac></mrow></mrow></math></div>
+<div class="article__table"><table><thead><tr><th scope="col">K</th><th scope="col">r = 0,9 için beklenen kare</th><th scope="col">30 FPS'te süre</th></tr></thead><tbody><tr><td>1</td><td>1,1</td><td>0,04 sn</td></tr><tr><td>3</td><td>3,7</td><td>0,12 sn</td></tr><tr><td>5</td><td>6,9</td><td>0,23 sn</td></tr><tr><td>15</td><td>38,6</td><td>1,29 sn</td></tr></tbody></table></div>
+<p>K = 15'te iş gecikmeyle bitmiyor. Kapı 1 saniyeden kısa açık kalıyorsa hiç görülmeyebilir. Bu noktada "ardışık K" yerine "son N karenin K'si" kuralı daha uygun, çünkü tek kaçan kare sayacı sıfırlamaz.</p>
+<h2>M tarafı: Bir olayı ikiye bölmemek</h2>
+<p>Kapı açıkken kaçan kareler de seri gelir. %5 kaçırma oranı ve ortalama 5 karelik seriler için:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 244" role="img" aria-label="Yanlış kapanma" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="244" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Saatte yanlış kapanma</text><text x="24.0" y="70.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 5</text><path d="M100 54h456.8q4 0 4 4v12q0 4 -4 4h-456.8z" fill="#009dc0"><title>441,24</title></path><text x="568.8" y="70.0" font-size="15" text-anchor="start" fill="#ffffff">441</text><text x="24.0" y="106.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 10</text><path d="M100 90h147.1q4 0 4 4v12q0 4 -4 4h-147.1z" fill="#009dc0"><title>144,65</title></path><text x="259.1" y="106.0" font-size="15" text-anchor="start" fill="#ffffff">145</text><text x="24.0" y="142.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 15</text><path d="M100 126h46.3q4 0 4 4v12q0 4 -4 4h-46.3z" fill="#009dc0"><title>48,14</title></path><text x="158.3" y="142.0" font-size="15" text-anchor="start" fill="#ffffff">48</text><text x="24.0" y="178.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 30</text><path d="M100 162h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title>1,76</title></path><text x="110.0" y="178.0" font-size="15" text-anchor="start" fill="#ffffff">1,76</text><text x="24.0" y="214.0" font-size="15" text-anchor="start" fill="#c4bfd2">M = 45</text><path d="M100 198h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title>0,05</title></path><text x="110.0" y="214.0" font-size="15" text-anchor="start" fill="#ffffff">0,05</text></svg></div><figcaption><strong>Şekil 3.</strong> Sürekli açık bir kapıda saatteki yanlış kapanma. Kaçırma %5, seriler ortalama 5 kare.</figcaption></figure>
+<p>M = 15 ile saatte 48 kez "kapandı, yeniden açıldı" deniyor. M = 30 bunu 1,8'e indiriyor. Yanlış alarm için burası da önemli: her yanlış kapanma, ardından bir sahte açılma demek.</p>
+<h2>Eşikleri kare değil, saniye olarak yazın</h2>
+<p>15 kare 30 FPS'te yarım saniyedir, 10 FPS'te bir buçuk saniye. Kare hızı yük altında değiştiğinde mantığınız da sessizce değişir.</p>
+<pre tabindex="0"><code>from dataclasses import dataclass
+
+@dataclass
+class EventGate:
+    open_after: float = 0.20    # saniye, kesintisiz tespit
+    close_after: float = 1.00   # saniye, kesintisiz yokluk
+    max_gap: float = 0.50       # saniye; bundan uzun kare boşluğu kanıt sayılmaz
+    is_open: bool = False
+    last: float | None = None
+    since: float | None = None  # karşıt kanıtın başladığı an
+
+    def update(self, detected: bool, t: float) -&gt; str | None:
+        if self.last is not None and t - self.last &gt; self.max_gap:
+            self.since = None             # kaynak koptu, beklemeyi sıfırla
+        self.last = t
+        if detected == self.is_open:      # mevcut durumu destekliyor
+            self.since = None
+            return None
+        if self.since is None:
+            self.since = t
+        need = self.close_after if self.is_open else self.open_after
+        if t - self.since &lt; need:
+            return None
+        self.is_open, self.since = detected, None
+        return &quot;opened&quot; if detected else &quot;closed&quot;</code></pre>
+<p>Zamanı kare sayacından değil, karenin zaman damgasından alın. <code>max_gap</code> satırı kopmalar için: kamera on saniye susarsa geçen süre "kapı kapalıydı" kanıtı sayılmaz. "Görüntü yok" ile "tespit yok" farklı şeyler.</p>
+<h2>Eşik nasıl seçilir?</h2>
+<ol><li>Hiç olay olmayan en az birkaç saatlik görüntü toplayın.</li><li>Yanlış tespitlerin oranını değil, <strong>serilerin uzunluk dağılımını</strong> çıkarın.</li><li>Kabul edebileceğiniz yanlış olay sayısını iş birimiyle belirleyin. Örneğin günde bir.</li><li>Bu sayıyı sağlayan en küçük K'yi seçin, gecikmeyi kontrol edin.</li><li>Gecikme fazlaysa eşiği zorlamayın, modeli o sahte nesneyle yeniden eğitin.</li></ol>
+<p>Son madde önemli. Zamansal filtre kısa hataları temizler. Dakikalarca duran bir gölgeyi hiçbir K temizlemez.</p>
+<h2>Sınırlar</h2>
+<ul><li>Sonuçlar simülasyondan geliyor. Seri uzunluklarını geometrik dağılımla ürettim; sahada kuyruk daha uzun olabilir.</li><li>%0,1 yanlış tespit ve %5 kaçırma örnek değerler, belirli bir modelin ölçümü değil.</li><li>Tek kapı ve tek sınıf ele alındı. Nesne takibi devredeyse kimlik değişimi ayrı bir hata kaynağıdır.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li>Feller, W. An Introduction to Probability Theory and Its Applications, Cilt 1, Bölüm XIII (başarı serileri).</li><li><a href="https://en.wikipedia.org/wiki/Hysteresis" target="_blank" rel="noopener">Histerezis</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/kapi_sim.py">kapi_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="ptz-scan-planning.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">PTZ camera scan planning: circular angles and a tour three times shorter</span><span class="l-tr " lang="tr">PTZ kamerada tarama planı: Dairesel açılar ve üç kat kısa bir tur</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

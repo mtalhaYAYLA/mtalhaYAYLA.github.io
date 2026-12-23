@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The graphics card worked yesterday and is gone this morning. Find the reason with three commands, fix it safely and keep it from happening on a production machine.">
+    <title data-en="&quot;Driver/library version mismatch&quot;: why it happens and how to prevent it — Muhammed Talha Yayla" data-tr="&quot;Driver/library version mismatch&quot;: Neden olur, nasıl önlenir? — Muhammed Talha Yayla">&quot;Driver/library version mismatch&quot;: why it happens and how to prevent it — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/nvidia-driver-mismatch.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/nvidia-driver-mismatch.html">
+    <meta property="og:title" content="&quot;Driver/library version mismatch&quot;: why it happens and how to prevent it">
+    <meta property="og:description" content="The graphics card worked yesterday and is gone this morning. Find the reason with three commands, fix it safely and keep it from happening on a production machine.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/nvidia-driver-mismatch.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "\"Driver/library version mismatch\": why it happens and how to prevent it", "alternativeHeadline": "\"Driver/library version mismatch\": Neden olur, nasıl önlenir?", "description": "The graphics card worked yesterday and is gone this morning. Find the reason with three commands, fix it safely and keep it from happening on a production machine.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/nvidia-driver-mismatch.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/nvidia-driver-mismatch.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · NVIDIA · Linux</p>
+                <h1>"Driver/library version mismatch": why it happens and how to prevent it</h1>
+                <p class="article__lead">The graphics card worked yesterday and is gone this morning. Find the reason with three commands, fix it safely and keep it from happening on a production machine.</p>
+                <img class="article__cover" src="../img/articles/nvidia-driver-mismatch.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> On a server nobody had touched, the containers did not start one morning. The reason was an update that had installed itself overnight. Below are the diagnosis, the fix and the prevention.</p></div>
+<h2>Symptom</h2>
+<pre tabindex="0"><code>$ nvidia-smi
+Failed to initialize NVML: Driver/library version mismatch
+NVML library version: 550.144</code></pre>
+<p>In Docker the same fault appears as <code>nvidia-container-cli: initialization error: nvml error: driver/library version mismatch</code>. Containers without the graphics card start, those that use it do not.</p>
+<h2>What happened?</h2>
+<p>The NVIDIA driver has two parts, and their versions must match.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 222" role="img" aria-label="Version match" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="222" rx="8" fill="#160033"/><text x="20.0" y="30.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Before the update</text><rect x="20" y="46" width="310" height="58" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="175.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.120</text><text x="175.0" y="92.0" font-size="14" text-anchor="middle" fill="#c4bfd2">module in memory</text><rect x="20" y="142" width="310" height="58" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="175.0" y="168.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.120</text><text x="175.0" y="188.0" font-size="14" text-anchor="middle" fill="#c4bfd2">library on disk</text><text x="175.0" y="130.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">match</text><text x="350.0" y="30.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">After the update</text><rect x="350" y="46" width="310" height="58" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="505.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.120</text><text x="505.0" y="92.0" font-size="14" text-anchor="middle" fill="#c4bfd2">module in memory</text><rect x="350" y="142" width="310" height="58" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="505.0" y="168.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.144</text><text x="505.0" y="188.0" font-size="14" text-anchor="middle" fill="#c4bfd2">library on disk</text><text x="505.0" y="130.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">do not match</text></svg></div><figcaption><strong>Figure 1.</strong> An update changes the files on disk but not the module in memory.</figcaption></figure>
+<ul><li><strong>Kernel module:</strong> loaded into memory at start-up and stays there.</li><li><strong>Libraries:</strong> files on disk, read each time a program starts.</li></ul>
+<p>The update renews the disk while the module in memory is old. A program that is already running usually carries on; every new program fails. That is why the error can show up hours after the update, at the first restart of a service.</p>
+<h2>Diagnosis: three commands</h2>
+<p>Version of the module in memory:</p>
+<pre tabindex="0"><code>cat /proc/driver/nvidia/version</code></pre>
+<p>Version of the module on disk:</p>
+<pre tabindex="0"><code>modinfo nvidia | grep ^version</code></pre>
+<p>If they differ, the diagnosis is certain. What was updated and when:</p>
+<pre tabindex="0"><code>grep -B3 -A3 nvidia /var/log/apt/history.log | less</code></pre>
+<p>Older records are in files such as <code>history.log.1.gz</code>; search those with <code>zgrep</code>.</p>
+<h2>The fix</h2>
+<p><strong>Restart.</strong> The new module loads and the versions match. Do not start removing and reinstalling the driver; nothing is broken.</p>
+<p>On a remote server check these first:</p>
+<pre tabindex="0"><code>apt list --upgradable 2&gt;/dev/null | grep linux-</code></pre>
+<pre tabindex="0"><code>dkms status</code></pre>
+<p>The same update may also have brought a new Linux kernel. The machine then starts with the new kernel, and if the network card's driver is missing there, you can no longer connect remotely. My notes hold exactly such a day: the graphics card came back and the network was gone. Restart while someone is next to the machine.</p>
+<h2>Prevention</h2>
+<p>On a production machine, updates should happen on a day you choose. First list the packages on that machine:</p>
+<pre tabindex="0"><code>dpkg -l | awk &#x27;/^ii/ &amp;&amp; /nvidia/ {print $2}&#x27;</code></pre>
+<p>Read the list, then hold them:</p>
+<pre tabindex="0"><code>dpkg -l | awk &#x27;/^ii/ &amp;&amp; /nvidia/ {print $2}&#x27; | xargs sudo apt-mark hold</code></pre>
+<pre tabindex="0"><code>apt-mark showhold</code></pre>
+<p>Package names change with the version. Do not copy the list of another machine; make it on each one. You can hold the kernel packages the same way.</p>
+<p>To turn off automatic updates, in <code>/etc/apt/apt.conf.d/20auto-upgrades</code>:</p>
+<pre tabindex="0"><code>APT::Periodic::Update-Package-Lists &quot;0&quot;;
+APT::Periodic::Unattended-Upgrade &quot;0&quot;;</code></pre>
+<div class="article__abstract"><p><strong>It has a price.</strong> With updates off, security patches do not arrive either. Do this only on a machine without internet access or on a protected network, and put a maintenance day in the calendar every three months. On a server open to the internet, hold only the NVIDIA packages and let the rest update.</p></div>
+<p>One more warning: <code>apt autoremove</code> sometimes offers to delete an NVIDIA firmware package that looks old but is in use. Do not accept without reading the list.</p>
+<h2>Maintenance day list</h2>
+<ol><li>Note the working versions: <code>nvidia-smi</code>, <code>uname -r</code>, container images.</li><li>Take a backup and have someone next to the machine.</li><li>Release the hold (<code>apt-mark unhold</code>), update, restart.</li><li>Test with <code>nvidia-smi</code> and <code>docker run --rm --gpus all ubuntu nvidia-smi</code>.</li><li>If the driver changed, create the TensorRT <code>.engine</code> files again.</li><li>Hold the packages again.</li></ol>
+<h2>Exercise</h2>
+<p>Run the two version commands on your own computer. Do they match? Then type <code>apt-mark showhold</code>. If the list is empty, you now know what the next update can do.</p>
+<h2>References</h2>
+<ol><li><a href="https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/" target="_blank" rel="noopener">Ubuntu, installing NVIDIA drivers</a></li><li><a href="https://manpages.ubuntu.com/manpages/noble/man8/apt-mark.8.html" target="_blank" rel="noopener">apt-mark manual page</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · NVIDIA · Linux</p>
+                <h1>"Driver/library version mismatch": Neden olur, nasıl önlenir?</h1>
+                <p class="article__lead">Dün çalışan ekran kartı bu sabah görünmüyor. Hatanın nedenini üç komutla bulun, güvenle düzeltin ve üretim bilgisayarında bir daha yaşamayın.</p>
+                <img class="article__cover" src="../img/articles/nvidia-driver-mismatch.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Kimsenin dokunmadığı bir sunucuda konteynerler bir sabah açılmadı. Neden, gece kendi kendine gelen bir güncellemeydi. Aşağıda tanı, çözüm ve önlem var.</p></div>
+<h2>Belirti</h2>
+<pre tabindex="0"><code>$ nvidia-smi
+Failed to initialize NVML: Driver/library version mismatch
+NVML library version: 550.144</code></pre>
+<p>Docker'da aynı hata <code>nvidia-container-cli: initialization error: nvml error: driver/library version mismatch</code> olarak çıkar. Ekran kartı kullanmayan konteynerler açılır, kullananlar açılmaz.</p>
+<h2>Ne oldu?</h2>
+<p>NVIDIA sürücüsü iki parçadır ve ikisinin sürümü aynı olmalıdır.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 222" role="img" aria-label="Sürüm uyumu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="222" rx="8" fill="#160033"/><text x="20.0" y="30.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Güncellemeden önce</text><rect x="20" y="46" width="310" height="58" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="175.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.120</text><text x="175.0" y="92.0" font-size="14" text-anchor="middle" fill="#c4bfd2">bellekteki modül</text><rect x="20" y="142" width="310" height="58" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="175.0" y="168.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.120</text><text x="175.0" y="188.0" font-size="14" text-anchor="middle" fill="#c4bfd2">diskteki kütüphane</text><text x="175.0" y="130.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">eşleşiyor</text><text x="350.0" y="30.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Güncellemeden sonra</text><rect x="350" y="46" width="310" height="58" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="505.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.120</text><text x="505.0" y="92.0" font-size="14" text-anchor="middle" fill="#c4bfd2">bellekteki modül</text><rect x="350" y="142" width="310" height="58" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="505.0" y="168.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">550.144</text><text x="505.0" y="188.0" font-size="14" text-anchor="middle" fill="#c4bfd2">diskteki kütüphane</text><text x="505.0" y="130.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">eşleşmiyor</text></svg></div><figcaption><strong>Şekil 1.</strong> Güncelleme diskteki dosyaları değiştirir, bellekteki modülü değiştirmez.</figcaption></figure>
+<ul><li><strong>Çekirdek modülü:</strong> Açılışta belleğe yüklenir, orada kalır.</li><li><strong>Kütüphaneler:</strong> Diskteki dosyalardır. Her program açılırken okunur.</li></ul>
+<p>Güncelleme diski yeniler, ama bellekteki modül eskidir. Zaten çalışan program genellikle devam eder; yeni başlayan her program hata alır. Hatanın güncellemeden saatler sonra, ilk yeniden başlatmada görülmesi bu yüzdendir.</p>
+<h2>Tanı: üç komut</h2>
+<p>Bellekteki modülün sürümü:</p>
+<pre tabindex="0"><code>cat /proc/driver/nvidia/version</code></pre>
+<p>Diskteki modülün sürümü:</p>
+<pre tabindex="0"><code>modinfo nvidia | grep ^version</code></pre>
+<p>İkisi farklıysa tanı kesindir. Ne zaman ve ne güncellendi:</p>
+<pre tabindex="0"><code>grep -B3 -A3 nvidia /var/log/apt/history.log | less</code></pre>
+<p>Eski kayıtlar <code>history.log.1.gz</code> gibi dosyalardadır, onları <code>zgrep</code> ile arayın.</p>
+<h2>Çözüm</h2>
+<p><strong>Yeniden başlatın.</strong> Yeni modül yüklenir ve sürümler eşitlenir. Sürücüyü silip yeniden kurmaya kalkmayın; bozuk bir şey yok.</p>
+<p>Uzaktaki bir sunucuda önce şunları kontrol edin:</p>
+<pre tabindex="0"><code>apt list --upgradable 2&gt;/dev/null | grep linux-</code></pre>
+<pre tabindex="0"><code>dkms status</code></pre>
+<p>Aynı güncelleme yeni bir Linux çekirdeği de getirmiş olabilir. Makine yeni çekirdekle açılır ve ağ kartının sürücüsü o çekirdekte yoksa uzaktan bir daha bağlanamazsınız. Notlarımda tam olarak böyle bir gün var: ekran kartı düzelmiş, ağ gitmişti. Başında biri varken yeniden başlatın.</p>
+<h2>Önlem</h2>
+<p>Üretim bilgisayarında güncelleme sizin seçtiğiniz günde yapılmalı. Önce o makinedeki paketleri listeleyin:</p>
+<pre tabindex="0"><code>dpkg -l | awk &#x27;/^ii/ &amp;&amp; /nvidia/ {print $2}&#x27;</code></pre>
+<p>Listeyi okuyun, sonra sabitleyin:</p>
+<pre tabindex="0"><code>dpkg -l | awk &#x27;/^ii/ &amp;&amp; /nvidia/ {print $2}&#x27; | xargs sudo apt-mark hold</code></pre>
+<pre tabindex="0"><code>apt-mark showhold</code></pre>
+<p>Paket adları sürüme göre değişir. Başka bir makinenin listesini kopyalamayın, her makinede kendiniz çıkarın. Çekirdek paketlerini de aynı biçimde sabitleyebilirsiniz.</p>
+<p>Kendiliğinden gelen güncellemeyi kapatmak isterseniz <code>/etc/apt/apt.conf.d/20auto-upgrades</code> dosyasında:</p>
+<pre tabindex="0"><code>APT::Periodic::Update-Package-Lists &quot;0&quot;;
+APT::Periodic::Unattended-Upgrade &quot;0&quot;;</code></pre>
+<div class="article__abstract"><p><strong>Bedeli var.</strong> Güncellemeyi kapatınca güvenlik yamaları da gelmez. Bunu yalnızca internete kapalı ya da ağı korunan makinede yapın ve takvime üç ayda bir bakım günü yazın. İnternete açık bir sunucuda yalnızca NVIDIA paketlerini sabitleyin, gerisi güncellensin.</p></div>
+<p>Bir uyarı daha: <code>apt autoremove</code> bazen eski görünen ama kullanılan bir NVIDIA firmware paketini silmeyi önerir. Listeyi okumadan onaylamayın.</p>
+<h2>Bakım günü listesi</h2>
+<ol><li>Çalışan sürümleri not edin: <code>nvidia-smi</code>, <code>uname -r</code>, konteyner imajları.</li><li>Yedek alın, makinenin başında biri olsun.</li><li>Sabitlemeyi kaldırın (<code>apt-mark unhold</code>), güncelleyin, yeniden başlatın.</li><li><code>nvidia-smi</code> ve <code>docker run --rm --gpus all ubuntu nvidia-smi</code> ile sınayın.</li><li>Sürücü değiştiyse TensorRT <code>.engine</code> dosyalarını yeniden üretin.</li><li>Yeniden sabitleyin.</li></ol>
+<h2>Alıştırma</h2>
+<p>Kendi bilgisayarınızda iki sürüm komutunu çalıştırın. Aynı mı? Sonra <code>apt-mark showhold</code> yazın. Liste boşsa sıradaki güncellemede ne olacağını artık biliyorsunuz.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/" target="_blank" rel="noopener">Ubuntu, NVIDIA sürücü kurulumu</a></li><li><a href="https://manpages.ubuntu.com/manpages/noble/man8/apt-mark.8.html" target="_blank" rel="noopener">apt-mark kılavuz sayfası</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="python-plc-modbus.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">Talking to a PLC from Python: Modbus TCP and four silent bugs</span><span class="l-tr " lang="tr">Python ile PLC'ye bağlanmak: Modbus TCP ve dört sessiz hata</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

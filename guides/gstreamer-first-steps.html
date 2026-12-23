@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Eight commands that need nothing but the installation and run without a camera. Learn what caps, queue, tee and EOS do by making the mistakes on purpose.">
+    <title data-en="Getting started with GStreamer: how pipelines think, in eight commands — Muhammed Talha Yayla" data-tr="GStreamer&#x27;a giriş: Sekiz komutla boru hattı mantığı — Muhammed Talha Yayla">Getting started with GStreamer: how pipelines think, in eight commands — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/gstreamer-first-steps.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/gstreamer-first-steps.html">
+    <meta property="og:title" content="Getting started with GStreamer: how pipelines think, in eight commands">
+    <meta property="og:description" content="Eight commands that need nothing but the installation and run without a camera. Learn what caps, queue, tee and EOS do by making the mistakes on purpose.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/gstreamer-first-steps.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Getting started with GStreamer: how pipelines think, in eight commands", "alternativeHeadline": "GStreamer'a giriş: Sekiz komutla boru hattı mantığı", "description": "Eight commands that need nothing but the installation and run without a camera. Learn what caps, queue, tee and EOS do by making the mistakes on purpose.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/gstreamer-first-steps.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/gstreamer-first-steps.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · GStreamer · Linux</p>
+                <h1>Getting started with GStreamer: how pipelines think, in eight commands</h1>
+                <p class="article__lead">Eight commands that need nothing but the installation and run without a camera. Learn what caps, queue, tee and EOS do by making the mistakes on purpose.</p>
+                <img class="article__cover" src="../img/articles/gstreamer-first-steps.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> We build small pipelines in a terminal and break them. No camera, graphics card or video file is needed. I ran every command with GStreamer 1.28; the same logic holds when you move to DeepStream, only the element names change.</p></div>
+<p>Installation on Ubuntu:</p>
+<pre tabindex="0"><code>sudo apt install gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly</code></pre>
+<h2>1. The smallest pipeline</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! fakesink</code></pre>
+<p><code>videotestsrc</code> produces a test image, <code>fakesink</code> takes it and throws it away. The <code>!</code> connects the two. Every pipeline starts with a <strong>source</strong> and ends with a <strong>sink</strong>. The program closes as soon as 60 frames are done.</p>
+<h2>2. The clock: sync</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! fakesink sync=true</code></pre>
+<p>The first took 0.01 seconds, this one exactly 2. At 30 frames per second, 60 frames make 2 seconds. <code>sync=true</code> tells the sink to show each frame when its time comes. To process a file as fast as possible, use <code>sync=false</code>. If your pipeline is stuck at exactly 25 FPS, check this setting first.</p>
+<h2>3. Caps: saying what flows</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=10 ! video/x-raw,width=640 ! identity ! video/x-raw,width=320 ! fakesink</code></pre>
+<p>The error: <code>could not link ... can&#x27;t handle caps</code>. The format of the data between two elements is called <strong>caps</strong>. An image 640 wide does not become 320 by itself; an element has to do the work:</p>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=10 ! video/x-raw,width=640 ! videoscale ! video/x-raw,width=320 ! fakesink</code></pre>
+<p>To see what is flowing, add <code>-v</code> and read the <code>caps =</code> lines. Most linking errors are solved there.</p>
+<h2>4. Getting to know an element</h2>
+<pre tabindex="0"><code>gst-inspect-1.0 x264enc</code></pre>
+<p>Look at three things: which caps it accepts, what it produces and which settings it has. If an element is not found, a package is missing, not a command.</p>
+<h2>5. queue: a new thread</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=150 ! identity sleep-time=10000 ! identity sleep-time=10000 ! fakesink sync=false</code></pre>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=150 ! identity sleep-time=10000 ! queue ! identity sleep-time=10000 ! fakesink sync=false</code></pre>
+<p><code>identity sleep-time=10000</code> waits 10 ms on every frame, imitating slow work. With a 1080p image I measured 4.1 seconds for the first and 2.6 for the second. Everything after a <code>queue</code> runs on its own thread, so the two slow jobs overlap.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-label="Effect of queue" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="250" rx="8" fill="#160033"/><text x="24.0" y="32.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">without queue: 4.1 s</text><rect x="24" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="57.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1A</text><rect x="94" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="127.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1B</text><rect x="164" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="197.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2A</text><rect x="234" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="267.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2B</text><rect x="304" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="337.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3A</text><rect x="374" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="407.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3B</text><rect x="444" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="477.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4A</text><rect x="514" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="547.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4B</text><text x="24.0" y="148.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">with queue: 2.6 s</text><rect x="24" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="57.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1A</text><rect x="94" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="127.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1B</text><rect x="94" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="127.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2A</text><rect x="164" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="197.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2B</text><rect x="164" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="197.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3A</text><rect x="234" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="267.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3B</text><rect x="234" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="267.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4A</text><rect x="304" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="337.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4B</text><text x="400.0" y="200.0" font-size="14" text-anchor="start" fill="#c4bfd2">A and B are two jobs</text><text x="400.0" y="220.0" font-size="14" text-anchor="start" fill="#c4bfd2">digit: frame number</text></svg></div><figcaption><strong>Figure 1.</strong> A queue splits the pipeline into two threads. Both stages work at the same time.</figcaption></figure>
+<h2>6. tee: one image, two paths</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! tee name=t t. ! fakesink t. ! fakesink</code></pre>
+<p>This command <strong>hangs</strong>. Leave it with Ctrl+C. Once a sink has its first frame, it waits for the other one to be ready. While the only thread waits in the first branch, no frame can reach the second. The fix is a <code>queue</code> in each branch:</p>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! tee name=t t. ! queue ! fakesink t. ! queue ! fakesink</code></pre>
+<p>The rule is easy: <strong>every branch of a tee starts with a queue.</strong> If one branch has an encoder that collects frames, even that may not be enough. With default settings <code>x264enc</code> holds dozens of frames and the pipeline hangs again; for live video add <code>tune=zerolatency</code>.</p>
+<h2>7. A sink that cannot keep up</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc is-live=true num-buffers=90 ! queue max-size-buffers=2 leaky=downstream ! identity sleep-time=100000 ! fakesink sync=false</code></pre>
+<p>The source gives 30 frames per second and the sink can handle 10. With <code>leaky=downstream</code>, a full queue drops the older frame; 32 of 90 frames were processed. For a live camera this is the right behaviour: you look at the present, not the past. For recording it is wrong, because you do not want to lose frames.</p>
+<h2>8. EOS: closing a file properly</h2>
+<pre tabindex="0"><code>gst-launch-1.0 -e videotestsrc is-live=true ! x264enc tune=zerolatency ! mp4mux ! filesink location=test.mp4</code></pre>
+<p>Press Ctrl+C after three seconds. With <code>-e</code>, stopping sends an end-of-stream mark (EOS) through the pipeline and the MP4 index gets written. Without <code>-e</code> I got a 548 KB file that would not open: <code>moov atom not found</code>. In your own program, send EOS and wait for it before closing.</p>
+<h2>Exercise</h2>
+<p>Build this pipeline: split the test image in two, shrink one branch to a width of 320 and send it to <code>fakesink</code>, and write the other branch to an MP4 file. Hint: steps six, three and eight.</p>
+<h2>Where to go next</h2>
+<ul><li>A real camera: replace <code>videotestsrc</code> with <code>rtspsrc location=...</code>. For dropouts see the <a href="../articles/deepstream-rtsp-reconnect.html">RTSP article</a>.</li><li>Inference on the graphics card: <a href="../articles/deepstream-vs-gstreamer.html">DeepStream vs GStreamer</a>.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://gstreamer.freedesktop.org/documentation/tutorials/basic/index.html" target="_blank" rel="noopener">GStreamer, basic tutorials</a></li><li><a href="https://gstreamer.freedesktop.org/documentation/tools/gst-launch.html" target="_blank" rel="noopener">GStreamer, gst-launch-1.0</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · GStreamer · Linux</p>
+                <h1>GStreamer'a giriş: Sekiz komutla boru hattı mantığı</h1>
+                <p class="article__lead">Kurulum dışında hiçbir şey istemeyen, kamerasız çalışan sekiz komut. Caps, queue, tee ve EOS'un ne işe yaradığını hataları bilerek yaparak öğrenin.</p>
+                <img class="article__cover" src="../img/articles/gstreamer-first-steps.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Terminalde çalışan küçük boru hatları kurup bozacağız. Kamera, ekran kartı ya da video dosyası gerekmez. Komutların hepsini GStreamer 1.28 ile çalıştırdım; DeepStream'e geçtiğinizde aynı mantık geçerlidir, yalnız elemanların adı değişir.</p></div>
+<p>Ubuntu'da kurulum:</p>
+<pre tabindex="0"><code>sudo apt install gstreamer1.0-tools gstreamer1.0-plugins-good gstreamer1.0-plugins-ugly</code></pre>
+<h2>1. En küçük hat</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! fakesink</code></pre>
+<p><code>videotestsrc</code> deneme görüntüsü üretir, <code>fakesink</code> alır ve atar. <code>!</code> işareti ikisini bağlar. Her hat bir <strong>kaynakla</strong> başlar, bir <strong>alıcıyla</strong> (sink) biter. 60 kare biter bitmez program kapanır.</p>
+<h2>2. Saat: sync</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! fakesink sync=true</code></pre>
+<p>İlki 0,01 saniyede bitti, bu tam 2 saniye sürdü. 60 kare, saniyede 30 kareden 2 saniye eder. <code>sync=true</code> alıcıya "kareyi zamanı gelince göster" der. Bir dosyayı olabildiğince hızlı işlemek istiyorsanız <code>sync=false</code>. "Hattım tam 25 FPS'te takılı kaldı" diyorsanız önce bu ayara bakın.</p>
+<h2>3. Caps: Ne aktığını söylemek</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=10 ! video/x-raw,width=640 ! identity ! video/x-raw,width=320 ! fakesink</code></pre>
+<p>Hata: <code>could not link ... can&#x27;t handle caps</code>. İki eleman arasında akan verinin biçimine <strong>caps</strong> denir. 640 genişlikteki görüntü kendiliğinden 320 olmaz; işi yapacak bir eleman gerekir:</p>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=10 ! video/x-raw,width=640 ! videoscale ! video/x-raw,width=320 ! fakesink</code></pre>
+<p>Neyin aktığını görmek için <code>-v</code> ekleyin ve <code>caps =</code> satırlarını okuyun. Bağlanma hatalarının çoğu orada çözülür.</p>
+<h2>4. Bir elemanı tanımak</h2>
+<pre tabindex="0"><code>gst-inspect-1.0 x264enc</code></pre>
+<p>Üç şeye bakın: hangi caps'i kabul ediyor, ne üretiyor, hangi ayarları var. Eleman bulunamıyorsa eksik olan pakettir, komut değil.</p>
+<h2>5. queue: Yeni iş parçacığı</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=150 ! identity sleep-time=10000 ! identity sleep-time=10000 ! fakesink sync=false</code></pre>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=150 ! identity sleep-time=10000 ! queue ! identity sleep-time=10000 ! fakesink sync=false</code></pre>
+<p><code>identity sleep-time=10000</code> her karede 10 ms bekler, yani yavaş bir işi taklit eder. 1080p görüntüyle ölçtüğümde ilki 4,1, ikincisi 2,6 saniye sürdü. <code>queue</code>dan sonrası ayrı bir iş parçacığında çalışır; iki yavaş iş üst üste biner.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-label="queue etkisi" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="250" rx="8" fill="#160033"/><text x="24.0" y="32.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">queue yok: 4,1 sn</text><rect x="24" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="57.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1A</text><rect x="94" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="127.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1B</text><rect x="164" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="197.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2A</text><rect x="234" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="267.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2B</text><rect x="304" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="337.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3A</text><rect x="374" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="407.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3B</text><rect x="444" y="44" width="66" height="30" rx="4" fill="#009dc0"/><text x="477.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4A</text><rect x="514" y="44" width="66" height="30" rx="4" fill="#a07fe0"/><text x="547.0" y="64.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4B</text><text x="24.0" y="148.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">queue var: 2,6 sn</text><rect x="24" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="57.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1A</text><rect x="94" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="127.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">1B</text><rect x="94" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="127.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2A</text><rect x="164" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="197.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">2B</text><rect x="164" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="197.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3A</text><rect x="234" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="267.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">3B</text><rect x="234" y="160" width="66" height="30" rx="4" fill="#009dc0"/><text x="267.0" y="180.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4A</text><rect x="304" y="196" width="66" height="30" rx="4" fill="#a07fe0"/><text x="337.0" y="216.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">4B</text><text x="400.0" y="200.0" font-size="14" text-anchor="start" fill="#c4bfd2">A ve B iki ayrı iş</text><text x="400.0" y="220.0" font-size="14" text-anchor="start" fill="#c4bfd2">rakam: kare numarası</text></svg></div><figcaption><strong>Şekil 1.</strong> queue hattı iki iş parçacığına böler. İki aşama aynı anda çalışır.</figcaption></figure>
+<h2>6. tee: Bir görüntü, iki yol</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! tee name=t t. ! fakesink t. ! fakesink</code></pre>
+<p>Bu komut <strong>takılır</strong>. Ctrl+C ile çıkın. Alıcılar ilk kareyi alınca diğerinin hazır olmasını bekler. Tek iş parçacığı birinci kolda beklerken ikinci kola kare gidemez. Çözüm, her kola bir <code>queue</code>:</p>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc num-buffers=60 ! tee name=t t. ! queue ! fakesink t. ! queue ! fakesink</code></pre>
+<p>Kural kolaydır: <strong>tee'nin her kolu queue ile başlar.</strong> Kollardan birinde görüntüyü biriktiren bir kodlayıcı varsa o da yetmeyebilir. <code>x264enc</code> varsayılan ayarıyla onlarca kare biriktirir ve hat yine takılır; canlı görüntüde <code>tune=zerolatency</code> ekleyin.</p>
+<h2>7. Yetişemeyen alıcı</h2>
+<pre tabindex="0"><code>gst-launch-1.0 videotestsrc is-live=true num-buffers=90 ! queue max-size-buffers=2 leaky=downstream ! identity sleep-time=100000 ! fakesink sync=false</code></pre>
+<p>Kaynak saniyede 30 kare veriyor, alıcı 10 kare işleyebiliyor. <code>leaky=downstream</code> ile kuyruk dolunca eski kare atılır; 90 karenin 32'si işlendi. Canlı kamerada doğru davranış budur: eski kareye değil, şimdiki kareye bakarsınız. Kayıtta ise yanlıştır, kare kaybetmek istemezsiniz.</p>
+<h2>8. EOS: Dosyayı düzgün kapatmak</h2>
+<pre tabindex="0"><code>gst-launch-1.0 -e videotestsrc is-live=true ! x264enc tune=zerolatency ! mp4mux ! filesink location=deneme.mp4</code></pre>
+<p>Üç saniye sonra Ctrl+C'ye basın. <code>-e</code>, durdururken hatta "akış bitti" (EOS) işareti gönderir ve MP4'ün dizini yazılır. Aynı komutu <code>-e</code> olmadan denediğimde 548 KB'lık bir dosya oluştu, ama açılmadı: <code>moov atom not found</code>. Kendi programınızda da kapatmadan önce EOS gönderip bitmesini bekleyin.</p>
+<h2>Alıştırma</h2>
+<p>Şu hattı kurun: deneme görüntüsünü ikiye ayırın, bir koldan 320 genişliğe küçültüp <code>fakesink</code>e, diğer koldan MP4 dosyasına yazın. İpucu: altıncı, üçüncü ve sekizinci adımlar.</p>
+<h2>Buradan sonra</h2>
+<ul><li>Gerçek kamera: <code>videotestsrc</code> yerine <code>rtspsrc location=...</code>. Kopmalar için <a href="../articles/deepstream-rtsp-reconnect.html">RTSP yazısına</a> bakın.</li><li>Ekran kartında çıkarım: <a href="../articles/deepstream-vs-gstreamer.html">DeepStream ve GStreamer karşılaştırması</a>.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://gstreamer.freedesktop.org/documentation/tutorials/basic/index.html" target="_blank" rel="noopener">GStreamer, temel öğreticiler</a></li><li><a href="https://gstreamer.freedesktop.org/documentation/tools/gst-launch.html" target="_blank" rel="noopener">GStreamer, gst-launch-1.0</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="nvidia-driver-mismatch.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">"Driver/library version mismatch": why it happens and how to prevent it</span><span class="l-tr " lang="tr">"Driver/library version mismatch": Neden olur, nasıl önlenir?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

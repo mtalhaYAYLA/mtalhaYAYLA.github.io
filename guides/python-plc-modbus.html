@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reading a position from a PLC and starting a conveyor takes a protocol of a few bytes. We write our own client, try it on a fake PLC and look at four cases that give wrong results without an error message.">
+    <title data-en="Talking to a PLC from Python: Modbus TCP and four silent bugs — Muhammed Talha Yayla" data-tr="Python ile PLC&#x27;ye bağlanmak: Modbus TCP ve dört sessiz hata — Muhammed Talha Yayla">Talking to a PLC from Python: Modbus TCP and four silent bugs — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/python-plc-modbus.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/python-plc-modbus.html">
+    <meta property="og:title" content="Talking to a PLC from Python: Modbus TCP and four silent bugs">
+    <meta property="og:description" content="Reading a position from a PLC and starting a conveyor takes a protocol of a few bytes. We write our own client, try it on a fake PLC and look at four cases that give wrong results without an error message.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/python-plc-modbus.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Talking to a PLC from Python: Modbus TCP and four silent bugs", "alternativeHeadline": "Python ile PLC'ye bağlanmak: Modbus TCP ve dört sessiz hata", "description": "Reading a position from a PLC and starting a conveyor takes a protocol of a few bytes. We write our own client, try it on a fake PLC and look at four cases that give wrong results without an error message.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/python-plc-modbus.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/python-plc-modbus.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · PLC · Python</p>
+                <h1>Talking to a PLC from Python: Modbus TCP and four silent bugs</h1>
+                <p class="article__lead">Reading a position from a PLC and starting a conveyor takes a protocol of a few bytes. We write our own client, try it on a fake PLC and look at four cases that give wrong results without an error message.</p>
+                <img class="article__cover" src="../img/articles/python-plc-modbus.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> You will build the link between vision software and a PLC in standard Python. No factory needed: the code starts its own fake PLC. The topic comes from the conveyor link in a glass measurement system we developed as a team at AISOFT; the code and measurements here were written from scratch for this guide.</p></div>
+<h2>Who does what?</h2>
+<p>The vision computer does not drive the motor. The PLC handles the motor, the sensor and the emergency stop. The computer only reads and writes numbered boxes in the PLC's memory.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" role="img" aria-label="Computer, PLC, sensor and motor" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="220" rx="8" fill="#160033"/><rect x="24" y="70" width="180" height="80" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="114.0" y="107.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Computer</text><text x="114.0" y="127.0" font-size="14" text-anchor="middle" fill="#c4bfd2">vision software</text><rect x="270" y="70" width="140" height="80" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="340.0" y="107.0" font-size="18" text-anchor="middle" fill="#ffffff" font-weight="700">PLC</text><text x="340.0" y="127.0" font-size="14" text-anchor="middle" fill="#c4bfd2">register · coil</text><rect x="476" y="24" width="180" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="566.0" y="56.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Sensor</text><text x="566.0" y="76.0" font-size="14" text-anchor="middle" fill="#c4bfd2">part / no part</text><rect x="476" y="128" width="180" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="566.0" y="160.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Motor</text><text x="566.0" y="180.0" font-size="14" text-anchor="middle" fill="#c4bfd2">conveyor</text><path d="M204 98L266 98" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="266,98 257.0,93.7 257.0,102.3" fill="#c4bfd2"/><path d="M270 122L208 122" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="208,122 217.0,126.3 217.0,117.7" fill="#c4bfd2"/><path d="M476 59L414 92" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="414,92 424.0,91.6 419.9,83.9" fill="#c4bfd2"/><path d="M410 128L472 160" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="472,160 466.0,152.0 462.0,159.7" fill="#c4bfd2"/><text x="237.0" y="176.0" font-size="15" text-anchor="middle" fill="#c4bfd2">Modbus TCP</text></svg></div><figcaption><strong>Figure 1.</strong> The sensor and motor are wired to the PLC. The computer only reads and writes the PLC's memory.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Area</th><th scope="col">Size</th><th scope="col">Example</th><th scope="col">Function code</th></tr></thead><tbody><tr><td>Coil</td><td>1 bit</td><td>Start the conveyor</td><td><code>0x05</code> write</td></tr><tr><td>Holding register</td><td>16 bits</td><td>Speed, position, status word</td><td><code>0x03</code> read, <code>0x10</code> write</td></tr></tbody></table></div>
+<p>The protocol does not tell you what is in which box. You get that list from whoever programmed the PLC. Keep the addresses in a settings file rather than in the code, so a change in the PLC program does not change your code.</p>
+<h2>A request is 12 bytes</h2>
+<p>The request "read 2 registers starting at number 10":</p>
+<pre tabindex="0"><code>00 01  00 00  00 06  01   03  00 0A  00 02
+seq    0      size   unit func addr  count</code></pre>
+<p>With <code>struct</code> it is one line of Python:</p>
+<pre tabindex="0"><code>struct.pack(&#x27;&gt;HHHBBHH&#x27;, 1, 0, 6, 1, 3, 10, 2)</code></pre>
+<p><code>&gt;</code> means the big byte comes first. The full client is about 45 lines; the link is at the end. In production, use a library such as <code>pymodbus</code>. The bugs below can happen with a library too.</p>
+<h2>Bug 1: the halves of a 32-bit number</h2>
+<p>A position often does not fit in 16 bits and is split over two registers. I wrote −1500 to the PLC and read it back. The two words were <code>64036</code> and <code>65535</code>.</p>
+<div class="article__table"><table><thead><tr><th scope="col">How they were joined</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Right order, signed</td><td>−1500</td></tr><tr><td>Right order, unsigned</td><td>4,294,965,796</td></tr><tr><td>Swapped order, signed</td><td>−98,238,465</td></tr></tbody></table></div>
+<p>Word order depends on the brand and its settings. <strong>Testing with zero or a small positive number is not enough:</strong> a sign bug does not show on small positive numbers. Test with a known <strong>negative</strong> value.</p>
+<pre tabindex="0"><code>def to_int32(low, high):
+    return struct.unpack(&#x27;&gt;i&#x27;, struct.pack(&#x27;&gt;HH&#x27;, high, low))[0]</code></pre>
+<h2>Bug 2: reading the two halves in two requests</h2>
+<p>If you read the low half and then the high half in separate requests, the value can change in between. I kept a position moving between 60,000 and 71,000 and read it 200,000 times:</p>
+<dl class="article__kpi"><div><dt>bad reads with two requests</dt><dd>9–12</dd></div><div><dt>bad reads with one request</dt><dd>0</dd></div><div><dt>an impossible value that came back</dt><dd>131,066</dd></div></dl>
+<p>Three runs gave 9, 11 and 12. That is about one in 18,000 reads. A short test will not show it. But on a line that reads 10 times a second while the position keeps changing, this rate means about 48 bad values a day. Read both registers in <strong>one request</strong>:</p>
+<pre tabindex="0"><code>low, high = plc.read(20, 2)</code></pre>
+<p>This is enough when the PLC updates both words together. If it does not, ask for a "data ready" bit on the PLC side.</p>
+<h2>Bug 3: counting the sensor by level</h2>
+<p>The sensor is a single bit inside a status word. While a part sits in front of it the bit stays 1, and you read it again and again. I tried three parts, each in front of the sensor for 40 reads:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Counting method</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Every read where the bit is 1</td><td>120</td></tr><tr><td>Only the change from 0 to 1</td><td>3</td></tr></tbody></table></div>
+<pre tabindex="0"><code>now = bit(plc.read(30)[0], 4)
+if now and not previous:
+    new_part()
+previous = now</code></pre>
+<p>On a measuring line this costs more than a wrong counter. If each part moves you to the next drawing in a list, one extra step compares <strong>every</strong> following part with the wrong drawing.</p>
+<p>The opposite also happens: a part that passes between two reads is never seen. The time between reads must be shorter than the shortest time a part spends at the sensor. If you cannot manage that, let the PLC keep the counter and read the counter.</p>
+<h2>Bug 4: an answer that arrives in pieces</h2>
+<p>TCP carries a stream of bytes, not messages. <code>recv(1024)</code> may return half an answer. It almost never happens on your desk; it does on a busy network. Read the full 7-byte header first, then as many bytes as it says:</p>
+<pre tabindex="0"><code>def _exact(self, n):
+    buf = b&#x27;&#x27;
+    while len(buf) &lt; n:
+        part = self.s.recv(n - len(buf))
+        if not part:
+            raise ConnectionError(&#x27;PLC closed the connection&#x27;)
+        buf += part
+    return buf</code></pre>
+<h2>Without freezing the screen</h2>
+<p>Reading a PLC is network work, and with the cable unplugged it waits until the timeout. Do that in the interface thread and the screen freezes. Keep the connection in <strong>one</strong> background thread; the interface sends it commands through a queue and gets results as signals. If two threads share the socket, the answers get mixed up.</p>
+<h2>Before you go on site</h2>
+<ul><li>Be able to test the PLC link from the command line, without the interface. When something fails, you can first settle "PLC or program?".</li><li><code>40011</code> in a manual is often address <code>10</code> in the request. If values are shifted, look here first.</li><li>Standard Modbus TCP has no password. Anyone on the network can write; keep the PLC network apart from the office network.</li><li>Let the PLC decide what happens when the link drops. Do not leave a safety stop to Python.</li></ul>
+<h2>Exercise</h2>
+<p>Download the code and run <code>python3 modbus_mini.py</code>. Then swap <code>high</code> and <code>low</code> inside <code>to_int32</code> and see which results break. The number of bad reads will vary with the speed of your computer.</p>
+<h2>Sources</h2>
+<ol><li><a href="https://modbus.org/modbus-specifications" target="_blank" rel="noopener">Modbus Organization, Modbus Application Protocol V1.1b3</a></li><li><a href="https://modbus.org/modbus-specifications" target="_blank" rel="noopener">Modbus Organization, Messaging on TCP/IP Implementation Guide V1.0b</a></li><li><a href="https://docs.python.org/3/library/struct.html" target="_blank" rel="noopener">Python, the struct module</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/modbus_mini.py">modbus_mini.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · PLC · Python</p>
+                <h1>Python ile PLC'ye bağlanmak: Modbus TCP ve dört sessiz hata</h1>
+                <p class="article__lead">PLC'den konum okumak ve konveyörü başlatmak için gereken protokol birkaç bayttır. Kendi istemcimizi yazıyor, sahte bir PLC ile deniyor ve hata mesajı vermeden yanlış sonuç üreten dört durumu görüyoruz.</p>
+                <img class="article__cover" src="../img/articles/python-plc-modbus.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Kamera yazılımının PLC ile nasıl konuştuğunu standart Python ile kuracaksınız. Fabrikaya gerek yok: kod kendi sahte PLC'sini açar. Konu, AISOFT'ta ekip olarak geliştirdiğimiz cam ölçüm sistemindeki konveyör haberleşmesinden geliyor; buradaki kod ve ölçümler bu rehber için yeniden yazıldı.</p></div>
+<h2>Kim ne yapar?</h2>
+<p>Görüntü işleme bilgisayarı motoru doğrudan sürmez. Motoru, sensörü ve acil durdurmayı PLC yönetir. Bilgisayar yalnızca PLC'nin hafızasındaki numaralı kutuları okur ve yazar.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 220" role="img" aria-label="Bilgisayar, PLC, sensör ve motor" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="220" rx="8" fill="#160033"/><rect x="24" y="70" width="180" height="80" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="114.0" y="107.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Bilgisayar</text><text x="114.0" y="127.0" font-size="14" text-anchor="middle" fill="#c4bfd2">görüntü işleme</text><rect x="270" y="70" width="140" height="80" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="340.0" y="107.0" font-size="18" text-anchor="middle" fill="#ffffff" font-weight="700">PLC</text><text x="340.0" y="127.0" font-size="14" text-anchor="middle" fill="#c4bfd2">register · coil</text><rect x="476" y="24" width="180" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="566.0" y="56.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Sensör</text><text x="566.0" y="76.0" font-size="14" text-anchor="middle" fill="#c4bfd2">parça var / yok</text><rect x="476" y="128" width="180" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="566.0" y="160.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Motor</text><text x="566.0" y="180.0" font-size="14" text-anchor="middle" fill="#c4bfd2">konveyör</text><path d="M204 98L266 98" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="266,98 257.0,93.7 257.0,102.3" fill="#c4bfd2"/><path d="M270 122L208 122" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="208,122 217.0,126.3 217.0,117.7" fill="#c4bfd2"/><path d="M476 59L414 92" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="414,92 424.0,91.6 419.9,83.9" fill="#c4bfd2"/><path d="M410 128L472 160" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="472,160 466.0,152.0 462.0,159.7" fill="#c4bfd2"/><text x="237.0" y="176.0" font-size="15" text-anchor="middle" fill="#c4bfd2">Modbus TCP</text></svg></div><figcaption><strong>Şekil 1.</strong> Sensör ve motor PLC'ye bağlıdır. Bilgisayar yalnızca PLC'nin hafızasını okur ve yazar.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Alan</th><th scope="col">Boyut</th><th scope="col">Örnek</th><th scope="col">İşlev kodu</th></tr></thead><tbody><tr><td>Coil</td><td>1 bit</td><td>Konveyörü başlat</td><td><code>0x05</code> yaz</td></tr><tr><td>Holding register</td><td>16 bit</td><td>Hız, konum, durum kelimesi</td><td><code>0x03</code> oku, <code>0x10</code> yaz</td></tr></tbody></table></div>
+<p>Hangi kutuda ne olduğunu protokol söylemez. O listeyi PLC'yi programlayan kişiden alırsınız. Adresleri koda gömmeyin, bir ayar dosyasında tutun: PLC programı değişince kodunuz değişmesin.</p>
+<h2>Bir istek 12 bayttır</h2>
+<p>"10 numaradan başlayarak 2 register oku" isteği:</p>
+<pre tabindex="0"><code>00 01  00 00  00 06  01   03  00 0A  00 02
+sıra   0      boy    cihaz işlev adres adet</code></pre>
+<p>Python'da <code>struct</code> ile tek satırdır:</p>
+<pre tabindex="0"><code>struct.pack(&#x27;&gt;HHHBBHH&#x27;, 1, 0, 6, 1, 3, 10, 2)</code></pre>
+<p><code>&gt;</code> işareti büyük baytın önce geldiğini söyler. Tam istemci yaklaşık 45 satır; bağlantısı yazının sonunda. Üretimde <code>pymodbus</code> gibi bir kütüphane kullanın. Aşağıdaki hatalar kütüphane kullansanız da olur.</p>
+<h2>Hata 1: 32 bitlik sayının yarımları</h2>
+<p>Konum çoğu zaman 16 bite sığmaz ve iki register'a bölünür. PLC'ye −1500 yazıp geri okudum. Gelen iki kelime: <code>64036</code> ve <code>65535</code>.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Nasıl birleştirildi?</th><th scope="col">Sonuç</th></tr></thead><tbody><tr><td>Doğru sıra, işaretli</td><td>−1500</td></tr><tr><td>Doğru sıra, işaretsiz</td><td>4 294 965 796</td></tr><tr><td>Ters sıra, işaretli</td><td>−98 238 465</td></tr></tbody></table></div>
+<p>Kelime sırası markaya ve ayara göre değişir. <strong>Sıfır ya da küçük artı bir sayıyla denemek yetmez:</strong> işaret hatası küçük artı sayılarda görünmez. Bilinen bir <strong>eksi</strong> değerle deneyin.</p>
+<pre tabindex="0"><code>def to_int32(low, high):
+    return struct.unpack(&#x27;&gt;i&#x27;, struct.pack(&#x27;&gt;HH&#x27;, high, low))[0]</code></pre>
+<h2>Hata 2: iki yarımı iki ayrı istekte okumak</h2>
+<p>Önce düşük, sonra yüksek yarımı ayrı isteklerle okursanız, araya bir değişim girebilir. Konumu 60 000 ile 71 000 arasında sürekli değiştirdim ve 200 000 kez okudum:</p>
+<dl class="article__kpi"><div><dt>iki ayrı istekte bozuk okuma</dt><dd>9–12</dd></div><div><dt>tek istekte bozuk okuma</dt><dd>0</dd></div><div><dt>gelen imkânsız değer</dt><dd>131 066</dd></div></dl>
+<p>Üç denemede sonuç 9, 11 ve 12 oldu. Yani yaklaşık 18 000 okumada bir. Kısa bir testte görmezsiniz. Ama saniyede 10 okuma yapan ve konumu sürekli değişen bir hatta bu oran günde yaklaşık 48 bozuk değer demektir. İki register'ı <strong>tek istekte</strong> okuyun:</p>
+<pre tabindex="0"><code>low, high = plc.read(20, 2)</code></pre>
+<p>Bu, PLC'nin iki kelimeyi birlikte güncellediği durumda yeterlidir. Güncellemiyorsa PLC tarafında bir "veri hazır" biti isteyin.</p>
+<h2>Hata 3: sensörü seviye olarak saymak</h2>
+<p>Sensör bir durum kelimesinin içindeki tek bir bittir. Parça sensörün önünde dururken bit 1 kalır ve siz onu defalarca okursunuz. Üç parçayla denedim, her parça 40 okuma boyunca sensörün önünde kaldı:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Sayma yöntemi</th><th scope="col">Sonuç</th></tr></thead><tbody><tr><td>Bit 1 olan her okuma</td><td>120</td></tr><tr><td>Yalnızca 0'dan 1'e geçiş</td><td>3</td></tr></tbody></table></div>
+<pre tabindex="0"><code>now = bit(plc.read(30)[0], 4)
+if now and not previous:
+    new_part()
+previous = now</code></pre>
+<p>Ölçüm hattında bunun bedeli sayaçtan büyüktür. Her parçada listedeki sıradaki çizime geçiyorsanız, fazladan bir geçiş sonraki <strong>bütün</strong> parçaları yanlış çizimle karşılaştırır.</p>
+<p>Tersi de olur: parça iki okuma arasında geçip giderse hiç görmezsiniz. Okuma aralığı, parçanın sensör önünde kaldığı en kısa süreden kısa olmalı. Olmuyorsa sayacı PLC tutsun, siz sayacı okuyun.</p>
+<h2>Hata 4: eksik gelen cevap</h2>
+<p>TCP mesaj değil, bayt akışı taşır. <code>recv(1024)</code> cevabın yarısını döndürebilir. Masanızda neredeyse hiç olmaz, yoğun ağda olur. Önce 7 baytlık başlığı tam okuyun, oradaki boy kadar daha okuyun:</p>
+<pre tabindex="0"><code>def _exact(self, n):
+    buf = b&#x27;&#x27;
+    while len(buf) &lt; n:
+        part = self.s.recv(n - len(buf))
+        if not part:
+            raise ConnectionError(&#x27;PLC closed the connection&#x27;)
+        buf += part
+    return buf</code></pre>
+<h2>Ekranı dondurmadan</h2>
+<p>PLC okuması ağ işidir ve kablo çekilince zaman aşımına kadar bekler. Bunu arayüzün iş parçacığında yaparsanız ekran donar. Bağlantı <strong>tek</strong> bir arka plan iş parçacığında dursun; arayüz ona komut kuyruğuyla yazsın, sonuçları sinyalle alsın. İki parçacık aynı soketi kullanırsa cevaplar karışır.</p>
+<h2>Sahaya çıkmadan</h2>
+<ul><li>PLC haberleşmesini arayüz olmadan, komut satırından deneyebilin. Arızada önce "PLC mi, program mı?" sorusunu ayırırsınız.</li><li>Kılavuzdaki <code>40011</code> çoğu zaman istekteki <code>10</code> adresidir. Bir kayma varsa önce buraya bakın.</li><li>Standart Modbus TCP'de parola yoktur. Ağa giren herkes yazabilir; PLC ağını ofis ağından ayırın.</li><li>Bağlantı kopunca ne olacağına PLC karar versin. Güvenlik durdurmasını Python'a bırakmayın.</li></ul>
+<h2>Alıştırma</h2>
+<p>Kodu indirip <code>python3 modbus_mini.py</code> ile çalıştırın. Sonra <code>to_int32</code> içinde <code>high</code> ile <code>low</code>un yerini değiştirin ve hangi sonuçların bozulduğuna bakın. Bilgisayarınızın hızına göre bozuk okuma sayısı farklı çıkabilir.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://modbus.org/modbus-specifications" target="_blank" rel="noopener">Modbus Organization, Modbus Application Protocol V1.1b3</a></li><li><a href="https://modbus.org/modbus-specifications" target="_blank" rel="noopener">Modbus Organization, Messaging on TCP/IP Implementation Guide V1.0b</a></li><li><a href="https://docs.python.org/3/library/struct.html" target="_blank" rel="noopener">Python, struct modülü</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/modbus_mini.py">modbus_mini.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="fork-pipe-dup2.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">What does the | in a shell do? fork, pipe and dup2 in C</span><span class="l-tr " lang="tr">Kabukta | işareti ne yapar? C ile fork, pipe ve dup2</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

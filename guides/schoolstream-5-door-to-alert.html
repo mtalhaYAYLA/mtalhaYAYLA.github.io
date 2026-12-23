@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Where the model is not enough, find the state of a door from the colour of a few points, filter flicker and turn repeated openings into one alert.">
+    <title data-en="SchoolStream 5: Did the door open? From colour to alert — Muhammed Talha Yayla" data-tr="SchoolStream 5: Kapı açıldı mı? Renkten uyarıya — Muhammed Talha Yayla">SchoolStream 5: Did the door open? From colour to alert — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-5-door-to-alert.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-5-door-to-alert.html">
+    <meta property="og:title" content="SchoolStream 5: Did the door open? From colour to alert">
+    <meta property="og:description" content="Where the model is not enough, find the state of a door from the colour of a few points, filter flicker and turn repeated openings into one alert.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-5-door-to-alert.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 5: Did the door open? From colour to alert", "alternativeHeadline": "SchoolStream 5: Kapı açıldı mı? Renkten uyarıya", "description": "Where the model is not enough, find the state of a door from the colour of a few points, filter flicker and turn repeated openings into one alert.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-5-door-to-alert.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-5-door-to-alert.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 5/5</p>
+                <h1>SchoolStream 5: Did the door open? From colour to alert</h1>
+                <p class="article__lead">Where the model is not enough, find the state of a door from the colour of a few points, filter flicker and turn repeated openings into one alert.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-5-door-to-alert.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this lesson.</strong> We finish the series with a small but complete logic: measure, decide, count, alert. I tested the colour method on synthetic images; you will see which door it works on and which it does not.</p></div>
+<h2>The problem</h2>
+<p>The model recognises the door but gives the same box whether it is open or closed. "There is a door" does not answer "is the door open?" Collecting new data and training a two-class model is the right way, but it takes time. If the camera is fixed there is a simpler first step: look at the colour of a few points on the door.</p>
+<p>When the door is closed those points show the door's colour. When it is open they show the wall or the gap behind it.</p>
+<h2>Step 1: Learn the closed state</h2>
+<p>Choose six fixed points. At each one take the average of a small 7 × 7 pixel square, because a single pixel is noisy. Average over 30 frames while the door is closed. This is the <strong>reference</strong>.</p>
+<h2>Step 2: Score the difference</h2>
+<p>We write colour as HSV: hue (H, which colour), saturation (S, how vivid) and value (V, how bright). The score is:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>P</mi></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mn>2</mn></mrow><mrow><mi>Δ</mi></mrow><mrow><mi>H</mi></mrow><mrow><mo>+</mo></mrow><mrow><mi>Δ</mi></mrow><mrow><mi>S</mi></mrow><mrow><mo>+</mo></mrow><mrow><mi>Δ</mi></mrow><mrow><mi>V</mi></mrow></mrow><mrow><mrow><mn>4</mn></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>Hue counts double because it changes least with light. In OpenCV hue is a <strong>circle</strong> from 0 to 179: the difference between 178 and 2 is 4, not 176. Forget this and a red door opens for no reason.</p>
+<p>If the score passes 30, that point says "open".</p>
+<h2>Where does this method work?</h2>
+<p>I tried four cases with 1,000 synthetic frames each:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 206" role="img" aria-label="Score with the door open" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="206" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Brown door, grey wall</text><path d="M230 24h309.9q4 0 4 4v12q0 4 -4 4h-309.9z" fill="#009dc0"><title>Brown door, grey wall</title></path><text x="551.9" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">85.6</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Red door, grey wall</text><path d="M230 62h197.7q4 0 4 4v12q0 4 -4 4h-197.7z" fill="#009dc0"><title>Red door, grey wall</title></path><text x="439.7" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">55.0</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">Grey door, dark gap</text><path d="M230 100h167.6q4 0 4 4v12q0 4 -4 4h-167.6z" fill="#009dc0"><title>Grey door, dark gap</title></path><text x="409.6" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">46.8</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">Grey door, light grey wall</text><path d="M230 138h86.6q4 0 4 4v12q0 4 -4 4h-86.6z" fill="#e0663a"><title>Grey door, light grey wall</title></path><text x="350.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">24.7</text><path d="M340.0 14V176" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 5"/><text x="340.0" y="196.0" font-size="14" text-anchor="middle" fill="#c4bfd2">threshold 30</text></svg></div><figcaption><strong>Figure 1.</strong> Score with the door open. The dashed line is the threshold; an opening below it is not seen.</figcaption></figure>
+<p>A coloured door separates easily from the wall. <strong>With a grey door and a light grey wall the method fails:</strong> it saw the door as open in only 1% of frames. The hue of a grey surface is also random, because "which colour?" has no answer there. Doubling the weight of hue then doubles the weight of noise.</p>
+<p>Lowering the threshold is no solution; it gives false alarms when the light changes. Instead:</p>
+<ul><li>Put the points where door and background differ, such as a handle, a strip or the frame.</li><li>Stick a coloured strip on the door. This is often the cheapest solution.</li><li>If neither is possible, train the model with open and closed classes.</li></ul>
+<h2>Step 3: How often should we look?</h2>
+<p>To look at colour, the frame must go from the graphics card to RAM. There is no need to do it 30 times a second: nobody opens and closes a door in 200 milliseconds. Five samples per second are enough and copying falls to a sixth.</p>
+<h2>Step 4: Turn it into an event</h2>
+<p>We set three rules:</p>
+<ol><li><strong>At least four points and three samples in a row</strong> must agree before the state changes. A person walking past or a short shadow cannot open the door.</li><li><strong>In a 30-second window</strong> the second opening is a warning and the third is an error.</li><li><strong>A 60-second pause:</strong> the same alert is not repeated within a minute. Otherwise the operator stops reading alerts.</li></ol>
+<pre tabindex="0"><code>from collections import deque
+
+class Door:
+    def __init__(self, thr=30, need=4, hold=3, window=30, cooldown=60):
+        self.thr, self.need, self.hold = thr, need, hold      # threshold, points, samples
+        self.window, self.cooldown = window, cooldown
+        self.state, self.run, self.opens, self.quiet = &#x27;unknown&#x27;, 0, deque(), {}
+
+    def update(self, t, scores):                 # t: seconds, scores: one per point
+        seen = &#x27;open&#x27; if sum(s &gt; self.thr for s in scores) &gt;= self.need else &#x27;closed&#x27;
+        self.run = self.run + 1 if seen != self.state else 0
+        if self.run &lt; self.hold: return None     # never decide on one sample
+        before, self.state, self.run = self.state, seen, 0
+        if seen != &#x27;open&#x27; or before == &#x27;unknown&#x27;: return None
+        self.opens.append(t)
+        while self.opens[0] &lt; t - self.window: self.opens.popleft()
+        n = len(self.opens)
+        level = &#x27;ERROR&#x27; if n &gt;= 3 else &#x27;WARNING&#x27; if n == 2 else None
+        if level is None or t &lt; self.quiet.get(level, 0): return None
+        self.quiet[level] = t + self.cooldown
+        return level</code></pre>
+<p>I tested it with a 110-second scenario: the door opens at seconds 5, 12, 20 and 24, a short shadow passes at second 40 and the door opens once more at second 100. Output (the Turkish words mean "openings in the window"):</p>
+<pre tabindex="0"><code>  12.4 s  WARNING  pencerede 2 acilma
+  20.4 s  ERROR  pencerede 3 acilma</code></pre>
+<p>The fourth opening at second 24 fell inside the pause, the shadow was never counted, and the opening at second 100 gave no alert because it was alone. The alert came 0.4 seconds after the door opened; that is the price of waiting for three samples.</p>
+<p>Note the <code>unknown</code> state. If the door is already open when the program starts, that is not an "opening". Without a separate start state, every restart creates a false event.</p>
+<h2>How does it connect to DeepStream?</h2>
+<p>Add a second branch to the pipeline of lesson four that brings a frame down to RAM: <code>tee</code>, <code>queue</code>, <code>videorate</code> (5 per second), <code>nvvideoconvert</code>, <code>appsink</code>. This branch gives the frame to the <code>Door</code> class and the main branch keeps its speed. <code>videorate</code> comes first so that frames we do not need are never copied.</p>
+<h2>Exercise</h2>
+<ol><li>Set <code>hold=1</code>. The alerts in the output stay the same and only come 0.4 seconds earlier. Did the shadow at second 40 really have no effect? Look at the <code>door.opens</code> list.</li><li>What does the program say if the door stays open for 5 minutes? Nothing. Add an "open for too long" rule yourself.</li></ol>
+<p>If you are curious about the false-alarm maths behind this logic, continue with <a href="../articles/detection-to-event.html">from detection to event</a>.</p>
+<h2>End of the series</h2>
+<p>In five lessons we went from video to an alert. The next questions come from the field: <a href="../articles/deepstream-rtsp-reconnect.html">what happens when a camera drops</a>, <a href="../articles/gpu-capacity-latency.html">how many cameras one card can carry</a>, <a href="../guides/check-yolo-dataset.html">is the dataset sound</a>.</p>
+<h2>References</h2>
+<ol><li><a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noopener">OpenCV, colour conversions</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/kapi_olay_mini.py">kapi_olay_mini.py</a>, <a href="../articles/code/kapi_hsv_sim.py">kapi_hsv_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 5/5</p>
+                <h1>SchoolStream 5: Kapı açıldı mı? Renkten uyarıya</h1>
+                <p class="article__lead">Modelin yetmediği yerde birkaç noktanın rengine bakarak kapının durumunu bulun, titremeyi süzün ve tekrarlayan açılmaları tek uyarıya çevirin.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-5-door-to-alert.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu derste.</strong> Seriyi küçük ama eksiksiz bir mantıkla bitiriyoruz: ölç, karar ver, say, uyar. Renk yöntemini yapay görüntülerle sınadım; hangi kapıda çalıştığını, hangisinde çalışmadığını göreceksiniz.</p></div>
+<h2>Sorun</h2>
+<p>Model kapıyı tanıyor, ama açıkken de kapalıyken de aynı kutuyu veriyor. "Kapı var" bilgisi "kapı açık" sorusunu yanıtlamaz. Yeni veri toplayıp iki sınıflı bir model eğitmek doğru yoldur, fakat zaman ister. Kamera sabitse daha basit bir ilk adım var: kapının üzerindeki birkaç noktanın rengine bakmak.</p>
+<p>Bir kapı kapalıyken o noktalarda kapının rengi, açıkken arkadaki duvar ya da boşluk görünür.</p>
+<h2>1. Adım: Kapalı hâli öğren</h2>
+<p>Sabit altı nokta seçin. Her noktada 7 × 7 piksellik küçük bir karenin ortalamasını alın; tek piksel gürültülüdür. Kapı kapalıyken 30 kare boyunca ortalayın. Bu, <strong>referans</strong> olur.</p>
+<h2>2. Adım: Farkı puanla</h2>
+<p>Rengi HSV olarak yazarız: ton (H, hangi renk), doygunluk (S, ne kadar canlı), parlaklık (V, ne kadar aydınlık). Puan şöyle:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>P</mi></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mn>2</mn></mrow><mrow><mi>Δ</mi></mrow><mrow><mi>H</mi></mrow><mrow><mo>+</mo></mrow><mrow><mi>Δ</mi></mrow><mrow><mi>S</mi></mrow><mrow><mo>+</mo></mrow><mrow><mi>Δ</mi></mrow><mrow><mi>V</mi></mrow></mrow><mrow><mrow><mn>4</mn></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>Ton iki kat sayılır, çünkü ışık değişince en az o oynar. OpenCV'de ton 0–179 arasında bir <strong>çemberdir</strong>: 178 ile 2 arasındaki fark 176 değil, 4'tür. Bunu unutursanız kırmızı bir kapı durduk yere açılır.</p>
+<p>Puan 30'u geçerse o nokta "açık" der.</p>
+<h2>Bu yöntem nerede çalışır?</h2>
+<p>Dört durumu 1.000'er yapay kareyle denedim:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 206" role="img" aria-label="Kapı açıkken puan" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="206" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Kahverengi kapı, gri duvar</text><path d="M230 24h309.9q4 0 4 4v12q0 4 -4 4h-309.9z" fill="#009dc0"><title>Kahverengi kapı, gri duvar</title></path><text x="551.9" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">85,6</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Kırmızı kapı, gri duvar</text><path d="M230 62h197.7q4 0 4 4v12q0 4 -4 4h-197.7z" fill="#009dc0"><title>Kırmızı kapı, gri duvar</title></path><text x="439.7" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">55,0</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">Gri kapı, koyu boşluk</text><path d="M230 100h167.6q4 0 4 4v12q0 4 -4 4h-167.6z" fill="#009dc0"><title>Gri kapı, koyu boşluk</title></path><text x="409.6" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">46,8</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">Gri kapı, açık gri duvar</text><path d="M230 138h86.6q4 0 4 4v12q0 4 -4 4h-86.6z" fill="#e0663a"><title>Gri kapı, açık gri duvar</title></path><text x="350.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">24,7</text><path d="M340.0 14V176" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 5"/><text x="340.0" y="196.0" font-size="14" text-anchor="middle" fill="#c4bfd2">eşik 30</text></svg></div><figcaption><strong>Şekil 1.</strong> Kapı açıkken puan. Kesik çizgi eşiktir, onu geçemeyen açılma görülmez.</figcaption></figure>
+<p>Renkli bir kapı duvardan kolayca ayrılıyor. <strong>Gri kapı ile açık gri duvarda yöntem çöküyor:</strong> karelerin yalnızca %1'inde açık olduğunu anladı. Gri bir yüzeyin tonu da rastgeledir, çünkü "hangi renk?" sorusunun yanıtı yoktur; orada tona iki kat ağırlık vermek gürültüye iki kat ağırlık vermektir.</p>
+<p>Eşiği düşürmek çözüm değildir, ışık değişince yanlış alarm verir. Doğrusu:</p>
+<ul><li>Noktaları kapı ile arka planın farklı olduğu yerlere koyun; kol, bant ya da çerçeve gibi.</li><li>Kapıya renkli bir şerit yapıştırın. En ucuz çözüm çoğu zaman budur.</li><li>İkisi de olmuyorsa modeli açık ve kapalı diye eğitin.</li></ul>
+<h2>3. Adım: Ne sıklıkla bakmalı?</h2>
+<p>Renge bakmak için kare ekran kartından RAM'e inmeli. Saniyede 30 kez yapmaya gerek yok: insan bir kapıyı 200 milisaniyede açıp kapatamaz. Saniyede 5 örnek yeter ve kopyalama altıda bire düşer.</p>
+<h2>4. Adım: Olaya çevir</h2>
+<p>Üç kural koyuyoruz:</p>
+<ol><li><strong>En az dört nokta ve üç örnek üst üste</strong> aynı şeyi demeden durum değişmez. Önünden geçen kişi ya da kısa bir gölge kapıyı açamaz.</li><li><strong>30 saniyelik pencerede</strong> ikinci açılma uyarı, üçüncü açılma hatadır.</li><li><strong>60 saniye bekleme:</strong> Aynı uyarı bir dakika içinde yinelenmez. Aksi hâlde operatör uyarıları okumayı bırakır.</li></ol>
+<pre tabindex="0"><code>from collections import deque
+
+class Door:
+    def __init__(self, thr=30, need=4, hold=3, window=30, cooldown=60):
+        self.thr, self.need, self.hold = thr, need, hold      # esik, kac nokta, kac ornek
+        self.window, self.cooldown = window, cooldown
+        self.state, self.run, self.opens, self.quiet = &#x27;unknown&#x27;, 0, deque(), {}
+
+    def update(self, t, scores):                 # t: saniye, scores: her nokta icin puan
+        seen = &#x27;open&#x27; if sum(s &gt; self.thr for s in scores) &gt;= self.need else &#x27;closed&#x27;
+        self.run = self.run + 1 if seen != self.state else 0
+        if self.run &lt; self.hold: return None     # tek ornekle karar verme
+        before, self.state, self.run = self.state, seen, 0
+        if seen != &#x27;open&#x27; or before == &#x27;unknown&#x27;: return None
+        self.opens.append(t)
+        while self.opens[0] &lt; t - self.window: self.opens.popleft()
+        n = len(self.opens)
+        level = &#x27;ERROR&#x27; if n &gt;= 3 else &#x27;WARNING&#x27; if n == 2 else None
+        if level is None or t &lt; self.quiet.get(level, 0): return None
+        self.quiet[level] = t + self.cooldown
+        return level</code></pre>
+<p>110 saniyelik bir senaryoyla sınadım: kapı 5., 12., 20. ve 24. saniyelerde açılıyor, 40. saniyede kısa bir gölge geçiyor, 100. saniyede kapı bir kez daha açılıyor. Çıktı:</p>
+<pre tabindex="0"><code>  12.4 s  WARNING  pencerede 2 acilma
+  20.4 s  ERROR  pencerede 3 acilma</code></pre>
+<p>Dördüncü açılma (24. saniye) bekleme süresine takıldı, gölge hiç sayılmadı, 100. saniyedeki açılma tek başına olduğu için uyarı üretmedi. Uyarı, kapı açıldıktan 0,4 saniye sonra geldi; üç örnek beklemenin bedeli budur.</p>
+<p><code>unknown</code> durumuna dikkat edin. Program açıldığında kapı zaten açıksa bu bir "açılma" değildir. Başlangıcı ayrı tutmazsanız her yeniden başlatma sahte bir olay üretir.</p>
+<h2>DeepStream'e nasıl bağlanır?</h2>
+<p>Dördüncü dersteki hatta bir kareyi RAM'e indiren ikinci bir kol eklenir: <code>tee</code>, <code>queue</code>, <code>videorate</code> (saniyede 5), <code>nvvideoconvert</code>, <code>appsink</code>. Bu kol kareyi <code>Door</code> sınıfına verir, ana kol hızını kaybetmez. <code>videorate</code> öne konur ki inmeyecek kareler hiç kopyalanmasın.</p>
+<h2>Alıştırma</h2>
+<ol><li><code>hold=1</code> yapın. Çıktıdaki uyarılar değişmez, yalnızca 0,4 saniye erken gelir. Peki 40. saniyedeki gölge gerçekten etkisiz mi? <code>door.opens</code> listesine bakın.</li><li>Kapı 5 dakika açık kalırsa program ne der? Hiçbir şey. "Çok uzun süre açık" kuralını siz ekleyin.</li></ol>
+<p>Bu mantığın yanlış alarm hesabını merak ediyorsanız devamı <a href="../articles/detection-to-event.html">tespitten olaya</a> yazısında.</p>
+<h2>Serinin sonu</h2>
+<p>Beş derste görüntüden uyarıya geldik. Sıradaki sorular sahadan gelir: <a href="../articles/deepstream-rtsp-reconnect.html">kamera koparsa ne olur</a>, <a href="../articles/gpu-capacity-latency.html">bir kart kaç kamera taşır</a>, <a href="../guides/check-yolo-dataset.html">veri kümesi sağlam mı</a>.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.opencv.org/4.x/de/d25/imgproc_color_conversions.html" target="_blank" rel="noopener">OpenCV, renk dönüşümleri</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/kapi_olay_mini.py">kapi_olay_mini.py</a>, <a href="../articles/code/kapi_hsv_sim.py">kapi_hsv_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="choose-camera-lens.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">How do you choose an industrial camera and lens? The arithmetic in five steps</span><span class="l-tr " lang="tr">Endüstriyel kamera ve lens nasıl seçilir? Beş adımda hesap</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

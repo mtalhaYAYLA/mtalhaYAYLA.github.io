@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Most broken labels raise no error in training, they only make the model worse. Learn the label format and scan your own dataset with a one-file script.">
+    <title data-en="Checking a YOLO dataset before training: seven mistakes, one script — Muhammed Talha Yayla" data-tr="YOLO veri setini eğitimden önce kontrol etmek: Yedi hata, bir betik — Muhammed Talha Yayla">Checking a YOLO dataset before training: seven mistakes, one script — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/check-yolo-dataset.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/check-yolo-dataset.html">
+    <meta property="og:title" content="Checking a YOLO dataset before training: seven mistakes, one script">
+    <meta property="og:description" content="Most broken labels raise no error in training, they only make the model worse. Learn the label format and scan your own dataset with a one-file script.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/check-yolo-dataset.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Checking a YOLO dataset before training: seven mistakes, one script", "alternativeHeadline": "YOLO veri setini eğitimden önce kontrol etmek: Yedi hata, bir betik", "description": "Most broken labels raise no error in training, they only make the model worse. Learn the label format and scan your own dataset with a one-file script.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/check-yolo-dataset.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/check-yolo-dataset.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · YOLO · Data</p>
+                <h1>Checking a YOLO dataset before training: seven mistakes, one script</h1>
+                <p class="article__lead">Most broken labels raise no error in training, they only make the model worse. Learn the label format and scan your own dataset with a one-file script.</p>
+                <img class="article__cover" src="../img/articles/check-yolo-dataset.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> You will read the YOLO label format through an example, meet seven mistakes that training accepts silently, and write a short Python script that finds them. It uses only the standard library.</p></div>
+<p>Training takes hours. If half of the labels are off, you learn it only at the end, from a low score. The check below takes seconds on thousands of files.</p>
+<h2>Folder layout</h2>
+<pre tabindex="0"><code>data/
+  images/train/0001.jpg     labels/train/0001.txt
+  images/val/0100.jpg       labels/val/0100.txt
+  data.yaml</code></pre>
+<p>Every image has a <code>.txt</code> file of the same name. The path is found by putting <code>labels</code> in place of <code>images</code>. If the names do not match, the tool treats the image as empty and carries on.</p>
+<h2>One label line</h2>
+<pre tabindex="0"><code>0 0.500 0.400 0.200 0.300</code></pre>
+<p>In order: class number, x and y of the box centre, width and height. All are divided by the image size, so they lie between 0 and 1.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 336" role="img" aria-label="YOLO box" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="336" rx="8" fill="#160033"/><rect x="40" y="24" width="384.0" height="288.0" fill="#22084a" stroke="#c4bfd2"/><rect x="194" y="96" width="77" height="86" fill="#009dc0" fill-opacity=".2" stroke="#009dc0" stroke-width="3"/><path d="M40 139H232M232 24V139" stroke="#e0663a" stroke-width="2" stroke-dasharray="6 5"/><circle cx="232.0" cy="139" r="5" fill="#ffffff"/><text x="450.0" y="110.0" font-size="16" text-anchor="start" fill="#ffffff">x: 320 / 640 = 0.500</text><text x="450.0" y="142.0" font-size="16" text-anchor="start" fill="#ffffff">y: 192 / 480 = 0.400</text><text x="450.0" y="174.0" font-size="16" text-anchor="start" fill="#ffffff">w: 128 / 640 = 0.200</text><text x="450.0" y="206.0" font-size="16" text-anchor="start" fill="#ffffff">h: 144 / 480 = 0.300</text></svg></div><figcaption><strong>Figure 1.</strong> The same line in a 640×480 image: centre 320, 192; size 128×144 pixels.</figcaption></figure>
+<p>In a 1000-pixel image, a box from pixel 200 to 400 has its centre at <code>(200 + 400) / 2 / 1000 = 0.3</code> and a width of <code>0.2</code>. The most common mistake is writing the top left corner instead of the centre. The box looks valid, it is only in the wrong place.</p>
+<h2>Seven mistakes</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Mistake</th><th scope="col">What it means</th></tr></thead><tbody><tr><td>No label file</td><td>The image counts as empty and the model learns to ignore the object</td></tr><tr><td>Label without an image</td><td>Pairs were broken while renaming</td></tr><tr><td>Value outside 0–1</td><td>Pixels were written without dividing</td></tr><tr><td>Box leaves the image</td><td>Centre and corner may be mixed up</td></tr><tr><td>Class number too high</td><td>Numbers shifted when two datasets were merged</td></tr><tr><td>Same box twice</td><td>Copy and paste, or exported twice</td></tr><tr><td>Same image in training and validation</td><td>The score comes out higher than it is</td></tr></tbody></table></div>
+<h2>The script</h2>
+<pre tabindex="0"><code>import hashlib
+import sys
+from collections import Counter
+from pathlib import Path
+
+IMAGES = {&quot;.jpg&quot;, &quot;.jpeg&quot;, &quot;.png&quot;, &quot;.bmp&quot;, &quot;.webp&quot;}
+
+def check(root, n_classes):
+    root, problems, classes, seen = Path(root), [], Counter(), {}
+    for split in (&quot;train&quot;, &quot;val&quot;):
+        images = {p.stem: p for p in (root / &quot;images&quot; / split).glob(&quot;*&quot;) if p.suffix.lower() in IMAGES}
+        labels = {p.stem: p for p in (root / &quot;labels&quot; / split).glob(&quot;*.txt&quot;)}
+        problems += [(split, k, &quot;no label&quot;) for k in sorted(images.keys() - labels.keys())]
+        problems += [(split, k, &quot;no image&quot;) for k in sorted(labels.keys() - images.keys())]
+        for name, path in sorted(images.items()):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if seen.setdefault(digest, split) != split:
+                problems.append((split, name, &quot;same image is in training&quot;))
+        for name, path in sorted(labels.items()):
+            rows = [r.split() for r in path.read_text().splitlines() if r.strip()]
+            if len(rows) != len({tuple(r) for r in rows}):
+                problems.append((split, name, &quot;same box twice&quot;))
+            for row in rows:
+                try:
+                    c, (x, y, w, h) = int(row[0]), map(float, row[1:])
+                except ValueError:
+                    problems.append((split, name, f&quot;unreadable: {&#x27; &#x27;.join(row)}&quot;))
+                    continue
+                classes[c] += 1
+                if not 0 &lt;= c &lt; n_classes:
+                    problems.append((split, name, f&quot;class {c} is not defined&quot;))
+                if min(x, y) &lt; 0 or max(x, y, w, h) &gt; 1 or min(w, h) &lt;= 0:
+                    problems.append((split, name, &quot;value outside 0–1&quot;))
+                elif x - w/2 &lt; -.001 or y - h/2 &lt; -.001 or x + w/2 &gt; 1.001 or y + h/2 &gt; 1.001:
+                    problems.append((split, name, &quot;box leaves the image&quot;))
+    return problems, classes
+
+if __name__ == &quot;__main__&quot;:
+    problems, classes = check(sys.argv[1], int(sys.argv[2]))
+    for p in problems:
+        print(*p, sep=&quot; · &quot;)
+    print(&quot;Boxes per class:&quot;, dict(sorted(classes.items())))
+    sys.exit(bool(problems))</code></pre>
+<p>To run it on a dataset with three classes:</p>
+<pre tabindex="0"><code>python check.py data 3</code></pre>
+<p>The exit code is 1 when it finds a problem, so you can put it in front of training: <code>python check.py data 3 &amp;&amp; python train.py</code>.</p>
+<h2>What the script cannot see</h2>
+<ul><li><strong>A box that is off but valid.</strong> Draw the boxes on 50 random images and look at them. Half an hour of yours is worth more than a day of training.</li><li><strong>An object nobody labelled.</strong> While the model learns to mark the helmets it sees, you tell it "wrong". A missing label can do more harm than a poor one.</li><li><strong>Frames that look almost the same.</strong> The script finds only identical files. For neighbouring frames of one video, split by video; the reason is in the <a href="../articles/video-data-leakage.html">data leakage article</a>.</li></ul>
+<p>Look at the class counts too. If one class has 5,000 boxes and another 40, no training setting will fix that. Data will.</p>
+<h2>Exercise</h2>
+<p>Make a copy of your own dataset. In one label set the centre to 0.95 and the width to 0.2, copy one image into the <code>val</code> folder and run the script. It should find both.</p>
+<p>If you would rather not use the command line, the same checks and more are in my open-source tool <a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify</a>.</p>
+<h2>Limits</h2>
+<ul><li>The script is for detection boxes. Segmentation and pose labels have longer lines and are reported as unreadable.</li><li>An empty label file is not an error; it is the correct way to describe an image without objects.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://docs.ultralytics.com/datasets/detect/" target="_blank" rel="noopener">Ultralytics, detection dataset format</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · YOLO · Veri</p>
+                <h1>YOLO veri setini eğitimden önce kontrol etmek: Yedi hata, bir betik</h1>
+                <p class="article__lead">Bozuk etiketlerin çoğu eğitimde hata vermez, yalnız modeli kötüleştirir. Etiket biçimini öğrenin ve kendi veri setinizi tek dosyalık bir betikle tarayın.</p>
+                <img class="article__cover" src="../img/articles/check-yolo-dataset.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> YOLO etiket biçimini bir örnekle okuyacak, eğitimin sessizce geçtiği yedi hatayı tanıyacak ve bunları bulan kısa bir Python betiği yazacaksınız. Betik yalnız standart kütüphaneyi kullanır.</p></div>
+<p>Eğitim saatler sürer. Etiketlerin yarısı kayıksa bunu ancak sonunda, düşük bir puanla öğrenirsiniz. Aşağıdaki kontrol binlerce dosyada saniyeler sürer.</p>
+<h2>Klasör düzeni</h2>
+<pre tabindex="0"><code>veri/
+  images/train/0001.jpg     labels/train/0001.txt
+  images/val/0100.jpg       labels/val/0100.txt
+  data.yaml</code></pre>
+<p>Her görüntünün aynı adlı bir <code>.txt</code> dosyası vardır. Yol <code>images</code> yerine <code>labels</code> konarak bulunur. Adlar tutmazsa araç görüntüyü "nesnesiz" sayar ve devam eder.</p>
+<h2>Bir etiket satırı</h2>
+<pre tabindex="0"><code>0 0.500 0.400 0.200 0.300</code></pre>
+<p>Sırayla: sınıf numarası, kutu merkezinin x'i, y'si, genişliği ve yüksekliği. Hepsi görüntü boyutuna bölünmüştür, yani 0 ile 1 arasındadır.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 336" role="img" aria-label="YOLO kutusu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="336" rx="8" fill="#160033"/><rect x="40" y="24" width="384.0" height="288.0" fill="#22084a" stroke="#c4bfd2"/><rect x="194" y="96" width="77" height="86" fill="#009dc0" fill-opacity=".2" stroke="#009dc0" stroke-width="3"/><path d="M40 139H232M232 24V139" stroke="#e0663a" stroke-width="2" stroke-dasharray="6 5"/><circle cx="232.0" cy="139" r="5" fill="#ffffff"/><text x="450.0" y="110.0" font-size="16" text-anchor="start" fill="#ffffff">x: 320 / 640 = 0.500</text><text x="450.0" y="142.0" font-size="16" text-anchor="start" fill="#ffffff">y: 192 / 480 = 0.400</text><text x="450.0" y="174.0" font-size="16" text-anchor="start" fill="#ffffff">w: 128 / 640 = 0.200</text><text x="450.0" y="206.0" font-size="16" text-anchor="start" fill="#ffffff">h: 144 / 480 = 0.300</text></svg></div><figcaption><strong>Şekil 1.</strong> 640×480 bir görüntüde aynı satır: merkez 320, 192; boyut 128×144 piksel.</figcaption></figure>
+<p>1000 piksellik görüntüde 200 pikselden 400'e uzanan kutunun merkezi <code>(200 + 400) / 2 / 1000 = 0,3</code>, genişliği <code>0,2</code>dir. En sık yapılan hata, merkez yerine sol üst köşeyi yazmaktır. Kutu geçerli görünür, yalnız yanlış yerdedir.</p>
+<h2>Yedi hata</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Hata</th><th scope="col">Belirtisi</th></tr></thead><tbody><tr><td>Etiket dosyası yok</td><td>Görüntü nesnesiz sayılır, model o nesneyi görmezden gelmeyi öğrenir</td></tr><tr><td>Görüntüsü olmayan etiket</td><td>Yeniden adlandırma sırasında çiftler kopmuş</td></tr><tr><td>Değer 0–1 dışında</td><td>Piksel değeri bölünmeden yazılmış</td></tr><tr><td>Kutu görüntüden taşıyor</td><td>Merkez ile köşe karışmış olabilir</td></tr><tr><td>Sınıf numarası fazla büyük</td><td>İki veri seti birleştirilirken numaralar kaymış</td></tr><tr><td>Aynı kutu iki kez</td><td>Kopyala-yapıştır ya da iki kez dışa aktarma</td></tr><tr><td>Aynı görüntü eğitim ve doğrulamada</td><td>Puan olduğundan yüksek çıkar</td></tr></tbody></table></div>
+<h2>Betik</h2>
+<pre tabindex="0"><code>import hashlib
+import sys
+from collections import Counter
+from pathlib import Path
+
+IMAGES = {&quot;.jpg&quot;, &quot;.jpeg&quot;, &quot;.png&quot;, &quot;.bmp&quot;, &quot;.webp&quot;}
+
+def check(root, n_classes):
+    root, problems, classes, seen = Path(root), [], Counter(), {}
+    for split in (&quot;train&quot;, &quot;val&quot;):
+        images = {p.stem: p for p in (root / &quot;images&quot; / split).glob(&quot;*&quot;) if p.suffix.lower() in IMAGES}
+        labels = {p.stem: p for p in (root / &quot;labels&quot; / split).glob(&quot;*.txt&quot;)}
+        problems += [(split, k, &quot;etiket yok&quot;) for k in sorted(images.keys() - labels.keys())]
+        problems += [(split, k, &quot;görüntü yok&quot;) for k in sorted(labels.keys() - images.keys())]
+        for name, path in sorted(images.items()):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            if seen.setdefault(digest, split) != split:
+                problems.append((split, name, &quot;aynı görüntü eğitimde de var&quot;))
+        for name, path in sorted(labels.items()):
+            rows = [r.split() for r in path.read_text().splitlines() if r.strip()]
+            if len(rows) != len({tuple(r) for r in rows}):
+                problems.append((split, name, &quot;aynı kutu iki kez&quot;))
+            for row in rows:
+                try:
+                    c, (x, y, w, h) = int(row[0]), map(float, row[1:])
+                except ValueError:
+                    problems.append((split, name, f&quot;okunamadı: {&#x27; &#x27;.join(row)}&quot;))
+                    continue
+                classes[c] += 1
+                if not 0 &lt;= c &lt; n_classes:
+                    problems.append((split, name, f&quot;sınıf {c} tanımsız&quot;))
+                if min(x, y) &lt; 0 or max(x, y, w, h) &gt; 1 or min(w, h) &lt;= 0:
+                    problems.append((split, name, &quot;değer 0–1 dışında&quot;))
+                elif x - w/2 &lt; -.001 or y - h/2 &lt; -.001 or x + w/2 &gt; 1.001 or y + h/2 &gt; 1.001:
+                    problems.append((split, name, &quot;kutu görüntüden taşıyor&quot;))
+    return problems, classes
+
+if __name__ == &quot;__main__&quot;:
+    problems, classes = check(sys.argv[1], int(sys.argv[2]))
+    for p in problems:
+        print(*p, sep=&quot; · &quot;)
+    print(&quot;Sınıf başına kutu:&quot;, dict(sorted(classes.items())))
+    sys.exit(bool(problems))</code></pre>
+<p>Çalıştırmak için, üç sınıflı bir veri setinde:</p>
+<pre tabindex="0"><code>python kontrol.py veri 3</code></pre>
+<p>Sorun bulursa çıkış kodu 1 olur, böylece eğitim betiğinin önüne koyabilirsiniz: <code>python kontrol.py veri 3 &amp;&amp; python egit.py</code>.</p>
+<h2>Betiğin göremediği</h2>
+<ul><li><strong>Kayık ama geçerli kutu.</strong> Rastgele 50 görüntüyü kutularıyla çizip gözle bakın. Yarım saatiniz, bir günlük eğitimden değerlidir.</li><li><strong>Etiketlenmemiş nesne.</strong> Model gördüğü bareti işaretlemeyi öğrenirken, siz "yanlış" dersiniz. Eksik etiket, kötü etiketten zararlı olabilir.</li><li><strong>Birbirine çok benzeyen kareler.</strong> Betik yalnız birebir aynı dosyayı bulur. Aynı videonun komşu kareleri için bölmeyi videoya göre yapın; nedeni <a href="../articles/video-data-leakage.html">veri sızıntısı yazısında</a>.</li></ul>
+<p>Sınıf sayımına da bakın. Bir sınıfta 5 000, diğerinde 40 kutu varsa sorunu eğitim ayarı çözmez, veri çözer.</p>
+<h2>Alıştırma</h2>
+<p>Kendi veri setinizin bir kopyasını alın. Bir etikette merkezi 0,95, genişliği 0,2 yapın, bir görüntüyü <code>val</code> klasörüne kopyalayın ve betiği çalıştırın. İkisini de bulmalı.</p>
+<p>Komut satırı istemiyorsanız aynı kontroller, daha fazlasıyla, açık kaynak aracım <a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify</a>'da var.</p>
+<h2>Sınırlar</h2>
+<ul><li>Betik tespit kutuları içindir. Segmentasyon ve poz etiketlerinde satır daha uzundur, "okunamadı" der.</li><li>Boş etiket dosyası hata sayılmaz; içinde nesne olmayan görüntü için doğru yazım budur.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.ultralytics.com/datasets/detect/" target="_blank" rel="noopener">Ultralytics, tespit veri seti biçimi</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="precision-recall-map.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">Precision, recall and mAP: working it out by hand with ten predictions</span><span class="l-tr " lang="tr">Precision, recall ve mAP: On tahminle elle hesap</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

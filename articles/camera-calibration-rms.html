@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Of two calibrations with the same RMS, one measured 200 mm with a 0.3 mm error and the other with 29.5 mm. The difference is how you held the board.">
+    <title data-en="Camera calibration and the RMS trap: why a low error does not mean accurate measurement — Muhammed Talha Yayla" data-tr="Kamera kalibrasyonunda RMS yanılgısı: Düşük hata neden doğru ölçüm demek değil? — Muhammed Talha Yayla">Camera calibration and the RMS trap: why a low error does not mean accurate measurement — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/camera-calibration-rms.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/camera-calibration-rms.html">
+    <meta property="og:title" content="Camera calibration and the RMS trap: why a low error does not mean accurate measurement">
+    <meta property="og:description" content="Of two calibrations with the same RMS, one measured 200 mm with a 0.3 mm error and the other with 29.5 mm. The difference is how you held the board.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/camera-calibration-rms.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Camera calibration and the RMS trap: why a low error does not mean accurate measurement", "alternativeHeadline": "Kamera kalibrasyonunda RMS yanılgısı: Düşük hata neden doğru ölçüm demek değil?", "description": "Of two calibrations with the same RMS, one measured 200 mm with a 0.3 mm error and the other with 29.5 mm. The difference is how you held the board.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/camera-calibration-rms.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/camera-calibration-rms.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 8 min read · Calibration · Metrology</p>
+                <h1>Camera calibration and the RMS trap: why a low error does not mean accurate measurement</h1>
+                <p class="article__lead">Of two calibrations with the same RMS, one measured 200 mm with a 0.3 mm error and the other with 29.5 mm. The difference is how you held the board.</p>
+                <img class="article__cover" src="../img/articles/camera-calibration-rms.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> The first number people check after camera calibration is the RMS reprojection error. I calibrated a virtual camera with known parameters using 14 capture plans, 60 times each. The median RMS came out at 0.27–0.28 pixels for every plan. The error when measuring a 200 mm length, however, ranged from 0.3 mm to 29.5 mm depending on how far the board was tilted. OpenCV's own uncertainty estimate raised no warning in the worst plan. With little tilt, a third of the calibrations got stuck in a completely wrong solution; a rough initial value for the focal length prevented that.</p></div>
+<dl class="article__kpi"><div><dt>median RMS, in every capture plan</dt><dd>≈ 0.27 px</dd></div><div><dt>error with the board always held flat</dt><dd>29.5 mm</dd></div><div><dt>error with the board tilted up to 40°</dt><dd>0.3 mm</dd></div></dl>
+<p>Every system that measures millimetres from images starts with a calibration. You photograph a chessboard, run <code>cv2.calibrateCamera</code>, and a single number appears. If it is small, you move on.</p>
+<p>This article is about what that number does not tell you.</p>
+<h2>What does RMS measure?</h2>
+<p>Calibration builds a model that predicts where the board corners should appear in the image. RMS is the average gap between the predicted points and the measured corners:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>RMS</mtext></mrow><mrow><mo>=</mo></mrow><mrow><msqrt><mrow><mrow><mfrac><mrow><mrow><mn>1</mn></mrow></mrow><mrow><mrow><mi>N</mi></mrow></mrow></mfrac></mrow><msub><mrow><mo>∑</mo></mrow><mrow><mrow><mi>i</mi></mrow></mrow></msub><mrow><mo stretchy="false">|</mo></mrow><msub><mrow><mi>u</mi></mrow><mi>i</mi></msub><mrow><mo>−</mo></mrow><mrow><mi>π</mi></mrow><mrow><mo stretchy="false">(</mo></mrow><msub><mrow><mi>X</mi></mrow><mi>i</mi></msub><mrow><mo stretchy="false">)</mo></mrow><msup><mrow><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></mrow></math></div>
+<p>Here <code>π</code> is the function that maps a 3D point to a pixel. If corner noise has a standard deviation σ per axis, even a perfect model gives an RMS of about <code>σ√2</code>. In the experiment σ = 0.2 pixels, so the expected floor is 0.28. The parameters also absorb part of the noise, so the measured value ended slightly lower, at 0.27.</p>
+<p>RMS therefore answers: <strong>"Does the model explain these photos?"</strong> Your question is a different one: "Is the model right about a measurement it has not seen?"</p>
+<h2>Two cameras that produce the same photo</h2>
+<p>If the board faces the camera squarely, every point has the same depth and projection reduces to:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>u</mi></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>f</mi></mrow><mrow><mi>X</mi></mrow></mrow><mrow><mrow><mi>Z</mi></mrow></mrow></mfrac></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>2</mn></mrow><mrow><mi>f</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mi>X</mi></mrow></mrow><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>2</mn></mrow><mrow><mi>Z</mi></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow></mfrac></mrow></mrow></math></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 258" role="img" aria-label="Focal length and distance ambiguity" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="258" rx="8" fill="#160033"/><text x="24.0" y="32.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Facing the board, two cameras give one image</text><rect x="24" y="76" width="76" height="40" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="62.0" y="101.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">f</text><path d="M100 96L260 62M100 96L260 130" stroke="#009dc0" stroke-width="2"/><path d="M260 62V130" stroke="#ffffff" stroke-width="6"/><text x="276.0" y="101.0" font-size="15" text-anchor="start" fill="#ffffff">distance Z</text><rect x="24" y="176" width="76" height="40" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="62.0" y="201.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">2f</text><path d="M100 196L480 162M100 196L480 230" stroke="#e0663a" stroke-width="2"/><path d="M480 162V230" stroke="#ffffff" stroke-width="6"/><text x="496.0" y="201.0" font-size="15" text-anchor="start" fill="#ffffff">distance 2Z</text><text x="24.0" y="246.0" font-size="15" text-anchor="start" fill="#c4bfd2">u = f · X / Z: if both grow together, u does not change</text></svg></div><figcaption><strong>Figure 1.</strong> With a flat-on board, focal length and distance cannot be told apart.</figcaption></figure>
+<p>Double the focal length, move the board twice as far, and the image does not change. The solver has no information to separate the two. It still gives an answer, and with a low RMS.</p>
+<p>When the board tilts, the near edge grows and the far edge shrinks. The information that separates <code>f</code> from <code>Z</code> lies in that perspective difference. Zhang's method itself asks for at least two views at different orientations [1].</p>
+<h2>Experiment</h2>
+<ul><li><strong>Virtual camera:</strong> 1920×1080, f = 1500 pixels, barrel distortion (k₁ = −0.22).</li><li><strong>Board:</strong> 9×6 inner corners, 30 mm squares, 45–90 cm away. In the "up to 40°" plan each photo is tilted between 24° and 40° in a random direction; the other plans use the same proportion.</li><li><strong>Noise:</strong> 0.2 pixels per corner on each axis.</li><li><strong>Per plan:</strong> 60 independent calibrations, 15 photos each unless stated otherwise.</li><li><strong>Test:</strong> 200 mm line segments on planes tilted 20–40° that were not used in calibration. The plane position is known, so the error comes from calibration alone.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 368" role="img" aria-label="Tilt, RMS and error" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="368" rx="8" fill="#160033"/><path d="M84 290.0H524" stroke="#3b2c57"/><text x="76.0" y="295.0" font-size="14" text-anchor="end" fill="#c4bfd2">0.1</text><path d="M84 213.3H524" stroke="#3b2c57"/><text x="76.0" y="218.3" font-size="14" text-anchor="end" fill="#c4bfd2">1</text><path d="M84 136.7H524" stroke="#3b2c57"/><text x="76.0" y="141.7" font-size="14" text-anchor="end" fill="#c4bfd2">10</text><path d="M84 60.0H524" stroke="#3b2c57"/><text x="76.0" y="65.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="84.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0°</text><text x="194.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10°</text><text x="304.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20°</text><text x="414.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">30°</text><text x="524.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">40°</text><text x="304.0" y="334.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Largest tilt of the board</text><text x="24.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Log scale</text><path d="M84.0 100.6L106.0 119.3L139.0 172.7L194.0 187.0L249.0 226.1L304.0 239.2L414.0 248.6L524.0 251.2" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="84.0" cy="100.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>29.51</title></circle><circle cx="106.0" cy="119.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>16.87</title></circle><circle cx="139.0" cy="172.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>3.38</title></circle><circle cx="194.0" cy="187.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>2.21</title></circle><circle cx="249.0" cy="226.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.68</title></circle><circle cx="304.0" cy="239.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.46</title></circle><circle cx="414.0" cy="248.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.35</title></circle><circle cx="524.0" cy="251.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.32</title></circle><path d="M84.0 256.5L106.0 256.5L139.0 256.6L194.0 256.1L249.0 256.6L304.0 256.6L414.0 256.6L524.0 256.6" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="84.0" cy="256.5" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><circle cx="106.0" cy="256.5" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><circle cx="139.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><circle cx="194.0" cy="256.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.277</title></circle><circle cx="249.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><circle cx="304.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><circle cx="414.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><circle cx="524.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.273</title></circle><rect x="84" y="343" width="14" height="14" rx="3" fill="#e0663a"/><text x="104.0" y="355.0" font-size="15" text-anchor="start" fill="#c4bfd2">Error measuring 200 mm (mm)</text><rect x="342.7" y="343" width="14" height="14" rx="3" fill="#009dc0"/><text x="362.7" y="355.0" font-size="15" text-anchor="start" fill="#c4bfd2">Calibration RMS (pixels)</text></svg></div><figcaption><strong>Figure 2.</strong> RMS is flat while measurement error changes a hundredfold. Median values.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Board tilt</th><th scope="col">RMS (pixels)</th><th scope="col">f error (pixels)</th><th scope="col">Error over 200 mm</th></tr></thead><tbody><tr><td>Flat (±0.5°)</td><td>0.273</td><td>181.9</td><td>29.5 mm</td></tr><tr><td>Up to 5°</td><td>0.273</td><td>23.9</td><td>3.4 mm</td></tr><tr><td>Up to 10°</td><td>0.277</td><td>15.5</td><td>2.2 mm</td></tr><tr><td>Up to 20°</td><td>0.273</td><td>2.7</td><td>0.46 mm</td></tr><tr><td>Up to 40°</td><td>0.273</td><td>1.0</td><td>0.32 mm</td></tr></tbody></table></div>
+<h2>The uncertainty estimate can mislead too</h2>
+<p><code>calibrateCameraExtended</code> also returns a standard deviation for each parameter. I expected it to be more honest than RMS. With the flat board it reported <strong>0.31 pixels</strong> of uncertainty for the focal length. The real error was 182 pixels.</p>
+<p>With tilts up to 5° the reported value rose to 41 pixels, the same order of magnitude as the truth. So the estimate works when there is at least some information. When there is none, the solution stays near its starting value and the uncertainty looks falsely small. I tested this separately: with the flat board OpenCV's own initial guess was about 1295 pixels and the solution moved a median of 33 pixels away from it. When I supplied 1400 as the start, the error fell from 182 to 72 pixels while RMS stayed the same. The starting value decided the result, not the photos.</p>
+<p>A small standard deviation is therefore not proof on its own. Make sure the capture plan is sufficient first.</p>
+<h2>What RMS does catch: a stuck solution</h2>
+<p>The 10° row in the table hides a detail. In 21 of 60 calibrations the focal length ended more than 300 pixels from the truth. With little tilt, OpenCV's initial guess can be more than twice the real value, and the solver does not find its way back.</p>
+<p>Here RMS did its job: in all 21 stuck calibrations it was above 0.35, with a maximum of 2.4. The others stayed around 0.27.</p>
+<p>The remedy is to pass the focal length printed on the lens as the starting value. Divide the focal length in millimetres by the pixel size of the sensor:</p>
+<pre tabindex="0"><code>f0 = lens_mm / pixel_mm                 # example: 8 / 0.00345 = 2319 pixels
+K0 = np.array([[f0, 0, w / 2], [0, f0, h / 2], [0, 0, 1]])
+rms, K, dist, rvecs, tvecs = cv2.calibrateCamera(
+    object_points, image_points, (w, h), K0, None,
+    flags=cv2.CALIB_USE_INTRINSIC_GUESS)</code></pre>
+<p>I tried it with a rough value, 1400 where the truth is 1500: none of the 60 calibrations got stuck, and the error over 200 mm fell from 2.2 to 1.3 mm. It does not rescue the flat board, where the error is still 10.8 mm.</p>
+<h2>How many photos, and where?</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Number of photos (tilted up to 40°)</th><th scope="col">f error</th><th scope="col">Error over 200 mm</th></tr></thead><tbody><tr><td>4</td><td>2.4 px</td><td>0.91 mm</td></tr><tr><td>6</td><td>1.7 px</td><td>0.56 mm</td></tr><tr><td>10</td><td>1.0 px</td><td>0.40 mm</td></tr><tr><td>20</td><td>0.7 px</td><td>0.32 mm</td></tr><tr><td>40</td><td>0.5 px</td><td>0.21 mm</td></tr></tbody></table></div>
+<p>Error falls at least as fast as <code>1/√n</code>; the first few photos contribute even more. <strong>Four tilted photos beat fifteen photos tilted by at most 10°.</strong> Variety comes before quantity.</p>
+<p>Keeping the board in the centre of the image is costly as well. With 15 tilted photos the focal length error stayed almost the same (0.9 pixels), but measurement error rose from 0.32 to 0.52 mm. Lens distortion shows most at the edges; without data there, the model is guessing.</p>
+<h2>The error calibration cannot fix</h2>
+<p>If you measure on a plane with a single camera there is a second source: the surface you measure may not lie in the plane you calibrated. For a camera looking straight down from distance <code>Z</code> and a surface raised by <code>h</code>:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>relative error</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>h</mi></mrow></mrow><mrow><mrow><mi>Z</mi></mrow><mrow><mo>−</mo></mrow><mrow><mi>h</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>Seen from 500 mm, a thickness of 5 mm is 1%: 2 mm over 200 mm. That is six times the error of a good calibration. No RMS value will show it.</p>
+<h2>Why a local scale map is sometimes better</h2>
+<p>Instead of a full camera model, a common approach is to place a board on the measuring plane and derive local mm/pixel ratios from it. If the plane is fixed and the camera does not move, this is a sensible choice: you never need the focal length, and distortion is absorbed locally.</p>
+<p>The price is flexibility. If the camera or the plane shifts by a few millimetres the map becomes invalid, and there is no model left to tell you. Using both, the map for measuring and the full model for checking, is a good balance.</p>
+<h2>Checklist</h2>
+<ol><li>Tilt the board 30–40° in both axes. Keep flat shots to one or two.</li><li>Cover the whole image, corners and edges included.</li><li>Take 15–20 photos. Delete blurred ones and make up the number.</li><li>Compute an initial focal length from the lens data and pass it in.</li><li>Use RMS <strong>to find bad photos and stuck solutions</strong>, not as proof of accuracy. Look at it per image.</li><li>Prove accuracy with a separate measurement: place a ruler of known length where no calibration photo was taken, and measure it.</li><li>Calibrate twice with separate photos. If the two focal lengths disagree, trust neither.</li></ol>
+<p>The sixth item is worth more than everything else on the list. Put it in the report instead of RMS.</p>
+<h2>Limits</h2>
+<ul><li>The experiment is synthetic. In real captures corner error grows with blur and lighting, and the board may not be perfectly flat. Both make the error larger.</li><li>The position of the test plane was known. In the field, estimating it adds error.</li><li>The numbers belong to this lens and distance. The trend is general, the values are not.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://doi.org/10.1109/34.888718" target="_blank" rel="noopener">Zhang, Z. A Flexible New Technique for Camera Calibration</a></li><li><a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" target="_blank" rel="noopener">Hartley, R. and Zisserman, A. Multiple View Geometry in Computer Vision</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/kalib_sim.py">kalib_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 6 dk okuma · Kalibrasyon · Ölçüm</p>
+                <h1>Kamera kalibrasyonunda RMS yanılgısı: Düşük hata neden doğru ölçüm demek değil?</h1>
+                <p class="article__lead">Aynı RMS değerine sahip iki kalibrasyondan biri 200 mm'yi 0,3 mm, diğeri 29,5 mm hatayla ölçtü. Farkı yaratan, tahtayı nasıl tuttuğunuz.</p>
+                <img class="article__cover" src="../img/articles/camera-calibration-rms.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Kamera kalibrasyonunda ilk bakılan sayı RMS yeniden izdüşüm hatasıdır. Gerçek parametreleri bilinen sanal bir kamerayı 14 farklı çekim planıyla 60'ar kez kalibre ettim. RMS'in ortancası bütün planlarda 0,27–0,28 piksel çıktı. Buna karşılık 200 mm'lik bir uzunluğun ölçüm hatası, tahtanın eğimine göre 0,3 mm ile 29,5 mm arasında değişti. OpenCV'nin kendi belirsizlik tahmini de en kötü planda uyarı vermedi. Az eğimli planda ise kalibrasyonların üçte biri tamamen yanlış bir çözüme saplandı; odak uzaklığı için kaba bir başlangıç değeri vermek bunu önledi.</p></div>
+<dl class="article__kpi"><div><dt>ortanca RMS, bütün çekim planlarında</dt><dd>≈ 0,27 px</dd></div><div><dt>hata, tahta hep düz tutulunca</dt><dd>29,5 mm</dd></div><div><dt>hata, tahta 40°'ye kadar eğilince</dt><dd>0,3 mm</dd></div></dl>
+<p>Görüntüden milimetre ölçen her sistem bir kalibrasyonla başlar. Satranç tahtasının fotoğrafları çekilir, <code>cv2.calibrateCamera</code> çalışır, ekrana tek bir sayı gelir. Sayı küçükse devam edilir.</p>
+<p>Bu yazı o sayının neyi söylemediği hakkında.</p>
+<h2>RMS neyi ölçer?</h2>
+<p>Kalibrasyon, tahta köşelerinin görüntüde nerede çıkması gerektiğini hesaplayan bir model kurar. RMS, modelin öngördüğü noktalar ile ölçülen köşeler arasındaki ortalama farktır:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>RMS</mtext></mrow><mrow><mo>=</mo></mrow><mrow><msqrt><mrow><mrow><mfrac><mrow><mrow><mn>1</mn></mrow></mrow><mrow><mrow><mi>N</mi></mrow></mrow></mfrac></mrow><msub><mrow><mo>∑</mo></mrow><mrow><mrow><mi>i</mi></mrow></mrow></msub><mrow><mo stretchy="false">|</mo></mrow><msub><mrow><mi>u</mi></mrow><mi>i</mi></msub><mrow><mo>−</mo></mrow><mrow><mi>π</mi></mrow><mrow><mo stretchy="false">(</mo></mrow><msub><mrow><mi>X</mi></mrow><mi>i</mi></msub><mrow><mo stretchy="false">)</mo></mrow><msup><mrow><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></mrow></math></div>
+<p>Burada <code>π</code>, modelin üç boyutlu noktayı piksele çeviren işlevi. Köşe gürültüsünün her eksendeki standart sapması σ ise, kusursuz bir modelde bile RMS yaklaşık <code>σ√2</code> olur. Deneyde σ = 0,2 piksel, yani beklenen taban 0,28. Model parametreleri gürültünün bir kısmına da uyduğu için ölçülen değer biraz altında, 0,27'de kaldı.</p>
+<p>Yani RMS şu soruya cevap verir: <strong>"Model bu fotoğrafları açıklıyor mu?"</strong> Sizin sorunuz ise başka: "Model, görmediği bir ölçümde doğru mu?"</p>
+<h2>Aynı fotoğrafı veren iki kamera</h2>
+<p>Tahta kameraya tam karşıdan bakıyorsa her noktanın derinliği aynıdır ve izdüşüm şuna iner:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>u</mi></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>f</mi></mrow><mrow><mi>X</mi></mrow></mrow><mrow><mrow><mi>Z</mi></mrow></mrow></mfrac></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>2</mn></mrow><mrow><mi>f</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mi>X</mi></mrow></mrow><mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>2</mn></mrow><mrow><mi>Z</mi></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow></mfrac></mrow></mrow></math></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 258" role="img" aria-label="Odak ve uzaklık belirsizliği" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="258" rx="8" fill="#160033"/><text x="24.0" y="32.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Düz bakışta iki kamera aynı görüntüyü üretir</text><rect x="24" y="76" width="76" height="40" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="62.0" y="101.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">f</text><path d="M100 96L260 62M100 96L260 130" stroke="#009dc0" stroke-width="2"/><path d="M260 62V130" stroke="#ffffff" stroke-width="6"/><text x="276.0" y="101.0" font-size="15" text-anchor="start" fill="#ffffff">uzaklık Z</text><rect x="24" y="176" width="76" height="40" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="62.0" y="201.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">2f</text><path d="M100 196L480 162M100 196L480 230" stroke="#e0663a" stroke-width="2"/><path d="M480 162V230" stroke="#ffffff" stroke-width="6"/><text x="496.0" y="201.0" font-size="15" text-anchor="start" fill="#ffffff">uzaklık 2Z</text><text x="24.0" y="246.0" font-size="15" text-anchor="start" fill="#c4bfd2">u = f · X / Z: ikisi birlikte büyürse u değişmez</text></svg></div><figcaption><strong>Şekil 1.</strong> Tahta düz durduğunda odak uzaklığı ile mesafe birbirinden ayrılamaz.</figcaption></figure>
+<p>Odak uzaklığını iki katına çıkarıp tahtayı iki kat uzağa koyarsanız görüntü değişmez. Çözücü bu ikisini birbirinden ayıracak bilgiye sahip değildir. Yine de bir cevap verir, üstelik düşük bir RMS ile.</p>
+<p>Tahta eğilince yakın kenar büyür, uzak kenar küçülür. <code>f</code> ile <code>Z</code>'yi ayıran bilgi bu perspektif farkındadır. Zhang'ın yöntemi de zaten farklı yönelimlerde en az iki görünüm ister [1].</p>
+<h2>Deney</h2>
+<ul><li><strong>Sanal kamera:</strong> 1920×1080, f = 1500 piksel, varil bozulması (k₁ = −0,22).</li><li><strong>Tahta:</strong> 9×6 iç köşe, 30 mm kare, 45–90 cm uzakta. "En çok 40°" planında her fotoğrafın eğimi 24° ile 40° arasında, yönü rastgele; öteki planlar da aynı oranda.</li><li><strong>Gürültü:</strong> Köşe başına, her eksende 0,2 piksel.</li><li><strong>Plan başına</strong> 60 bağımsız kalibrasyon, aksi yazmıyorsa 15'er fotoğraf.</li><li><strong>Sınama:</strong> Kalibrasyonda kullanılmayan, 20–40° eğik düzlemlerde 200 mm'lik doğru parçaları. Düzlemin konumu bilindiği için hata yalnızca kalibrasyondan geliyor.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 368" role="img" aria-label="Eğim, RMS ve hata" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="368" rx="8" fill="#160033"/><path d="M84 290.0H524" stroke="#3b2c57"/><text x="76.0" y="295.0" font-size="14" text-anchor="end" fill="#c4bfd2">0,1</text><path d="M84 213.3H524" stroke="#3b2c57"/><text x="76.0" y="218.3" font-size="14" text-anchor="end" fill="#c4bfd2">1</text><path d="M84 136.7H524" stroke="#3b2c57"/><text x="76.0" y="141.7" font-size="14" text-anchor="end" fill="#c4bfd2">10</text><path d="M84 60.0H524" stroke="#3b2c57"/><text x="76.0" y="65.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="84.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0°</text><text x="194.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10°</text><text x="304.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20°</text><text x="414.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">30°</text><text x="524.0" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">40°</text><text x="304.0" y="334.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Tahtanın en büyük eğimi</text><text x="24.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Logaritmik ölçek</text><path d="M84.0 100.6L106.0 119.3L139.0 172.7L194.0 187.0L249.0 226.1L304.0 239.2L414.0 248.6L524.0 251.2" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="84.0" cy="100.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>29,51</title></circle><circle cx="106.0" cy="119.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>16,87</title></circle><circle cx="139.0" cy="172.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>3,38</title></circle><circle cx="194.0" cy="187.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>2,21</title></circle><circle cx="249.0" cy="226.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,68</title></circle><circle cx="304.0" cy="239.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,46</title></circle><circle cx="414.0" cy="248.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,35</title></circle><circle cx="524.0" cy="251.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,32</title></circle><path d="M84.0 256.5L106.0 256.5L139.0 256.6L194.0 256.1L249.0 256.6L304.0 256.6L414.0 256.6L524.0 256.6" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="84.0" cy="256.5" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><circle cx="106.0" cy="256.5" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><circle cx="139.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><circle cx="194.0" cy="256.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,277</title></circle><circle cx="249.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><circle cx="304.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><circle cx="414.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><circle cx="524.0" cy="256.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,273</title></circle><rect x="84" y="343" width="14" height="14" rx="3" fill="#e0663a"/><text x="104.0" y="355.0" font-size="15" text-anchor="start" fill="#c4bfd2">200 mm ölçüm hatası (mm)</text><rect x="318.4" y="343" width="14" height="14" rx="3" fill="#009dc0"/><text x="338.4" y="355.0" font-size="15" text-anchor="start" fill="#c4bfd2">Kalibrasyon RMS (piksel)</text></svg></div><figcaption><strong>Şekil 2.</strong> RMS dümdüz, ölçüm hatası yüz kat değişiyor. Ortanca değerler.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Tahta eğimi</th><th scope="col">RMS (piksel)</th><th scope="col">f hatası (piksel)</th><th scope="col">200 mm'de hata</th></tr></thead><tbody><tr><td>Düz (±0,5°)</td><td>0,273</td><td>181,9</td><td>29,5 mm</td></tr><tr><td>En çok 5°</td><td>0,273</td><td>23,9</td><td>3,4 mm</td></tr><tr><td>En çok 10°</td><td>0,277</td><td>15,5</td><td>2,2 mm</td></tr><tr><td>En çok 20°</td><td>0,273</td><td>2,7</td><td>0,46 mm</td></tr><tr><td>En çok 40°</td><td>0,273</td><td>1,0</td><td>0,32 mm</td></tr></tbody></table></div>
+<h2>Belirsizlik tahmini de yanıltabilir</h2>
+<p><code>calibrateCameraExtended</code> her parametre için bir standart sapma da verir. Bunun RMS'ten daha dürüst olmasını bekliyordum. Düz tahtada odak uzaklığı için <strong>0,31 piksel</strong> belirsizlik bildirdi. Gerçek hata 182 pikseldi.</p>
+<p>Eğimi 5°'ye kadar çıkarınca bildirilen değer 41 piksele yükseldi ve gerçekle aynı mertebeye geldi. Yani bu tahmin, ortada zayıf da olsa bilgi varken işe yarıyor. Bilgi hiç yokken çözüm başlangıç değerinin yakınında kalıyor ve belirsizlik sahte biçimde küçük görünüyor. Bunu ayrıca sınadım: düz tahtada OpenCV'nin kendi başlangıç tahmini yaklaşık 1295 pikseldi ve çözüm ondan ortanca 33 piksel uzaklaştı. Başlangıcı 1400 verdiğimde hata 182'den 72 piksele indi, RMS ise aynı kaldı. Yani sonucu fotoğraflar değil, başlangıç değeri belirliyordu.</p>
+<p>Bu yüzden küçük bir standart sapma tek başına kanıt değildir. Önce çekim planının yeterli olduğundan emin olun.</p>
+<h2>RMS'in gerçekten yakaladığı hata: Saplanan çözüm</h2>
+<p>Tablodaki 10° satırı bir ayrıntıyı gizliyor. 60 kalibrasyonun 21'inde odak uzaklığı gerçeğinden 300 pikselden fazla uzakta kaldı. Az eğimde OpenCV'nin başlangıç tahmini gerçeğin iki katını aşabiliyor ve çözücü oradan geri dönemiyor.</p>
+<p>Burada RMS işini yaptı: saplanan 21 kalibrasyonun hepsinde 0,35'in üstündeydi, en yükseği 2,4. Diğerleri 0,27 civarında kaldı.</p>
+<p>Çaresi, lensin üstünde yazan odak uzaklığını başlangıç olarak vermek. Milimetre cinsinden odak uzaklığını sensörün piksel boyuna bölmek yeterli:</p>
+<pre tabindex="0"><code>f0 = lens_mm / pixel_mm                 # örnek: 8 / 0.00345 = 2319 piksel
+K0 = np.array([[f0, 0, w / 2], [0, f0, h / 2], [0, 0, 1]])
+rms, K, dist, rvecs, tvecs = cv2.calibrateCamera(
+    object_points, image_points, (w, h), K0, None,
+    flags=cv2.CALIB_USE_INTRINSIC_GUESS)</code></pre>
+<p>Kaba bir değerle, gerçeği 1500 iken 1400 vererek denedim: 60 kalibrasyonun hiçbiri saplanmadı, 200 mm'deki hata 2,2'den 1,3 mm'ye indi. Düz tahtayı ise bu da kurtarmıyor; hata hâlâ 10,8 mm.</p>
+<h2>Kaç fotoğraf, nerede?</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Fotoğraf sayısı (40°'ye kadar eğik)</th><th scope="col">f hatası</th><th scope="col">200 mm'de hata</th></tr></thead><tbody><tr><td>4</td><td>2,4 px</td><td>0,91 mm</td></tr><tr><td>6</td><td>1,7 px</td><td>0,56 mm</td></tr><tr><td>10</td><td>1,0 px</td><td>0,40 mm</td></tr><tr><td>20</td><td>0,7 px</td><td>0,32 mm</td></tr><tr><td>40</td><td>0,5 px</td><td>0,21 mm</td></tr></tbody></table></div>
+<p>Hata en az <code>1/√n</code> kadar hızlı düşüyor; ilk birkaç fotoğrafın katkısı daha da büyük. <strong>Eğik dört fotoğraf, en çok 10° eğilmiş on beş fotoğraftan daha iyi.</strong> Çeşitlilik sayıdan önce geliyor.</p>
+<p>Tahtayı hep görüntünün ortasında tutmak da pahalıya geliyor. 15 eğik fotoğrafta odak uzaklığı hatası neredeyse aynı kaldı (0,9 piksel), ama ölçüm hatası 0,32'den 0,52 mm'ye çıktı. Mercek bozulması en çok kenarlarda görünür; orada veri yoksa model kenarı tahmin eder.</p>
+<h2>Kalibrasyonun düzeltemeyeceği hata</h2>
+<p>Tek kamerayla düzlem üzerinde ölçüm yapıyorsanız ikinci bir kaynak var: ölçtüğünüz yüzey, kalibre ettiğiniz düzlemde değilse. Kamera düzleme <code>Z</code> uzaklıktan dik bakıyor ve yüzey <code>h</code> kadar yukarıdaysa:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>oransal hata</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>h</mi></mrow></mrow><mrow><mrow><mi>Z</mi></mrow><mrow><mo>−</mo></mrow><mrow><mi>h</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>500 mm yukarıdan bakarken 5 mm kalınlık %1 eder: 200 mm'de 2 mm. Bu, iyi bir kalibrasyonun hatasının altı katı. Hiçbir RMS değeri bunu göstermez.</p>
+<h2>Yerel ölçek haritası neden bazen daha iyi?</h2>
+<p>Tam kamera modeli yerine, ölçüm düzlemine konan bir tahtadan yerel mm/piksel oranları çıkarmak da yaygın bir yöntem. Düzlem sabit ve kamera oynamıyorsa akıllıca bir seçim: odak uzaklığını hiç bilmeniz gerekmez, bozulma da yerel olarak soğurulur.</p>
+<p>Bedeli esnekliktir. Kamera ya da düzlem birkaç milimetre oynadığında harita geçersizleşir ve bunu size söyleyecek bir model kalmaz. İki yöntemi birlikte kullanmak, yani haritayı ölçüm için, tam modeli denetim için tutmak iyi bir denge.</p>
+<h2>Kontrol listesi</h2>
+<ol><li>Tahtayı her iki eksende 30–40° eğin. Düz çekim en fazla bir iki tane olsun.</li><li>Köşeler ve kenarlar dahil bütün görüntü alanını kapatın.</li><li>15–20 fotoğraf çekin. Bulanık olanı silin, sayıyı tamamlayın.</li><li>Başlangıç odak uzaklığını lens verisinden hesaplayıp verin.</li><li>RMS'i <strong>kötü fotoğrafı ve saplanan çözümü bulmak için</strong> kullanın, doğruluk kanıtı olarak değil. Fotoğraf başına bakın.</li><li>Doğruluğu ayrı bir ölçümle kanıtlayın: bilinen uzunlukta bir cetveli kalibrasyonda kullanılmamış yerlere koyup ölçün.</li><li>Kalibrasyonu iki kez, ayrı fotoğraflarla yapın. İki odak uzaklığı uyuşmuyorsa ikisine de güvenmeyin.</li></ol>
+<p>Altıncı madde, listedeki her şeyden daha değerli. Rapora RMS yerine onu yazın.</p>
+<h2>Sınırlar</h2>
+<ul><li>Deney sentetik. Gerçek çekimde köşe hatası bulanıklık ve ışıkla birlikte artar, tahta da tam düz olmayabilir. İkisi de hatayı büyütür.</li><li>Sınama düzleminin konumu bilinerek yapıldı. Sahada konum kestirimi de hata ekler.</li><li>Sayılar bu lens ve mesafeye ait. Eğilim genel, değerler değil.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://doi.org/10.1109/34.888718" target="_blank" rel="noopener">Zhang, Z. A Flexible New Technique for Camera Calibration</a></li><li><a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" target="_blank" rel="noopener">Hartley, R. ve Zisserman, A. Multiple View Geometry in Computer Vision</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/kalib_sim.py">kalib_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="subpixel-edge-measurement.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Sub-pixel edge detection: why is Canny not enough for measurement?</span><span class="l-tr " lang="tr">Alt piksel kenar tespiti: Ölçümde Canny neden yetmez?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

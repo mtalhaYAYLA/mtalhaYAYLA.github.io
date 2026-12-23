@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Practical articles on DeepStream, GStreamer, Docker and running computer vision in the field.">
+    <title data-en="Articles — Muhammed Talha Yayla" data-tr="Yazılar — Muhammed Talha Yayla">Articles — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles.html">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles.html">
+    <meta property="og:title" content="Articles">
+    <meta property="og:description" content="Practical articles on DeepStream, GStreamer, Docker and running computer vision in the field.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/hero/talha-og.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="./index.html">
+                            <span class="header__logo__box">
+                                <img src="img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="./index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="./about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="./projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="./articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="./guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="./contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+    
+    <!-- Header End -->
+
+        <section class="article-list">
+        <div class="container">
+            <div class="section-title center-title">
+                <span data-i18n="articles.label">Notes from the field</span>
+                <h1 data-i18n="articles.title">Articles</h1>
+                <p class="article-list__intro" data-i18n="articles.intro">Problems from the field, most of them with an experiment and measured results.</p>
+            </div>
+
+            <h2 class="l-en article-list__group" lang="en">Imaging and measurement</h2><h2 class="l-tr article-list__group" lang="tr">Görüntü ve ölçüm</h2>
+            <div class="article-grid">
+                <a class="article-card" href="articles/transparent-packaging-glare.html">
+                    <img src="img/articles/transparent-packaging-glare.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Machine Vision · Optics</span><span class="l-tr article-card__tag" lang="tr">Makine Görüsü · Optik</span>
+                        <span class="l-en article-card__title" lang="en">Machine vision lighting: fixing glare on transparent packaging with light, not software</span><span class="l-tr article-card__title" lang="tr">Makine görüsünde aydınlatma: Şeffaf ambalajdaki yansımayı ışıkla çözmek</span>
+                        <span class="l-en article-card__desc" lang="en">I imaged the same products under three lighting setups and measured the glare. Changing only the position and direction of the LED was enough, with no new hardware.</span><span class="l-tr article-card__desc" lang="tr">Aynı ürünleri üç farklı aydınlatmayla görüntüledim ve parlamayı ölçtüm. Yeni donanım almadan, yalnızca LED'in yerini ve yönünü değiştirmek yetti.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/camera-trigger-motion-blur.html">
+                    <img src="img/articles/camera-trigger-motion-blur.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Machine Vision · Trigger</span><span class="l-tr article-card__tag" lang="tr">Makine Görüsü · Tetikleme</span>
+                        <span class="l-en article-card__title" lang="en">Triggering a camera on a moving line: exposure, blur and delay</span><span class="l-tr article-card__title" lang="tr">Hareketli hatta kamera tetikleme: Pozlama, bulanıklık ve gecikme hesabı</span>
+                        <span class="l-en article-card__desc" lang="en">Why is one photo from the conveyor blurred and the next one shifted? The arithmetic of two separate causes, a QR reading experiment and the measured delay of software polling.</span><span class="l-tr article-card__desc" lang="tr">Banttaki ürünün fotoğrafı neden bir bulanık, bir kaymış çıkar? İki ayrı sebebin hesabı, karekod okuma deneyi ve yazılımla yoklamanın ölçülmüş gecikmesi.</span>
+                        <span class="l-en article-card__meta" lang="en">6 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/aruco-exposure.html">
+                    <img src="img/articles/aruco-exposure.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Machine Vision · Calibration</span><span class="l-tr article-card__tag" lang="tr">Makine Görüsü · Kalibrasyon</span>
+                        <span class="l-en article-card__title" lang="en">ArUco detection and exposure: the marker is found, so why has its corner moved?</span><span class="l-tr article-card__title" lang="tr">ArUco tespitinde pozlama süresi: İşaret bulunuyor, ama köşesi neden kayıyor?</span>
+                        <span class="l-en article-card__desc" lang="en">Before too much light makes an ArUco marker disappear, it moves the corners. Position error can grow fourfold while the detection rate still reads 100%.</span><span class="l-tr article-card__desc" lang="tr">Fazla ışık, ArUco işaretini kaybettirmeden önce köşelerini kaydırır. Tespit oranı %100 görünürken konum hatası dört katına çıkabiliyor.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/camera-calibration-rms.html">
+                    <img src="img/articles/camera-calibration-rms.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Calibration · Metrology</span><span class="l-tr article-card__tag" lang="tr">Kalibrasyon · Ölçüm</span>
+                        <span class="l-en article-card__title" lang="en">Camera calibration and the RMS trap: why a low error does not mean accurate measurement</span><span class="l-tr article-card__title" lang="tr">Kamera kalibrasyonunda RMS yanılgısı: Düşük hata neden doğru ölçüm demek değil?</span>
+                        <span class="l-en article-card__desc" lang="en">Of two calibrations with the same RMS, one measured 200 mm with a 0.3 mm error and the other with 29.5 mm. The difference is how you held the board.</span><span class="l-tr article-card__desc" lang="tr">Aynı RMS değerine sahip iki kalibrasyondan biri 200 mm'yi 0,3 mm, diğeri 29,5 mm hatayla ölçtü. Farkı yaratan, tahtayı nasıl tuttuğunuz.</span>
+                        <span class="l-en article-card__meta" lang="en">8 min read</span><span class="l-tr article-card__meta" lang="tr">6 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/subpixel-edge-measurement.html">
+                    <img src="img/articles/subpixel-edge-measurement.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Metrology · OpenCV</span><span class="l-tr article-card__tag" lang="tr">Ölçüm · OpenCV</span>
+                        <span class="l-en article-card__title" lang="en">Sub-pixel edge detection: why is Canny not enough for measurement?</span><span class="l-tr article-card__title" lang="tr">Alt piksel kenar tespiti: Ölçümde Canny neden yetmez?</span>
+                        <span class="l-en article-card__desc" lang="en">Canny rounds an edge to the nearest pixel. When measuring a width that costs 0.4 pixels. I measured two steps that bring the same image below 0.01 pixels.</span><span class="l-tr article-card__desc" lang="tr">Canny kenarı en yakın piksele yuvarlar. Genişlik ölçerken bu 0,4 piksel hata demek. Aynı görüntüde hatayı 0,01 pikselin altına indiren iki adımı ölçtüm.</span>
+                        <span class="l-en article-card__meta" lang="en">4 min read</span><span class="l-tr article-card__meta" lang="tr">3 dk okuma</span>
+                    </span>
+                </a>
+</div>
+            <h2 class="l-en article-list__group" lang="en">Data and detection</h2><h2 class="l-tr article-list__group" lang="tr">Veri ve tespit</h2>
+            <div class="article-grid">
+                <a class="article-card" href="articles/tracking-confidence.html">
+                    <img src="img/articles/tracking-confidence.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Tracking · Data Quality</span><span class="l-tr article-card__tag" lang="tr">Takip · Veri Kalitesi</span>
+                        <span class="l-en article-card__title" lang="en">A silent error in tracking-assisted labelling: confidence 0.99, box in the wrong place</span><span class="l-tr article-card__title" lang="tr">Takip destekli etiketlemede sessiz hata: Güven 0,99, kutu yanlış yerde</span>
+                        <span class="l-en article-card__desc" lang="en">As boxes carried by optical flow slowly drift off the object, the confidence score goes up. I found the bug in my own tool, measured it over 290 sequences and fixed it.</span><span class="l-tr article-card__desc" lang="tr">Optik akışla taşınan kutular yavaşça nesneden kayarken güven skoru yükseliyor. Hatayı kendi aracımda buldum, 290 dizide ölçtüm ve düzelttim.</span>
+                        <span class="l-en article-card__meta" lang="en">7 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/video-data-leakage.html">
+                    <img src="img/articles/video-data-leakage.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Machine Learning · Data</span><span class="l-tr article-card__tag" lang="tr">Makine Öğrenmesi · Veri</span>
+                        <span class="l-en article-card__title" lang="en">Data leakage in video datasets: why random frame splits inflate accuracy</span><span class="l-tr article-card__title" lang="tr">Video veri setinde sızıntı: Kareleri rastgele bölmek doğruluğu neden şişirir?</span>
+                        <span class="l-en article-card__desc" lang="en">Splitting video frames at random means testing a model on frames it has memorised. I measured the size of the leak on a real video and in a controlled experiment.</span><span class="l-tr article-card__desc" lang="tr">Video karelerini rastgele bölmek, modeli ezberlediği karelerle sınamak demektir. Gerçek bir videoda ve kontrollü bir deneyde sızıntının boyutunu ölçtüm.</span>
+                        <span class="l-en article-card__meta" lang="en">6 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/tiled-inference-overlap.html">
+                    <img src="img/articles/tiled-inference-overlap.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Object Detection · High Resolution</span><span class="l-tr article-card__tag" lang="tr">Nesne Tespiti · Yüksek Çözünürlük</span>
+                        <span class="l-en article-card__title" lang="en">Tiled object detection on large images: how much overlap do you need?</span><span class="l-tr article-card__title" lang="tr">Büyük görüntüyü parçalara bölerek nesne tespiti: Örtüşme ne kadar olmalı?</span>
+                        <span class="l-en article-card__desc" lang="en">A thin scratch in a 20-megapixel image almost vanishes when it is shrunk to 640 pixels. Tiling fixes that, but the object size decides the overlap.</span><span class="l-tr article-card__desc" lang="tr">20 megapiksellik görüntüde ince bir çizik, 640 piksele küçültülünce neredeyse kaybolur. Parçalara bölmek bunu çözer ama örtüşmeyi nesnenin boyu belirler.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+</div>
+            <h2 class="l-en article-list__group" lang="en">DeepStream and video pipelines</h2><h2 class="l-tr article-list__group" lang="tr">DeepStream ve video hattı</h2>
+            <div class="article-grid">
+                <a class="article-card" href="articles/deepstream-vs-gstreamer.html">
+                    <img src="img/articles/deepstream-vs-gstreamer.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">DeepStream · GStreamer</span><span class="l-tr article-card__tag" lang="tr">DeepStream · GStreamer</span>
+                        <span class="l-en article-card__title" lang="en">DeepStream vs GStreamer: the same model, measured both ways</span><span class="l-tr article-card__title" lang="tr">DeepStream ve GStreamer karşılaştırması: Aynı model, iki yol, ölçülen hız</span>
+                        <span class="l-en article-card__desc" lang="en">I ran the same model two ways and measured both: keeping the frame on the GPU roughly tripled total throughput. But where the bottleneck sits matters more than the tool you pick.</span><span class="l-tr article-card__desc" lang="tr">Aynı modeli iki yoldan çalıştırıp ölçtüm: kareyi GPU'da tutmak toplam hızı yaklaşık üç katına çıkardı. Ama darboğazın nerede olduğu, seçtiğiniz araçtan daha belirleyici.</span>
+                        <span class="l-en article-card__meta" lang="en">6 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/letterbox-coordinates.html">
+                    <img src="img/articles/letterbox-coordinates.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">DeepStream · YOLO</span><span class="l-tr article-card__tag" lang="tr">DeepStream · YOLO</span>
+                        <span class="l-en article-card__title" lang="en">Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms</span><span class="l-tr article-card__title" lang="tr">YOLO kutusu neden kayık çıkar? Letterbox ve koordinat dönüşümü</span>
+                        <span class="l-en article-card__desc" lang="en">The model finds the object, but the box is drawn beside it. I measured five common mistakes between camera and model by what each costs in source pixels.</span><span class="l-tr article-card__desc" lang="tr">Model doğru buluyor, kutu yanlış yerde çiziliyor. Kameradan modele ve geri dönüşteki beş sık hatayı, kaynak görüntüde kaç piksele mal olduklarıyla ölçtüm.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">3 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/deepstream-rtsp-reconnect.html">
+                    <img src="img/articles/deepstream-rtsp-reconnect.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">DeepStream · RTSP</span><span class="l-tr article-card__tag" lang="tr">DeepStream · RTSP</span>
+                        <span class="l-en article-card__title" lang="en">RTSP camera dropouts in DeepStream: reconnection and the right timeout</span><span class="l-tr article-card__title" lang="tr">DeepStream'de RTSP kamera kopması: Yeniden bağlanma ve doğru zaman aşımı</span>
+                        <span class="l-en article-card__desc" lang="en">I took down one of three RTSP cameras on purpose and measured the result. A single timeout value can pull the healthy cameras from 25 FPS to 1 FPS.</span><span class="l-tr article-card__desc" lang="tr">Üç RTSP kamerasından birini bilerek düşürdüm ve ölçtüm. Tek bir zaman aşımı değeri, sağlam kameraları 25 FPS'den 1 FPS'e indirebiliyor.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/gpu-capacity-latency.html">
+                    <img src="img/articles/gpu-capacity-latency.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">DeepStream · Performance</span><span class="l-tr article-card__tag" lang="tr">DeepStream · Performans</span>
+                        <span class="l-en article-card__title" lang="en">GPU capacity planning: how many live cameras can one card carry?</span><span class="l-tr article-card__title" lang="tr">GPU kapasite hesabı: Bir ekran kartı kaç canlı kamera taşır?</span>
+                        <span class="l-en article-card__desc" lang="en">I measured inference time batch by batch and used the measurements to simulate a live camera queue. For inference, the same GPU saturates at 83 cameras or serves 230 with about 5 ms of latency.</span><span class="l-tr article-card__desc" lang="tr">Batch süresini kare kare ölçtüm, canlı kamera kuyruğunu bu ölçümlerle simüle ettim. Çıkarımda aynı GPU 83 kamerada tıkanıyor ya da 230 kamerayı yaklaşık 5 ms gecikmeyle işliyor.</span>
+                        <span class="l-en article-card__meta" lang="en">7 min read</span><span class="l-tr article-card__meta" lang="tr">6 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/deepstream-6-to-9-migration.html">
+                    <img src="img/articles/deepstream-6-to-9-migration.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">DeepStream · Python</span><span class="l-tr article-card__tag" lang="tr">DeepStream · Python</span>
+                        <span class="l-en article-card__title" lang="en">Migrating from DeepStream 6.3 to 8 and 9: what changed for a Python application</span><span class="l-tr article-card__title" lang="tr">DeepStream 6.3'ten 8 ve 9'a geçiş: Python uygulamasında neler değişti?</span>
+                        <span class="l-en article-card__desc" lang="en">The problems I met while moving a Python application to newer versions, what happened when I retried them on 9.0, and an order for the migration.</span><span class="l-tr article-card__desc" lang="tr">Bir Python uygulamasını yeni sürümlere taşırken karşılaştığım sorunlar, bugün 9.0'da yeniden denediğimde çıkan sonuçlar ve bir geçiş sırası.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+</div>
+            <h2 class="l-en article-list__group" lang="en">Motion and events</h2><h2 class="l-tr article-list__group" lang="tr">Hareket ve olay</h2>
+            <div class="article-grid">
+                <a class="article-card" href="articles/pose-speed-invariance.html">
+                    <img src="img/articles/pose-speed-invariance.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Pose · Signal Processing</span><span class="l-tr article-card__tag" lang="tr">Poz · Sinyal İşleme</span>
+                        <span class="l-en article-card__title" lang="en">Measuring speed from pose estimation: why a person standing still seems to walk</span><span class="l-tr article-card__title" lang="tr">Poz tahmininden hız ölçmek: Duran insan neden yürüyor görünür?</span>
+                        <span class="l-en article-card__desc" lang="en">Three pixels of jitter in a pose model give someone standing 12 metres away more than walking speed. A calculation that treats scale, time and the noise floor together.</span><span class="l-tr article-card__desc" lang="tr">Poz modelinin 3 piksellik titreşimi, 12 metredeki duran birine yürüme hızından fazlasını kazandırır. Ölçek, zaman ve gürültü tabanını birlikte ele alan bir hesap.</span>
+                        <span class="l-en article-card__meta" lang="en">6 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/pixel-to-ground-error.html">
+                    <img src="img/articles/pixel-to-ground-error.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Multi-Camera · Geometry</span><span class="l-tr article-card__tag" lang="tr">Çoklu Kamera · Geometri</span>
+                        <span class="l-en article-card__title" lang="en">Position error in multi-camera tracking: how many centimetres is five pixels on the ground?</span><span class="l-tr article-card__title" lang="tr">Çok kameralı takipte konum hatası: Beş piksel zeminde kaç santimetre eder?</span>
+                        <span class="l-en article-card__desc" lang="en">Multi-camera tracking matches people by their position on the floor. The same pixel error is 4 centimetres up close and 1.4 metres far away. The formula, a simulation, and what it means for thresholds.</span><span class="l-tr article-card__desc" lang="tr">Çok kameralı takipte kişileri zemindeki konumlarıyla eşleştiririz. Aynı piksel hatası yakında 4 santimetre, uzakta 1,4 metre olur. Formülü, simülasyonu ve eşik seçimine etkisi.</span>
+                        <span class="l-en article-card__meta" lang="en">6 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/detection-to-event.html">
+                    <img src="img/articles/detection-to-event.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Video Analytics · Reliability</span><span class="l-tr article-card__tag" lang="tr">Video Analitiği · Güvenilirlik</span>
+                        <span class="l-en article-card__title" lang="en">False alarms in video analytics: from frame detections to reliable events</span><span class="l-tr article-card__title" lang="tr">Video analitiğinde yanlış alarm: Kare tespitinden güvenilir olaya</span>
+                        <span class="l-en article-card__desc" lang="en">One error per thousand frames sounds small. At 30 FPS it means 108 false events per hour. On designing event logic with probability and choosing thresholds by measurement.</span><span class="l-tr article-card__desc" lang="tr">Kare başına binde bir hata küçük görünür. 30 FPS'te saatte 108 yanlış olay demektir. Olay mantığını olasılıkla tasarlamak ve eşikleri ölçerek seçmek üzerine.</span>
+                        <span class="l-en article-card__meta" lang="en">7 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/ptz-scan-planning.html">
+                    <img src="img/articles/ptz-scan-planning.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">PTZ · Thermal</span><span class="l-tr article-card__tag" lang="tr">PTZ · Termal</span>
+                        <span class="l-en article-card__title" lang="en">PTZ camera scan planning: circular angles and a tour three times shorter</span><span class="l-tr article-card__title" lang="tr">PTZ kamerada tarama planı: Dairesel açılar ve üç kat kısa bir tur</span>
+                        <span class="l-en article-card__desc" lang="en">Treating angles as ordinary numbers breaks half of all scan directions. Circular arithmetic, steps sized to the field of view, and a plan that cuts one tour from 22.8 to 7.5 minutes.</span><span class="l-tr article-card__desc" lang="tr">Açıları sıradan sayı gibi işlemek, tarama yönlerinin yarısını bozar. Dairesel aritmetik, görüş alanına göre adım ve bir turu 22,8 dakikadan 7,5 dakikaya indiren plan.</span>
+                        <span class="l-en article-card__meta" lang="en">6 min read</span><span class="l-tr article-card__meta" lang="tr">5 dk okuma</span>
+                    </span>
+                </a>
+</div>
+            <h2 class="l-en article-list__group" lang="en">Running in the field</h2><h2 class="l-tr article-list__group" lang="tr">Sahada çalışan sistem</h2>
+            <div class="article-grid">
+                <a class="article-card" href="articles/frame-saving-queue.html">
+                    <img src="img/articles/frame-saving-queue.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">DeepStream · Reliability</span><span class="l-tr article-card__tag" lang="tr">DeepStream · Güvenilirlik</span>
+                        <span class="l-en article-card__title" lang="en">Saving frames without stalling a video pipeline: how long should the queue be?</span><span class="l-tr article-card__title" lang="tr">Video hattını durdurmadan kare kaydetmek: Kuyruk ne kadar uzun olmalı?</span>
+                        <span class="l-en article-card__desc" lang="en">One line that writes a frame to disk during an event can stop all eight cameras. I compared three designs using measured JPEG times.</span><span class="l-tr article-card__desc" lang="tr">Olay anında kareyi diske yazan tek bir satır, sekiz kameranın hepsini durdurabilir. Ölçülmüş JPEG süresiyle üç tasarımı karşılaştırdım.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/docker-sigterm-pid1.html">
+                    <img src="img/articles/docker-sigterm-pid1.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Docker · Reliability</span><span class="l-tr article-card__tag" lang="tr">Docker · Güvenilirlik</span>
+                        <span class="l-en article-card__title" lang="en">SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed?</span><span class="l-tr article-card__title" lang="tr">Docker'da SIGTERM ve PID 1: Konteyner neden 10 saniye bekleyip öldürülür?</span>
+                        <span class="l-en article-card__desc" lang="en">If docker stop always takes exactly 10 seconds, your application is not shutting down, it is being killed. I tried five setups with real containers and counted the lost records.</span><span class="l-tr article-card__desc" lang="tr">docker stop her seferinde tam 10 saniye sürüyorsa uygulamanız kapanmıyor, öldürülüyor. Beş kurulumu gerçek konteynerlerle denedim ve kaybolan kayıtları saydım.</span>
+                        <span class="l-en article-card__meta" lang="en">4 min read</span><span class="l-tr article-card__meta" lang="tr">3 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/disk-full-mysql.html">
+                    <img src="img/articles/disk-full-mysql.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Linux · Docker</span><span class="l-tr article-card__tag" lang="tr">Linux · Docker</span>
+                        <span class="l-en article-card__title" lang="en">A full disk on a Docker server: why MySQL looks corrupted</span><span class="l-tr article-card__title" lang="tr">Docker sunucusunda dolan disk: MySQL neden bozulmuş gibi görünür?</span>
+                        <span class="l-en article-card__desc" lang="en">A full disk rarely introduces itself as one. Two incidents from the field, and a repeatable experiment that shows the space ext4 keeps for root.</span><span class="l-tr article-card__desc" lang="tr">Dolu bir disk kendini nadiren "disk dolu" diye tanıtır. Sahadaki iki olayı ve ext4'ün ayırdığı alanı gösteren tekrarlanabilir bir deneyi anlatıyorum.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+                <a class="article-card" href="articles/soak-test-memory-leak.html">
+                    <img src="img/articles/soak-test-memory-leak.svg" alt="" width="1200" height="420" loading="lazy">
+                    <span class="article-card__body">
+                        <span class="l-en article-card__tag" lang="en">Testing · Reliability</span><span class="l-tr article-card__tag" lang="tr">Test · Güvenilirlik</span>
+                        <span class="l-en article-card__title" lang="en">Soak testing a vision system: how many hours does it take to see a memory leak?</span><span class="l-tr article-card__title" lang="tr">Dayanıklılık testi: Bellek sızıntısını görmek için sistemi kaç saat çalıştırmalı?</span>
+                        <span class="l-en article-card__desc" lang="en">A fifteen-minute test sees a leak in every system, because it measures warm-up. I used simulation to work out how many hours are needed and how to decide PASS, FAIL or UNKNOWN.</span><span class="l-tr article-card__desc" lang="tr">On beş dakikalık test her sistemde sızıntı görür, çünkü ısınmayı ölçer. Kaç saat gerektiğini ve GEÇTİ, KALDI, BİLİNMİYOR kararının nasıl verileceğini simülasyonla hesapladım.</span>
+                        <span class="l-en article-card__meta" lang="en">5 min read</span><span class="l-tr article-card__meta" lang="tr">4 dk okuma</span>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+</main>
+    <!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="./index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="./index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="./about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="./projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="./articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="./guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="./contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="js/jquery-3.3.1.min.js"></script>
+    <script src="js/jquery.slicknav.js"></script>
+    <script src="js/main.js?v=ecb35103"></script>
+    <script src="js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

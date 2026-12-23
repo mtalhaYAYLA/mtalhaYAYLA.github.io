@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="With a forty-line Python program, read the boxes DeepStream finds, follow the tracking numbers and turn a line crossing into an event.">
+    <title data-en="SchoolStream 4: Your first Python code, count and turn into events — Muhammed Talha Yayla" data-tr="SchoolStream 4: İlk Python kodunuz, say ve olaya çevir — Muhammed Talha Yayla">SchoolStream 4: Your first Python code, count and turn into events — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-4-first-python-code.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-4-first-python-code.html">
+    <meta property="og:title" content="SchoolStream 4: Your first Python code, count and turn into events">
+    <meta property="og:description" content="With a forty-line Python program, read the boxes DeepStream finds, follow the tracking numbers and turn a line crossing into an event.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-4-first-python-code.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 4: Your first Python code, count and turn into events", "alternativeHeadline": "SchoolStream 4: İlk Python kodunuz, say ve olaya çevir", "description": "With a forty-line Python program, read the boxes DeepStream finds, follow the tracking numbers and turn a line crossing into an event.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-4-first-python-code.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-4-first-python-code.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · SchoolStream 4/5</p>
+                <h1>SchoolStream 4: Your first Python code, count and turn into events</h1>
+                <p class="article__lead">With a forty-line Python program, read the boxes DeepStream finds, follow the tracking numbers and turn a line crossing into an event.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-4-first-python-code.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this lesson.</strong> We run the model from lesson three, this time from Python. We place an observation point (probe) in the pipeline, read what was found in each frame, then count what crosses a line.</p></div>
+<h2>What is a probe?</h2>
+<p>Think of an inspector beside a factory belt. They do not stop the belt; they look at the label of each product and take notes. A probe is the same: it does not touch the video, it reads the <strong>information</strong> (metadata) attached to it.</p>
+<p>The structure is three nested boxes:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" role="img" aria-label="Structure of the metadata" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="240" rx="8" fill="#160033"/><rect x="20" y="20" width="640" height="200" rx="10" fill="#22084a" fill-opacity=".6" stroke="#a07fe0" stroke-width="2"/><text x="36.0" y="46.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">batch</text><text x="90.0" y="46.0" font-size="14" text-anchor="start" fill="#c4bfd2">one group of frames</text><rect x="40" y="66" width="290" height="134" rx="10" fill="#22084a" fill-opacity=".6" stroke="#009dc0" stroke-width="2"/><text x="56.0" y="92.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">frame_items</text><text x="314.0" y="92.0" font-size="14" text-anchor="end" fill="#c4bfd2">camera 0</text><rect x="56" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="118.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">car</text><text x="118.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 7</text><rect x="188" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="250.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">person</text><text x="250.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 12</text><rect x="350" y="66" width="290" height="134" rx="10" fill="#22084a" fill-opacity=".6" stroke="#009dc0" stroke-width="2"/><text x="366.0" y="92.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">frame_items</text><text x="624.0" y="92.0" font-size="14" text-anchor="end" fill="#c4bfd2">camera 1</text><rect x="366" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="428.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">car</text><text x="428.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 7</text><rect x="498" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="560.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">car</text><text x="560.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 9</text></svg></div><figcaption><strong>Figure 1.</strong> A batch holds frames and a frame holds objects. The video itself stays on the graphics card.</figcaption></figure>
+<h2>The program</h2>
+<p><code>schoolstream_infer.txt</code> comes from lesson three. Save this in the same folder as <code>schoolstream_ders4.py</code>:</p>
+<pre tabindex="0"><code>import sys
+from pyservicemaker import Pipeline, Probe, BatchMetadataOperator
+
+DS = &quot;/opt/nvidia/deepstream/deepstream&quot;
+VIDEO = sys.argv[1] if len(sys.argv) &gt; 1 else f&quot;{DS}/samples/streams/sample_1080p_h264.mp4&quot;
+CONFIG = sys.argv[2] if len(sys.argv) &gt; 2 else &quot;schoolstream_infer.txt&quot;
+TRACKER = f&quot;{DS}/samples/configs/deepstream-app/config_tracker_NvDCF_perf.yml&quot;
+LINE_Y = 540                        # horizontal line in mid-screen
+
+class Counter(BatchMetadataOperator):
+    def __init__(self):
+        super().__init__()
+        self.frames = self.detections = 0
+        self.last_y, self.events = {}, []
+
+    def handle_metadata(self, batch):          # called for every batch
+        for frame in batch.frame_items:
+            self.frames += 1
+            for obj in frame.object_items:
+                self.detections += 1
+                foot = obj.rect_params.top + obj.rect_params.height
+                key = (frame.pad_index, obj.object_id)
+                before = self.last_y.get(key)
+                self.last_y[key] = foot
+                if before is not None and before &lt; LINE_Y &lt;= foot:
+                    self.events.append((frame.frame_number, obj.object_id, obj.label))
+
+counter = Counter()
+p = Pipeline(&quot;schoolstream&quot;)
+p.add(&quot;nvurisrcbin&quot;, &quot;src&quot;, {&quot;uri&quot;: f&quot;file://{VIDEO}&quot;})
+p.add(&quot;nvstreammux&quot;, &quot;mux&quot;, {&quot;batch-size&quot;: 1, &quot;width&quot;: 1920, &quot;height&quot;: 1080})
+p.add(&quot;nvinfer&quot;, &quot;infer&quot;, {&quot;config-file-path&quot;: CONFIG})
+p.add(&quot;nvtracker&quot;, &quot;track&quot;, {&quot;ll-lib-file&quot;: f&quot;{DS}/lib/libnvds_nvmultiobjecttracker.so&quot;, &quot;ll-config-file&quot;: TRACKER})
+p.add(&quot;fakesink&quot;, &quot;sink&quot;, {&quot;sync&quot;: 0})
+p.link((&quot;src&quot;, &quot;mux&quot;), (&quot;&quot;, &quot;sink_%u&quot;)).link(&quot;mux&quot;, &quot;infer&quot;, &quot;track&quot;, &quot;sink&quot;)
+p.attach(&quot;track&quot;, Probe(&quot;counter&quot;, counter))
+p.start().wait()
+
+print(f&quot;frames       {counter.frames}&quot;)
+print(f&quot;detections {counter.detections}&quot;)
+print(f&quot;objects     {len(counter.last_y)}&quot;)
+print(f&quot;events       {len(counter.events)}&quot;)
+print(&quot;first&quot;, counter.events[:3])</code></pre>
+<pre tabindex="0"><code>python3 schoolstream_ders4.py</code></pre>
+<p>My output:</p>
+<pre tabindex="0"><code>frames       1443
+detections 25242
+objects     383
+events       141</code></pre>
+<p>The numbers moved by about one in a thousand between runs, so yours may not be identical.</p>
+<h2>Four parts</h2>
+<ol><li><strong>Pipeline:</strong> <code>add</code> adds a station, <code>link</code> joins them. <code>sink_%u</code> means the batcher opens a new input for each camera.</li><li><strong><code>handle_metadata</code>:</strong> called once per batch. All of our code is here.</li><li><strong>Key:</strong> <code>(pad_index, object_id)</code>. With several cameras, add the camera index to the number; the same number may be a different object on another camera.</li><li><strong>Rule:</strong> if the bottom edge of the box was above the line in the previous frame and is below it now, the object crossed.</li></ol>
+<p>Why the bottom and not the middle? A car touches the ground with its wheels and a person with their feet. As an object comes closer its box grows and the middle shifts; the bottom edge is the closest point to its position on the ground.</p>
+<h2>Weak spots of this code</h2>
+<p>I kept it short on purpose. In real work also think about:</p>
+<ul><li><strong>Jitter:</strong> a car standing on the line is counted again each time it moves by a pixel. Use two lines with a gap instead of one.</li><li><strong>Changing numbers:</strong> if tracking breaks, the same car gets a new number. Put the line where objects are rarely hidden.</li><li><strong>Memory:</strong> <code>last_y</code> is never emptied. In a program that runs for weeks, delete numbers not seen for a long time. I explain how this gets noticed in <a href="../articles/soak-test-memory-leak.html">the soak test article</a>.</li><li><strong>Slow work:</strong> do not write to a database inside <code>handle_metadata</code>. The pipeline waits until you finish. Put the event in a queue and let a separate thread write it.</li></ul>
+<h2>When should the frame come down?</h2>
+<p>The code above did not touch a single pixel. Keep it that way as long as class, position and number are enough. If you need to save a photo or look at colour, the frame goes down to RAM, and that is expensive. Even then, do it when an event happens or a few times per second, not on every frame. Lesson five does exactly this.</p>
+<div class="article__abstract"><p><strong>Older versions.</strong> In DeepStream 6 and 7 examples the same job uses the <code>pyds</code> package; it was not installed in the 9.0 image. The logic is the same and the names change: <a href="../articles/deepstream-6-to-9-migration.html">moving from 6 to 9</a>.</p></div>
+<h2>Exercise</h2>
+<ol><li>Count only cars: <code>obj.label == &quot;car&quot;</code>.</li><li>Add crossings in the other direction to a separate list.</li><li>Move the line from 540 to 300. Why did the number change? Watch the video to answer.</li></ol>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_service_maker_intro.html" target="_blank" rel="noopener">NVIDIA, DeepStream Service Maker</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/schoolstream_ders4.py">schoolstream_ders4.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · SchoolStream 4/5</p>
+                <h1>SchoolStream 4: İlk Python kodunuz, say ve olaya çevir</h1>
+                <p class="article__lead">Kırk satırlık bir Python programıyla DeepStream'in bulduğu kutuları okuyun, takip numaralarını izleyin ve çizgi geçişini olaya çevirin.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-4-first-python-code.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu derste.</strong> Üçüncü dersteki modeli bu kez Python'dan çalıştıracağız. Hattın içine bir gözlem noktası (probe) koyup her karede ne bulunduğunu okuyacak, sonra bir çizgiyi geçenleri sayacağız.</p></div>
+<h2>Probe nedir?</h2>
+<p>Fabrika bandının kenarında duran bir kontrolör düşünün. Bandı durdurmaz, geçen ürünün etiketine bakar ve not alır. Probe da budur: görüntüye dokunmaz, ona eklenmiş <strong>bilgiyi</strong> (metadata) okur.</p>
+<p>Yapı iç içe üç kutudur:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" role="img" aria-label="Bilginin yapısı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="240" rx="8" fill="#160033"/><rect x="20" y="20" width="640" height="200" rx="10" fill="#22084a" fill-opacity=".6" stroke="#a07fe0" stroke-width="2"/><text x="36.0" y="46.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">batch</text><text x="90.0" y="46.0" font-size="14" text-anchor="start" fill="#c4bfd2">grup</text><rect x="40" y="66" width="290" height="134" rx="10" fill="#22084a" fill-opacity=".6" stroke="#009dc0" stroke-width="2"/><text x="56.0" y="92.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">frame_items</text><text x="314.0" y="92.0" font-size="14" text-anchor="end" fill="#c4bfd2">kamera 0</text><rect x="56" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="118.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">car</text><text x="118.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 7</text><rect x="188" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="250.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">person</text><text x="250.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 12</text><rect x="350" y="66" width="290" height="134" rx="10" fill="#22084a" fill-opacity=".6" stroke="#009dc0" stroke-width="2"/><text x="366.0" y="92.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">frame_items</text><text x="624.0" y="92.0" font-size="14" text-anchor="end" fill="#c4bfd2">kamera 1</text><rect x="366" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="428.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">car</text><text x="428.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 7</text><rect x="498" y="108" width="124" height="76" rx="8" fill="#160033" stroke="#e0663a" stroke-width="2"/><text x="560.0" y="138.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">car</text><text x="560.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">object_id 9</text></svg></div><figcaption><strong>Şekil 1.</strong> Grubun içinde kareler, karenin içinde nesneler vardır. Görüntünün kendisi ekran kartında kalır.</figcaption></figure>
+<h2>Program</h2>
+<p><code>schoolstream_infer.txt</code> üçüncü dersten geliyor. Aynı klasöre <code>schoolstream_ders4.py</code> adıyla kaydedin:</p>
+<pre tabindex="0"><code>import sys
+from pyservicemaker import Pipeline, Probe, BatchMetadataOperator
+
+DS = &quot;/opt/nvidia/deepstream/deepstream&quot;
+VIDEO = sys.argv[1] if len(sys.argv) &gt; 1 else f&quot;{DS}/samples/streams/sample_1080p_h264.mp4&quot;
+CONFIG = sys.argv[2] if len(sys.argv) &gt; 2 else &quot;schoolstream_infer.txt&quot;
+TRACKER = f&quot;{DS}/samples/configs/deepstream-app/config_tracker_NvDCF_perf.yml&quot;
+LINE_Y = 540                        # ekranın ortasındaki yatay çizgi
+
+class Counter(BatchMetadataOperator):
+    def __init__(self):
+        super().__init__()
+        self.frames = self.detections = 0
+        self.last_y, self.events = {}, []
+
+    def handle_metadata(self, batch):          # her grup için çağrılır
+        for frame in batch.frame_items:
+            self.frames += 1
+            for obj in frame.object_items:
+                self.detections += 1
+                foot = obj.rect_params.top + obj.rect_params.height
+                key = (frame.pad_index, obj.object_id)
+                before = self.last_y.get(key)
+                self.last_y[key] = foot
+                if before is not None and before &lt; LINE_Y &lt;= foot:
+                    self.events.append((frame.frame_number, obj.object_id, obj.label))
+
+counter = Counter()
+p = Pipeline(&quot;schoolstream&quot;)
+p.add(&quot;nvurisrcbin&quot;, &quot;src&quot;, {&quot;uri&quot;: f&quot;file://{VIDEO}&quot;})
+p.add(&quot;nvstreammux&quot;, &quot;mux&quot;, {&quot;batch-size&quot;: 1, &quot;width&quot;: 1920, &quot;height&quot;: 1080})
+p.add(&quot;nvinfer&quot;, &quot;infer&quot;, {&quot;config-file-path&quot;: CONFIG})
+p.add(&quot;nvtracker&quot;, &quot;track&quot;, {&quot;ll-lib-file&quot;: f&quot;{DS}/lib/libnvds_nvmultiobjecttracker.so&quot;, &quot;ll-config-file&quot;: TRACKER})
+p.add(&quot;fakesink&quot;, &quot;sink&quot;, {&quot;sync&quot;: 0})
+p.link((&quot;src&quot;, &quot;mux&quot;), (&quot;&quot;, &quot;sink_%u&quot;)).link(&quot;mux&quot;, &quot;infer&quot;, &quot;track&quot;, &quot;sink&quot;)
+p.attach(&quot;track&quot;, Probe(&quot;counter&quot;, counter))
+p.start().wait()
+
+print(f&quot;kare       {counter.frames}&quot;)
+print(f&quot;tespit {counter.detections}&quot;)
+print(f&quot;nesne     {len(counter.last_y)}&quot;)
+print(f&quot;olay       {len(counter.events)}&quot;)
+print(&quot;ilk&quot;, counter.events[:3])</code></pre>
+<pre tabindex="0"><code>python3 schoolstream_ders4.py</code></pre>
+<p>Bendeki çıktı:</p>
+<pre tabindex="0"><code>kare       1443
+tespit 25242
+nesne     383
+olay       141</code></pre>
+<p>Sayılar iki çalıştırma arasında binde bir kadar oynadı, sizde de tam aynısı çıkmayabilir.</p>
+<h2>Dört parça</h2>
+<ol><li><strong>Boru hattı:</strong> <code>add</code> istasyonu ekler, <code>link</code> bağlar. <code>sink_%u</code>, gruplayıcının her kamera için yeni bir giriş açması demektir.</li><li><strong><code>handle_metadata</code>:</strong> Her grupta bir kez çağrılır. Bizim kodumuzun tamamı burada.</li><li><strong>Anahtar:</strong> <code>(pad_index, object_id)</code>. Birden fazla kamera varken numaraya kamera sırasını da ekleyin; aynı numara başka kamerada başka nesne olabilir.</li><li><strong>Kural:</strong> Kutunun alt kenarı önceki karede çizginin üstünde, şimdi altındaysa geçmiştir.</li></ol>
+<p>Neden kutunun ortası değil altı? Araba yere tekerleğiyle, insan ayağıyla basar. Kameraya yaklaşan nesnenin kutusu büyür ve ortası kayar; alt kenar yerdeki konuma en yakın noktadır.</p>
+<h2>Bu kodun zayıf yerleri</h2>
+<p>Bilerek kısa tuttum. Gerçek işte şunları da düşünün:</p>
+<ul><li><strong>Titreme:</strong> Çizginin üstünde duran araba bir piksel oynadıkça yeniden sayılır. Bir çizgi yerine aralarında boşluk olan iki çizgi kullanın.</li><li><strong>Numara değişimi:</strong> Takip koparsa aynı araba yeni numara alır. Çizgiyi önünün az kapandığı yere koyun.</li><li><strong>Bellek:</strong> <code>last_y</code> hiç boşalmıyor. Haftalarca çalışan bir programda uzun süredir görünmeyen numaraları silin. Bunun nasıl fark edildiğini <a href="../articles/soak-test-memory-leak.html">dayanıklılık testinde</a> anlattım.</li><li><strong>Yavaş iş:</strong> <code>handle_metadata</code> içinde veritabanına yazmayın. Hat, siz bitirene kadar bekler. Olayı bir kuyruğa bırakın, ayrı bir iş parçacığı yazsın.</li></ul>
+<h2>Kareyi ne zaman indirmeli?</h2>
+<p>Yukarıdaki kod tek bir piksele bile dokunmadı. Sınıf, konum ve numara yettiği sürece böyle kalsın. Fotoğraf kaydetmek ya da renge bakmak gerekirse kare RAM'e iner ve bu pahalıdır. O zaman da her karede değil, olay anında ya da saniyede birkaç kez indirin. Beşinci derste tam olarak bunu yapacağız.</p>
+<div class="article__abstract"><p><strong>Eski sürümler.</strong> DeepStream 6 ve 7 örneklerinde aynı iş <code>pyds</code> paketiyle yapılır; 9.0 imajında bu paket yüklü değildi. Mantık aynıdır, isimler değişir: <a href="../articles/deepstream-6-to-9-migration.html">6'dan 9'a geçiş</a>.</p></div>
+<h2>Alıştırma</h2>
+<ol><li>Yalnızca arabaları sayın: <code>obj.label == &quot;car&quot;</code>.</li><li>Ters yönde geçenleri ayrı bir listeye ekleyin.</li><li>Çizgiyi 540'tan 300'e alın. Sayı neden değişti? Videoyu izleyip yanıtlayın.</li></ol>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_service_maker_intro.html" target="_blank" rel="noopener">NVIDIA, DeepStream Service Maker</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/schoolstream_ders4.py">schoolstream_ders4.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-5-door-to-alert.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 5: Did the door open? From colour to alert</span><span class="l-tr " lang="tr">SchoolStream 5: Kapı açıldı mı? Renkten uyarıya</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Driver, Docker, NVIDIA Container Toolkit and the DeepStream image. Each step ends with a one-command test, so when something fails you know which link it is.">
+    <title data-en="SchoolStream 2: Installation, testing every link — Muhammed Talha Yayla" data-tr="SchoolStream 2: Kurulum, her halkayı sınayarak — Muhammed Talha Yayla">SchoolStream 2: Installation, testing every link — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-2-installation.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-2-installation.html">
+    <meta property="og:title" content="SchoolStream 2: Installation, testing every link">
+    <meta property="og:description" content="Driver, Docker, NVIDIA Container Toolkit and the DeepStream image. Each step ends with a one-command test, so when something fails you know which link it is.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-2-installation.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 2: Installation, testing every link", "alternativeHeadline": "SchoolStream 2: Kurulum, her halkayı sınayarak", "description": "Driver, Docker, NVIDIA Container Toolkit and the DeepStream image. Each step ends with a one-command test, so when something fails you know which link it is.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-2-installation.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-2-installation.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · SchoolStream 2/5</p>
+                <h1>SchoolStream 2: Installation, testing every link</h1>
+                <p class="article__lead">Driver, Docker, NVIDIA Container Toolkit and the DeepStream image. Each step ends with a one-command test, so when something fails you know which link it is.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-2-installation.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this lesson.</strong> We turn an empty Ubuntu computer into one that runs DeepStream. The installation is a chain. Most problems come from a link that was never tested and fails three steps later.</p></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 194" role="img" aria-label="Installation chain" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="194" rx="8" fill="#160033"/><rect x="20" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="94.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Driver</text><path d="M94 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="20" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="94" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">nvidia-smi</text><path d="M169 74L183 74" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="183,74 174.0,69.7 174.0,78.3" fill="#c4bfd2"/><rect x="184" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="258.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Docker</text><path d="M258 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="184" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="258" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">hello-world</text><path d="M333 74L347 74" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="347,74 338.0,69.7 338.0,78.3" fill="#c4bfd2"/><rect x="348" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="422.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Container Toolkit</text><path d="M422 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="348" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="422" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">--gpus all</text><path d="M497 74L511 74" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="511,74 502.0,69.7 502.0,78.3" fill="#c4bfd2"/><rect x="512" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="586.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">DeepStream</text><path d="M586 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="512" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="586" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">gst-inspect-1.0</text><text x="20.0" y="26.0" font-size="14" text-anchor="start" fill="#c4bfd2">Link and its test</text></svg></div><figcaption><strong>Figure 1.</strong> Four links, four tests. Do not move on until the test passes.</figcaption></figure>
+<h2>Link 1: The driver</h2>
+<p>The driver is installed on the computer itself, not in the container.</p>
+<pre tabindex="0"><code>sudo ubuntu-drivers install</code></pre>
+<p>Restart, then test:</p>
+<pre tabindex="0"><code>nvidia-smi</code></pre>
+<p>You should see the card's name and the driver version. "CUDA Version" at the top right is not the installed CUDA; it is <strong>the highest version the driver supports</strong>. You do not need to install CUDA on the computer.</p>
+<p>Check which driver your DeepStream version needs in the table on NVIDIA's installation page [1]. With an old driver the next steps install fine, but DeepStream does not start.</p>
+<h2>Link 2: Docker</h2>
+<p>Install Docker with the steps on its own page [2], then test:</p>
+<pre tabindex="0"><code>docker run --rm hello-world</code></pre>
+<p>If you see <code>permission denied</code>, your user is not in the <code>docker</code> group:</p>
+<pre tabindex="0"><code>sudo usermod -aG docker $USER</code></pre>
+<p>Log out and in again. This group gives a user power equal to an administrator, so do not add everyone on a shared server.</p>
+<h2>Link 3: NVIDIA Container Toolkit</h2>
+<p>Docker alone cannot hand the graphics card to a container. This package is the bridge. After adding NVIDIA's repository [3]:</p>
+<pre tabindex="0"><code>sudo apt install nvidia-container-toolkit</code></pre>
+<pre tabindex="0"><code>sudo nvidia-ctk runtime configure --runtime=docker &amp;&amp; sudo systemctl restart docker</code></pre>
+<p>Test:</p>
+<pre tabindex="0"><code>docker run --rm --gpus all ubuntu nvidia-smi</code></pre>
+<p>The same table as in link 1 should now come from inside a container. If you are stuck here, do not go on to download DeepStream; DeepStream is not the problem.</p>
+<h2>Link 4: The DeepStream image</h2>
+<pre tabindex="0"><code>docker pull nvcr.io/nvidia/deepstream:9.0-triton-multiarch</code></pre>
+<p>The image takes about 26 GB on disk. Check your space with <code>df -h</code> first.</p>
+<p>Create a working folder and start the container with it:</p>
+<pre tabindex="0"><code>mkdir -p ~/schoolstream &amp;&amp; cd ~/schoolstream</code></pre>
+<pre tabindex="0"><code>docker run --rm -it --gpus all -v &quot;$PWD&quot;:/ders -w /ders nvcr.io/nvidia/deepstream:9.0-triton-multiarch bash</code></pre>
+<ul><li><code>--rm</code>: the container is deleted when you leave. Files you want to keep must be in <code>/ders</code>, the lesson folder.</li><li><code>-v &quot;$PWD&quot;:/ders</code>: the folder on your computer appears as <code>/ders</code> in the container.</li><li><code>--gpus all</code>: without it you get <code>libcuda.so.1: cannot open shared object file</code>.</li></ul>
+<p>Test inside the container:</p>
+<pre tabindex="0"><code>gst-inspect-1.0 nvinfer | head -5</code></pre>
+<p>If you see the element's information, you are ready.</p>
+<h2>Two misleading messages</h2>
+<p>When I first opened the DeepStream 9.0 image, the screen filled with lines such as <code>Failed to load plugin ... libdca.so.0</code> and <code>libmp3lame.so.0</code>. These are audio and DVD plugins that none of these lessons use. What matters is whether a plugin with <code>nvdsgst</code> in its name fails to load.</p>
+<p>The second one is about Python. The package we use in lesson four did not open and said <code>No module named &#x27;yaml&#x27;</code>. One line fixes it:</p>
+<pre tabindex="0"><code>pip3 install --break-system-packages pyyaml</code></pre>
+<p>Because we use <code>--rm</code>, this is deleted with the container. To keep it, write a small Dockerfile:</p>
+<pre tabindex="0"><code>FROM nvcr.io/nvidia/deepstream:9.0-triton-multiarch
+RUN pip3 install --break-system-packages pyyaml
+WORKDIR /ders</code></pre>
+<h2>Folder layout</h2>
+<pre tabindex="0"><code>schoolstream/
+  config/      settings files
+  app/         Python code
+  model/       onnx and labels
+  logs/        output</code></pre>
+<p>It looks unnecessary in a small project. Once you add a second model or a third camera, you will know where to look.</p>
+<h2>Exercise</h2>
+<p>Run the test command of link 3 without <code>--gpus all</code>. Write the error message down: when you see it on a server months later, you will remember the reason.</p>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Installation.html" target="_blank" rel="noopener">NVIDIA, DeepStream installation page</a></li><li><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">Docker, installation on Ubuntu</a></li><li><a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" target="_blank" rel="noopener">NVIDIA Container Toolkit installation</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · SchoolStream 2/5</p>
+                <h1>SchoolStream 2: Kurulum, her halkayı sınayarak</h1>
+                <p class="article__lead">Sürücü, Docker, NVIDIA Container Toolkit ve DeepStream imajı. Her adımın sonunda tek komutluk bir sınama var; hata çıkarsa hangi halkada olduğunu bilirsiniz.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-2-installation.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu derste.</strong> Boş bir Ubuntu bilgisayarı DeepStream çalıştırır hâle getireceğiz. Kurulum bir zincirdir. Sorunların çoğu, sınanmadan geçilen bir halkanın üç adım sonra hata vermesinden çıkar.</p></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 194" role="img" aria-label="Kurulum zinciri" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="194" rx="8" fill="#160033"/><rect x="20" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="94.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Sürücü</text><path d="M94 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="20" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="94" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">nvidia-smi</text><path d="M169 74L183 74" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="183,74 174.0,69.7 174.0,78.3" fill="#c4bfd2"/><rect x="184" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="258.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Docker</text><path d="M258 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="184" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="258" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">hello-world</text><path d="M333 74L347 74" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="347,74 338.0,69.7 338.0,78.3" fill="#c4bfd2"/><rect x="348" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="422.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Container Toolkit</text><path d="M422 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="348" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="422" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">--gpus all</text><path d="M497 74L511 74" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="511,74 502.0,69.7 502.0,78.3" fill="#c4bfd2"/><rect x="512" y="44" width="148" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="586.0" y="79.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">DeepStream</text><path d="M586 104V128" stroke="#c4bfd2" stroke-width="2"/><rect x="512" y="128" width="148" height="40" rx="6" fill="#0a0019" stroke="#3b2c57"/><text x="586" y="153" font-size="14" font-family="monospace" text-anchor="middle" fill="#ffffff">gst-inspect-1.0</text><text x="20.0" y="26.0" font-size="14" text-anchor="start" fill="#c4bfd2">Halka ve sınaması</text></svg></div><figcaption><strong>Şekil 1.</strong> Dört halka, dört sınama. Sınama geçmeden sonraki halkaya geçmeyin.</figcaption></figure>
+<h2>1. Halka: Sürücü</h2>
+<p>Sürücü bilgisayarın kendisine kurulur, konteynere değil.</p>
+<pre tabindex="0"><code>sudo ubuntu-drivers install</code></pre>
+<p>Yeniden başlatın ve sınayın:</p>
+<pre tabindex="0"><code>nvidia-smi</code></pre>
+<p>Kartın adını ve sürücü sürümünü görmelisiniz. Sağ üstteki "CUDA Version", kurulu CUDA'yı değil, <strong>sürücünün desteklediği en yüksek sürümü</strong> gösterir. Bilgisayara ayrıca CUDA kurmanız gerekmez.</p>
+<p>Hangi DeepStream sürümünün hangi sürücüyü istediğini NVIDIA'nın kurulum sayfasındaki tablodan kontrol edin [1]. Sürücü eskiyse sonraki adımlar kurulur, ama DeepStream açılmaz.</p>
+<h2>2. Halka: Docker</h2>
+<p>Docker'ı kendi kurulum sayfasındaki adımlarla kurun [2] ve sınayın:</p>
+<pre tabindex="0"><code>docker run --rm hello-world</code></pre>
+<p><code>permission denied</code> görürseniz kullanıcınız <code>docker</code> grubunda değildir:</p>
+<pre tabindex="0"><code>sudo usermod -aG docker $USER</code></pre>
+<p>Oturumu kapatıp yeniden açın. Bu grup kullanıcıya yönetici yetkisine denk bir güç verir; ortak kullanılan bir sunucuda herkesi eklemeyin.</p>
+<h2>3. Halka: NVIDIA Container Toolkit</h2>
+<p>Docker tek başına ekran kartını konteynere veremez. Aradaki köprü bu pakettir. NVIDIA'nın deposunu ekledikten sonra [3]:</p>
+<pre tabindex="0"><code>sudo apt install nvidia-container-toolkit</code></pre>
+<pre tabindex="0"><code>sudo nvidia-ctk runtime configure --runtime=docker &amp;&amp; sudo systemctl restart docker</code></pre>
+<p>Sınama:</p>
+<pre tabindex="0"><code>docker run --rm --gpus all ubuntu nvidia-smi</code></pre>
+<p>Birinci halkadaki tablonun aynısı bu kez konteynerin içinden gelmeli. Burada takılırsanız DeepStream'i indirmeye geçmeyin; sorun DeepStream'de değildir.</p>
+<h2>4. Halka: DeepStream imajı</h2>
+<pre tabindex="0"><code>docker pull nvcr.io/nvidia/deepstream:9.0-triton-multiarch</code></pre>
+<p>İmaj diskte yaklaşık 26 GB yer kaplar. Önce <code>df -h</code> ile yerinize bakın.</p>
+<p>Bir çalışma klasörü açın, konteyneri bu klasörle başlatın:</p>
+<pre tabindex="0"><code>mkdir -p ~/schoolstream &amp;&amp; cd ~/schoolstream</code></pre>
+<pre tabindex="0"><code>docker run --rm -it --gpus all -v &quot;$PWD&quot;:/ders -w /ders nvcr.io/nvidia/deepstream:9.0-triton-multiarch bash</code></pre>
+<ul><li><code>--rm</code>: çıkınca konteyner silinir. Kalıcı dosyalarınız <code>/ders</code> içinde durmalı.</li><li><code>-v &quot;$PWD&quot;:/ders</code>: bilgisayardaki klasör, konteynerde <code>/ders</code> olarak görünür.</li><li><code>--gpus all</code>: bunu unutursanız <code>libcuda.so.1: cannot open shared object file</code> hatası alırsınız.</li></ul>
+<p>Konteynerin içinde sınayın:</p>
+<pre tabindex="0"><code>gst-inspect-1.0 nvinfer | head -5</code></pre>
+<p>Eleman bilgisi geliyorsa hazırsınız.</p>
+<h2>İki yanıltıcı mesaj</h2>
+<p>DeepStream 9.0 imajını ilk açtığımda ekrana <code>Failed to load plugin ... libdca.so.0</code>, <code>libmp3lame.so.0</code> gibi satırlar doldu. Bunlar ses ve DVD eklentileridir; bu derslerin hiçbirinde kullanmıyoruz. Önemli olan, adında <code>nvdsgst</code> geçen bir eklentinin yüklenip yüklenmediğidir.</p>
+<p>İkincisi Python için. Dördüncü derste kullanacağımız paket <code>No module named &#x27;yaml&#x27;</code> diyerek açılmadı. Çözümü tek satır:</p>
+<pre tabindex="0"><code>pip3 install --break-system-packages pyyaml</code></pre>
+<p><code>--rm</code> kullandığımız için bu kurulum konteynerle birlikte silinir. Kalıcı olsun istiyorsanız küçük bir Dockerfile yazın:</p>
+<pre tabindex="0"><code>FROM nvcr.io/nvidia/deepstream:9.0-triton-multiarch
+RUN pip3 install --break-system-packages pyyaml
+WORKDIR /ders</code></pre>
+<h2>Klasör düzeni</h2>
+<pre tabindex="0"><code>schoolstream/
+  config/      ayar dosyaları
+  app/         Python kodu
+  model/       onnx ve etiketler
+  logs/        çıktılar</code></pre>
+<p>Küçük projede gereksiz görünür. İkinci modeli ya da üçüncü kamerayı eklediğinizde nereye bakacağınızı bilirsiniz.</p>
+<h2>Alıştırma</h2>
+<p>Üçüncü halkadaki sınama komutunu <code>--gpus all</code> olmadan çalıştırın. Hata mesajını bir kenara yazın: aynı mesajı aylar sonra bir sunucuda gördüğünüzde nedenini hatırlayacaksınız.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_Installation.html" target="_blank" rel="noopener">NVIDIA, DeepStream kurulum sayfası</a></li><li><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">Docker, Ubuntu kurulumu</a></li><li><a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html" target="_blank" rel="noopener">NVIDIA Container Toolkit kurulumu</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-3-settings-files.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 3: Two settings files and the silent mistakes</span><span class="l-tr " lang="tr">SchoolStream 3: İki ayar dosyası ve sessiz hatalar</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

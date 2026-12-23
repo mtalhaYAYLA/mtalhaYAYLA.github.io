@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The model finds the object, but the box is drawn beside it. I measured five common mistakes between camera and model by what each costs in source pixels.">
+    <title data-en="Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms — Muhammed Talha Yayla" data-tr="YOLO kutusu neden kayık çıkar? Letterbox ve koordinat dönüşümü — Muhammed Talha Yayla">Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/letterbox-coordinates.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/letterbox-coordinates.html">
+    <meta property="og:title" content="Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms">
+    <meta property="og:description" content="The model finds the object, but the box is drawn beside it. I measured five common mistakes between camera and model by what each costs in source pixels.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/letterbox-coordinates.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms", "alternativeHeadline": "YOLO kutusu neden kayık çıkar? Letterbox ve koordinat dönüşümü", "description": "The model finds the object, but the box is drawn beside it. I measured five common mistakes between camera and model by what each costs in source pixels.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/letterbox-coordinates.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/letterbox-coordinates.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · DeepStream · YOLO</p>
+                <h1>Why do YOLO boxes land in the wrong place? Letterbox and coordinate transforms</h1>
+                <p class="article__lead">The model finds the object, but the box is drawn beside it. I measured five common mistakes between camera and model by what each costs in source pixels.</p>
+                <img class="article__cover" src="../img/articles/letterbox-coordinates.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> A 2560×1440 camera image is first reduced to 1920×1080 and then fitted into a 640×640 model input. Results walk the same path back. I measured the size of the mistakes made along the way. Forgetting the padding shifts a box by 560 pixels and is noticed at once. The small ones are the dangerous ones: truncating to integers at every step leaves a 2-pixel bias, and skipping the half-pixel rule leaves 1.5 pixels on each axis.</p></div>
+<dl class="article__kpi"><div><dt>shift when padding is forgotten</dt><dd>560 px</dd></div><div><dt>bias from int() at every step</dt><dd>2 px</dd></div><div><dt>on each axis without the half-pixel rule</dt><dd>1.5 px</dd></div></dl>
+<p>The model is well trained and the validation score is high. On site the boxes sit slightly beside the object. The model is the first suspect, yet the problem is often in the four operations that come after it.</p>
+<h2>The path</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" role="img" aria-label="Coordinate path" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="200" rx="8" fill="#160033"/><rect x="20" y="60" width="180" height="80" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="110.0" y="97.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Camera</text><text x="110.0" y="117.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2560×1440</text><rect x="240" y="60" width="180" height="80" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="330.0" y="97.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Stream</text><text x="330.0" y="117.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1920×1080</text><rect x="460" y="60" width="200" height="80" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="560.0" y="97.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Model input</text><text x="560.0" y="117.0" font-size="14" text-anchor="middle" fill="#c4bfd2">640×640</text><path d="M200 85L238 85" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="238,85 229.0,80.7 229.0,89.3" fill="#c4bfd2"/><path d="M420 85L458 85" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="458,85 449.0,80.7 449.0,89.3" fill="#c4bfd2"/><path d="M458 118L422 118" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="422,118 431.0,122.3 431.0,113.7" fill="#e0663a"/><path d="M238 118L202 118" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="202,118 211.0,122.3 211.0,113.7" fill="#e0663a"/><text x="110.0" y="176.0" font-size="14" text-anchor="start" fill="#ffffff"></text><text x="220.0" y="40.0" font-size="14" text-anchor="middle" fill="#c4bfd2">÷ 1.333</text><text x="440.0" y="40.0" font-size="14" text-anchor="middle" fill="#c4bfd2">× 0.333 + 140</text><text x="220.0" y="170.0" font-size="14" text-anchor="middle" fill="#e0663a">× 1.333</text><text x="440.0" y="170.0" font-size="14" text-anchor="middle" fill="#e0663a">− 140, ÷ 0.333</text><text x="20.0" y="192.0" font-size="14" text-anchor="start" fill="#c4bfd2">Forward on top, back below (vertical coordinate)</text></svg></div><figcaption><strong>Figure 1.</strong> The image shrinks twice and is padded once. The coordinate walks the same steps back in reverse.</figcaption></figure>
+<p>To keep the aspect ratio, the image is reduced by a single factor and the empty space is filled with padding. This is called letterboxing. From 1920×1080 to 640×640:</p>
+<ul><li>gain <code>g = min(640/1920, 640/1080) = 0.333</code></li><li>the image becomes 640×360</li><li>140 pixels of padding remain above and below</li></ul>
+<p>The way back:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>s</mi></mrow><mrow><mi>o</mi></mrow><mrow><mi>u</mi></mrow><mrow><mi>r</mi></mrow><mrow><mi>c</mi></mrow><mrow><mi>e</mi></mrow></mrow></msub><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>o</mi></mrow><mrow><mi>d</mi></mrow><mrow><mi>e</mi></mrow><mrow><mi>l</mi></mrow></mrow></msub><mrow><mo>−</mo></mrow><msub><mrow><mi>d</mi></mrow><mi>x</mi></msub></mrow><mrow><mrow><mi>g</mi></mrow></mrow></mfrac></mrow><mrow><mo>·</mo></mrow><mrow><mi>s</mi></mrow></mrow></math></div>
+<p><code>d</code> is the padding and <code>s</code> the ratio of source to stream size, here <code>2560/1920 = 1.333</code>.</p>
+<h2>What each mistake costs</h2>
+<p>I sent 20,000 random points forward and brought them back in five wrong ways. Shifts are in pixels of the source image.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Mistake</th><th scope="col">Shift</th><th scope="col">What it looks like</th></tr></thead><tbody><tr><td>Padding forgotten</td><td>560 px vertically, constant</td><td>Boxes at the bottom of the image, some outside it</td></tr><tr><td>Stretching assumed instead of letterbox</td><td>158 px mean, 315 px maximum, vertically</td><td>Right in the middle, wrong towards the edges</td></tr><tr><td>Left at stream size</td><td>322 and 180 px mean</td><td>Everything gathered at the top left</td></tr><tr><td><code>int()</code> at every step</td><td>−2 px on each axis</td><td>Slight shift to the top left</td></tr><tr><td>No half-pixel rule</td><td>−1.5 px on each axis</td><td>Not visible to the eye</td></tr></tbody></table></div>
+<p>The second row is instructive. If you test with an object in the middle of the image, <strong>the system looks correct.</strong> Always test with objects near the corners.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 316" role="img" aria-label="Stretching error" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="316" rx="8" fill="#160033"/><path d="M70 254.0H630" stroke="#3b2c57"/><text x="62.0" y="259.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 204.0H630" stroke="#3b2c57"/><text x="62.0" y="209.0" font-size="14" text-anchor="end" fill="#c4bfd2">80</text><path d="M70 154.0H630" stroke="#3b2c57"/><text x="62.0" y="159.0" font-size="14" text-anchor="end" fill="#c4bfd2">160</text><path d="M70 104.0H630" stroke="#3b2c57"/><text x="62.0" y="109.0" font-size="14" text-anchor="end" fill="#c4bfd2">240</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">320</text><text x="70.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="210.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">360</text><text x="350.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">720</text><text x="490.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1,080</text><text x="630.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1,440</text><text x="350.0" y="298.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Vertical position of the object (pixels)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Shift (pixels)</text><text x="350.0" y="160.2" font-size="14" text-anchor="middle" fill="#ffffff">no error in the middle</text><path d="M70.0 57.1L73.9 59.9L77.8 62.6L81.7 65.3L85.6 68.1L89.4 70.8L93.3 73.5L97.2 76.3L101.1 79.0L105.0 81.7L108.9 84.5L112.8 87.2L116.7 89.9L120.6 92.7L124.4 95.4L128.3 98.1L132.2 100.9L136.1 103.6L140.0 106.3L143.9 109.1L147.8 111.8L151.7 114.5L155.6 117.3L159.4 120.0L163.3 122.8L167.2 125.5L171.1 128.2L175.0 131.0L178.9 133.7L182.8 136.4L186.7 139.2L190.6 141.9L194.4 144.6L198.3 147.4L202.2 150.1L206.1 152.8L210.0 155.6L213.9 158.3L217.8 161.0L221.7 163.8L225.6 166.5L229.4 169.2L233.3 172.0L237.2 174.7L241.1 177.4L245.0 180.2L248.9 182.9L252.8 185.6L256.7 188.4L260.6 191.1L264.4 193.8L268.3 196.6L272.2 199.3L276.1 202.0L280.0 204.8L283.9 207.5L287.8 210.2L291.7 213.0L295.6 215.7L299.4 218.5L303.3 221.2L307.2 223.9L311.1 226.7L315.0 229.4L318.9 232.1L322.8 234.9L326.7 237.6L330.6 240.3L334.4 243.1L338.3 245.8L342.2 248.5L346.1 251.3L350.0 254.0L353.9 251.3L357.8 248.5L361.7 245.8L365.6 243.1L369.4 240.3L373.3 237.6L377.2 234.9L381.1 232.1L385.0 229.4L388.9 226.7L392.8 223.9L396.7 221.2L400.6 218.5L404.4 215.7L408.3 213.0L412.2 210.2L416.1 207.5L420.0 204.8L423.9 202.0L427.8 199.3L431.7 196.6L435.6 193.8L439.4 191.1L443.3 188.4L447.2 185.6L451.1 182.9L455.0 180.2L458.9 177.4L462.8 174.7L466.7 172.0L470.6 169.2L474.4 166.5L478.3 163.8L482.2 161.0L486.1 158.3L490.0 155.6L493.9 152.8L497.8 150.1L501.7 147.4L505.6 144.6L509.4 141.9L513.3 139.2L517.2 136.4L521.1 133.7L525.0 131.0L528.9 128.2L532.8 125.5L536.7 122.8L540.6 120.0L544.4 117.3L548.3 114.5L552.2 111.8L556.1 109.1L560.0 106.3L563.9 103.6L567.8 100.9L571.7 98.1L575.6 95.4L579.4 92.7L583.3 89.9L587.2 87.2L591.1 84.5L595.0 81.7L598.9 79.0L602.8 76.3L606.7 73.5L610.6 70.8L614.4 68.1L618.3 65.3L622.2 62.6L626.1 59.9L630.0 57.1" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path></svg></div><figcaption><strong>Figure 2.</strong> The error of the stretching assumption is zero at the centre and largest at the edge.</figcaption></figure>
+<h2>Where is the padding?</h2>
+<p>Ultralytics splits the padding evenly between both sides. The <code>nvinfer</code> plugin of DeepStream, with <code>maintain-aspect-ratio=1</code>, puts it only on the right and bottom unless told otherwise. Centring it needs <code>symmetric-padding=1</code> [1].</p>
+<p>If the same model runs in both, this also separates the images seen in training from those on site. The padding your parser assumes must match the padding the plugin applies. Otherwise you are off by 140 model pixels, which is 560 in the source.</p>
+<h2>The half pixel</h2>
+<p>The centre of a pixel is at 0.5, not 0. OpenCV's <code>resize</code> follows this rule when it reduces an image. If you only multiply the coordinate by the ratio, you skip it:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>s</mi></mrow><mrow><mi>o</mi></mrow><mrow><mi>u</mi></mrow><mrow><mi>r</mi></mrow><mrow><mi>c</mi></mrow><mrow><mi>e</mi></mrow></mrow></msub><mrow><mo>=</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>o</mi></mrow><mrow><mi>d</mi></mrow><mrow><mi>e</mi></mrow><mrow><mi>l</mi></mrow></mrow></msub><mrow><mo>+</mo></mrow><mrow><mn>0.5</mn></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>·</mo></mrow><mrow><mi>r</mi></mrow><mrow><mo>−</mo></mrow><mrow><mn>0.5</mn></mrow></mrow></math></div>
+<p><code>r</code> is the total magnification, here 4. The difference is <code>0.5 · (4 − 1) = 1.5</code> pixels. I checked it with real images: I drew 300 points, reduced them with <code>cv2.resize</code>, measured their centroids and mapped them back. Without the rule a mean shift of −1.50 pixels remained; with it, less than 0.001.</p>
+<p>The rule applies to points given as pixel <strong>indices</strong> (a keypoint, a corner, a centroid). Where a model returns box edges in continuous coordinates, the edges already scale correctly. Use the test below to find out which one yours returns.</p>
+<p>For pedestrian detection 1.5 pixels do not matter. In a system that measures, or computes speed from pose, they do.</p>
+<h2>Implementation</h2>
+<pre tabindex="0"><code>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Letterbox:
+    src: tuple            # source (width, height)
+    net: tuple            # model input
+    centered: bool = True # False: padding only on the right and bottom
+
+    @property
+    def gain(self):
+        return min(self.net[0] / self.src[0], self.net[1] / self.src[1])
+
+    @property
+    def pad(self):
+        k = 0.5 if self.centered else 0.0
+        return tuple((n - s * self.gain) * k for n, s in zip(self.net, self.src))
+
+    def to_net(self, x, y):
+        g, (px, py) = self.gain, self.pad
+        return x * g + px, y * g + py
+
+    def to_src(self, x, y):
+        g, (px, py) = self.gain, self.pad
+        return (x - px) / g, (y - py) / g</code></pre>
+<p>If the intermediate size has the same aspect ratio as the source, it does not need to appear in the formula: <code>Letterbox((2560, 1440), (640, 640))</code> goes straight back to the source. Every intermediate step is a step someone can forget.</p>
+<p>Three rules:</p>
+<ol><li>Do the transform in <strong>one place</strong>. Drawing, database and region checks should all call the same function.</li><li>Keep decimals to the end and round only when drawing.</li><li>Store the resolution a coordinate belongs to next to the coordinate.</li></ol>
+<h2>A five-minute test</h2>
+<p>You can test this without a model. Draw a dot near <strong>each of the four corners</strong> of a black image, pass it through the pipeline's own preprocessing, measure where the dots are in the model input and give those positions to your inverse function. If you do not get your dots back, the error is not in the model. Add the test to the repository; it will be the first to fail when the camera resolution changes.</p>
+<h2>Limits</h2>
+<ul><li>There is no lens distortion. On a wide-angle camera, correcting it is a separate step.</li><li>The figures belong to these resolutions. They all scale with the ratio of source to model size: with a 1280 input the factor is 2 instead of 4.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvinfer.html" target="_blank" rel="noopener">NVIDIA DeepStream, Gst-nvinfer properties</a></li><li><a href="https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html" target="_blank" rel="noopener">OpenCV, geometric transformations</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/koordinat_sim.py">koordinat_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · DeepStream · YOLO</p>
+                <h1>YOLO kutusu neden kayık çıkar? Letterbox ve koordinat dönüşümü</h1>
+                <p class="article__lead">Model doğru buluyor, kutu yanlış yerde çiziliyor. Kameradan modele ve geri dönüşteki beş sık hatayı, kaynak görüntüde kaç piksele mal olduklarıyla ölçtüm.</p>
+                <img class="article__cover" src="../img/articles/letterbox-coordinates.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> 2560×1440'lık bir kamera görüntüsü önce 1920×1080'e, sonra 640×640'lık model girişine sığdırılır. Sonuçlar aynı yolu geri yürür. Bu yolda yapılan hataların boyunu ölçtüm. Dolguyu unutmak kutuyu 560 piksel kaydırıyor ve hemen fark ediliyor. Tehlikeli olanlar küçükler: her adımda tam sayıya yuvarlamak 2 piksel, yarım piksel kuralını atlamak her eksende 1,5 piksel sistematik kayma bırakıyor.</p></div>
+<dl class="article__kpi"><div><dt>dolgu unutulunca kayma</dt><dd>560 px</dd></div><div><dt>her adımda int() ile yanlılık</dt><dd>2 px</dd></div><div><dt>yarım piksel kuralı atlanınca, her eksende</dt><dd>1,5 px</dd></div></dl>
+<p>Modelin eğitimi iyi, doğrulama skoru yüksek. Sahada kutular nesnenin biraz yanında. İlk şüpheli model olur, oysa çoğu zaman sorun modelden sonra gelen dört işlemdedir.</p>
+<h2>Yol</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" role="img" aria-label="Koordinat yolu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="200" rx="8" fill="#160033"/><rect x="20" y="60" width="180" height="80" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="110.0" y="97.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Kamera</text><text x="110.0" y="117.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2560×1440</text><rect x="240" y="60" width="180" height="80" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="330.0" y="97.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Akış</text><text x="330.0" y="117.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1920×1080</text><rect x="460" y="60" width="200" height="80" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="560.0" y="97.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Model girişi</text><text x="560.0" y="117.0" font-size="14" text-anchor="middle" fill="#c4bfd2">640×640</text><path d="M200 85L238 85" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="238,85 229.0,80.7 229.0,89.3" fill="#c4bfd2"/><path d="M420 85L458 85" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="458,85 449.0,80.7 449.0,89.3" fill="#c4bfd2"/><path d="M458 118L422 118" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="422,118 431.0,122.3 431.0,113.7" fill="#e0663a"/><path d="M238 118L202 118" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="202,118 211.0,122.3 211.0,113.7" fill="#e0663a"/><text x="110.0" y="176.0" font-size="14" text-anchor="start" fill="#ffffff"></text><text x="220.0" y="40.0" font-size="14" text-anchor="middle" fill="#c4bfd2">÷ 1,333</text><text x="440.0" y="40.0" font-size="14" text-anchor="middle" fill="#c4bfd2">× 0,333 + 140</text><text x="220.0" y="170.0" font-size="14" text-anchor="middle" fill="#e0663a">× 1,333</text><text x="440.0" y="170.0" font-size="14" text-anchor="middle" fill="#e0663a">− 140, ÷ 0,333</text><text x="20.0" y="192.0" font-size="14" text-anchor="start" fill="#c4bfd2">Üstte gidiş, altta dönüş (dikey koordinat)</text></svg></div><figcaption><strong>Şekil 1.</strong> Görüntü iki kez küçülür, bir kez dolgu alır. Koordinat aynı adımları ters sırada geri yürür.</figcaption></figure>
+<p>En-boy oranını korumak için görüntü tek bir oranla küçültülür, boş kalan yer dolguyla tamamlanır. Buna letterbox denir. 1920×1080'den 640×640'a:</p>
+<ul><li>oran <code>g = min(640/1920, 640/1080) = 0,333</code></li><li>görüntü 640×360 olur</li><li>üstte ve altta 140'ar piksel dolgu kalır</li></ul>
+<p>Geri dönüş:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>k</mi></mrow><mrow><mi>a</mi></mrow><mrow><mi>y</mi></mrow><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow><mrow><mi>k</mi></mrow></mrow></msub><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>o</mi></mrow><mrow><mi>d</mi></mrow><mrow><mi>e</mi></mrow><mrow><mi>l</mi></mrow></mrow></msub><mrow><mo>−</mo></mrow><msub><mrow><mi>d</mi></mrow><mi>x</mi></msub></mrow><mrow><mrow><mi>g</mi></mrow></mrow></mfrac></mrow><mrow><mo>·</mo></mrow><mrow><mi>s</mi></mrow></mrow></math></div>
+<p><code>d</code> dolgu, <code>s</code> kaynağın akış boyutuna oranı; burada <code>2560/1920 = 1,333</code>.</p>
+<h2>Hataların bedeli</h2>
+<p>20 000 rastgele noktayı ileri götürüp beş yanlış yolla geri getirdim. Kaymalar kaynak görüntünün pikselidir.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Hata</th><th scope="col">Kayma</th><th scope="col">Nasıl görünür?</th></tr></thead><tbody><tr><td>Dolgu unutuldu</td><td>dikeyde 560 px, sabit</td><td>Kutular görüntünün altında, bazıları dışında</td></tr><tr><td>Letterbox yerine germe sanıldı</td><td>dikeyde ortalama 158, en çok 315 px</td><td>Ortada doğru, kenarlara gidince bozuk</td></tr><tr><td>Akış boyutunda bırakıldı</td><td>ortalama 322 ve 180 px</td><td>Her şey sol üste toplanmış</td></tr><tr><td>Her adımda <code>int()</code></td><td>her eksende −2 px</td><td>Hafif sol üst kayma</td></tr><tr><td>Yarım piksel kuralı yok</td><td>her eksende −1,5 px</td><td>Gözle görünmez</td></tr></tbody></table></div>
+<p>İkinci satır öğretici. Görüntünün ortasındaki nesneyle denerseniz <strong>sistem doğru görünür.</strong> Testi her zaman köşelere yakın nesnelerle yapın.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 316" role="img" aria-label="Germe hatası" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="316" rx="8" fill="#160033"/><path d="M70 254.0H630" stroke="#3b2c57"/><text x="62.0" y="259.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 204.0H630" stroke="#3b2c57"/><text x="62.0" y="209.0" font-size="14" text-anchor="end" fill="#c4bfd2">80</text><path d="M70 154.0H630" stroke="#3b2c57"/><text x="62.0" y="159.0" font-size="14" text-anchor="end" fill="#c4bfd2">160</text><path d="M70 104.0H630" stroke="#3b2c57"/><text x="62.0" y="109.0" font-size="14" text-anchor="end" fill="#c4bfd2">240</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">320</text><text x="70.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="210.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">360</text><text x="350.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">720</text><text x="490.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1.080</text><text x="630.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1.440</text><text x="350.0" y="298.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Nesnenin dikey konumu (piksel)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Kayma (piksel)</text><text x="350.0" y="160.2" font-size="14" text-anchor="middle" fill="#ffffff">ortada hata yok</text><path d="M70.0 57.1L73.9 59.9L77.8 62.6L81.7 65.3L85.6 68.1L89.4 70.8L93.3 73.5L97.2 76.3L101.1 79.0L105.0 81.7L108.9 84.5L112.8 87.2L116.7 89.9L120.6 92.7L124.4 95.4L128.3 98.1L132.2 100.9L136.1 103.6L140.0 106.3L143.9 109.1L147.8 111.8L151.7 114.5L155.6 117.3L159.4 120.0L163.3 122.8L167.2 125.5L171.1 128.2L175.0 131.0L178.9 133.7L182.8 136.4L186.7 139.2L190.6 141.9L194.4 144.6L198.3 147.4L202.2 150.1L206.1 152.8L210.0 155.6L213.9 158.3L217.8 161.0L221.7 163.8L225.6 166.5L229.4 169.2L233.3 172.0L237.2 174.7L241.1 177.4L245.0 180.2L248.9 182.9L252.8 185.6L256.7 188.4L260.6 191.1L264.4 193.8L268.3 196.6L272.2 199.3L276.1 202.0L280.0 204.8L283.9 207.5L287.8 210.2L291.7 213.0L295.6 215.7L299.4 218.5L303.3 221.2L307.2 223.9L311.1 226.7L315.0 229.4L318.9 232.1L322.8 234.9L326.7 237.6L330.6 240.3L334.4 243.1L338.3 245.8L342.2 248.5L346.1 251.3L350.0 254.0L353.9 251.3L357.8 248.5L361.7 245.8L365.6 243.1L369.4 240.3L373.3 237.6L377.2 234.9L381.1 232.1L385.0 229.4L388.9 226.7L392.8 223.9L396.7 221.2L400.6 218.5L404.4 215.7L408.3 213.0L412.2 210.2L416.1 207.5L420.0 204.8L423.9 202.0L427.8 199.3L431.7 196.6L435.6 193.8L439.4 191.1L443.3 188.4L447.2 185.6L451.1 182.9L455.0 180.2L458.9 177.4L462.8 174.7L466.7 172.0L470.6 169.2L474.4 166.5L478.3 163.8L482.2 161.0L486.1 158.3L490.0 155.6L493.9 152.8L497.8 150.1L501.7 147.4L505.6 144.6L509.4 141.9L513.3 139.2L517.2 136.4L521.1 133.7L525.0 131.0L528.9 128.2L532.8 125.5L536.7 122.8L540.6 120.0L544.4 117.3L548.3 114.5L552.2 111.8L556.1 109.1L560.0 106.3L563.9 103.6L567.8 100.9L571.7 98.1L575.6 95.4L579.4 92.7L583.3 89.9L587.2 87.2L591.1 84.5L595.0 81.7L598.9 79.0L602.8 76.3L606.7 73.5L610.6 70.8L614.4 68.1L618.3 65.3L622.2 62.6L626.1 59.9L630.0 57.1" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path></svg></div><figcaption><strong>Şekil 2.</strong> Germe varsayımının hatası merkezde sıfır, kenarda en büyük.</figcaption></figure>
+<h2>Dolgu nerede?</h2>
+<p>Ultralytics dolguyu iki yana eşit dağıtır. DeepStream'in <code>nvinfer</code> eklentisi ise <code>maintain-aspect-ratio=1</code> ile, ayrıca belirtilmezse dolguyu yalnızca sağa ve alta koyar. Ortalamak için <code>symmetric-padding=1</code> gerekir [1].</p>
+<p>Aynı model iki ortamda çalışıyorsa bu fark, eğitimde görülen görüntüyle sahadakini de ayırır. Ayrıştırıcının varsaydığı dolgu, eklentinin yaptığı dolguyla aynı olmalı. Aksi hâlde 140 model pikseli, yani kaynakta 560 piksel kayarsınız.</p>
+<h2>Yarım piksel</h2>
+<p>Bir pikselin merkezi 0 değil, 0,5'tir. OpenCV'nin <code>resize</code> işlevi görüntüyü bu kurala göre küçültür. Koordinatı yalnızca oranla çarparsanız kuralı atlamış olursunuz:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>k</mi></mrow><mrow><mi>a</mi></mrow><mrow><mi>y</mi></mrow><mrow><mi>n</mi></mrow><mrow><mi>a</mi></mrow><mrow><mi>k</mi></mrow></mrow></msub><mrow><mo>=</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><msub><mrow><mi>x</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>o</mi></mrow><mrow><mi>d</mi></mrow><mrow><mi>e</mi></mrow><mrow><mi>l</mi></mrow></mrow></msub><mrow><mo>+</mo></mrow><mrow><mn>0,5</mn></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>·</mo></mrow><mrow><mi>r</mi></mrow><mrow><mo>−</mo></mrow><mrow><mn>0,5</mn></mrow></mrow></math></div>
+<p><code>r</code> toplam büyütme, burada 4. Fark <code>0,5 · (4 − 1) = 1,5</code> pikseldir. Bunu gerçek görüntüyle sınadım: 300 noktayı çizip <code>cv2.resize</code> ile küçülttüm, ağırlık merkezlerini ölçüp geri taşıdım. Kuralsız dönüşte ortalama −1,50 piksel kayma kaldı, kuralla 0,001'in altına indi.</p>
+<p>Bu kural piksel <strong>sırası</strong> olarak verilen noktalar içindir (poz noktası, köşe, ağırlık merkezi). Kenarları sürekli koordinatta veren kutu çıktılarında kenar zaten doğru ölçeklenir. Modelinizin hangisini verdiğini, aşağıdaki testle öğrenin.</p>
+<p>Yaya tespitinde 1,5 piksel önemsiz. Ölçüm yapan ya da pozdan hız hesaplayan bir sistemde değil.</p>
+<h2>Uygulama</h2>
+<pre tabindex="0"><code>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Letterbox:
+    src: tuple            # kaynak (genişlik, yükseklik)
+    net: tuple            # model girişi
+    centered: bool = True # False: dolgu yalnız sağda ve altta
+
+    @property
+    def gain(self):
+        return min(self.net[0] / self.src[0], self.net[1] / self.src[1])
+
+    @property
+    def pad(self):
+        k = 0.5 if self.centered else 0.0
+        return tuple((n - s * self.gain) * k for n, s in zip(self.net, self.src))
+
+    def to_net(self, x, y):
+        g, (px, py) = self.gain, self.pad
+        return x * g + px, y * g + py
+
+    def to_src(self, x, y):
+        g, (px, py) = self.gain, self.pad
+        return (x - px) / g, (y - py) / g</code></pre>
+<p>Ara boyutun en-boy oranı kaynakla aynıysa formülde görünmesine gerek yok: <code>Letterbox((2560, 1440), (640, 640))</code> doğrudan kaynağa döner. Her ara adım, unutulabilecek bir adımdır.</p>
+<p>Üç kural:</p>
+<ol><li>Dönüşümü <strong>tek bir yerde</strong> yapın. Hem çizim hem veritabanı hem bölge kontrolü aynı işlevi çağırsın.</li><li>Sonuna kadar ondalıklı taşıyın, yalnızca çizerken yuvarlayın.</li><li>Kaydedilen koordinatın yanına hangi çözünürlüğe ait olduğunu yazın.</li></ol>
+<h2>Beş dakikalık test</h2>
+<p>Modelsiz de sınanır. Siyah bir görüntünün <strong>dört köşesine yakın</strong> birer nokta çizin, hattın kendi ön işlemesinden geçirin, model girişindeki yerlerini ölçün ve geri dönüşüm işlevine verin. Çizdiğiniz noktalara dönmüyorsa hata modelde değildir. Bu testi depoya ekleyin; kamera çözünürlüğü değiştiğinde ilk o düşer.</p>
+<h2>Sınırlar</h2>
+<ul><li>Mercek bozulması yok. Geniş açılı kamerada düzeltme ayrı bir adımdır.</li><li>Sayılar bu çözünürlüklere aittir. Kaynak/model oranı büyüdükçe hepsi orantılı büyür: 1280 girişte 4 kat yerine 2 kat.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvinfer.html" target="_blank" rel="noopener">NVIDIA DeepStream, Gst-nvinfer özellikleri</a></li><li><a href="https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html" target="_blank" rel="noopener">OpenCV, geometrik dönüşümler</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/koordinat_sim.py">koordinat_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="deepstream-rtsp-reconnect.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">RTSP camera dropouts in DeepStream: reconnection and the right timeout</span><span class="l-tr " lang="tr">DeepStream'de RTSP kamera kopması: Yeniden bağlanma ve doğru zaman aşımı</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

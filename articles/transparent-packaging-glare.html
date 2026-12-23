@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="I imaged the same products under three lighting setups and measured the glare. Changing only the position and direction of the LED was enough, with no new hardware.">
+    <title data-en="Machine vision lighting: fixing glare on transparent packaging with light, not software — Muhammed Talha Yayla" data-tr="Makine görüsünde aydınlatma: Şeffaf ambalajdaki yansımayı ışıkla çözmek — Muhammed Talha Yayla">Machine vision lighting: fixing glare on transparent packaging with light, not software — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/transparent-packaging-glare.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/transparent-packaging-glare.html">
+    <meta property="og:title" content="Machine vision lighting: fixing glare on transparent packaging with light, not software">
+    <meta property="og:description" content="I imaged the same products under three lighting setups and measured the glare. Changing only the position and direction of the LED was enough, with no new hardware.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/transparent-packaging-glare.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Machine vision lighting: fixing glare on transparent packaging with light, not software", "alternativeHeadline": "Makine görüsünde aydınlatma: Şeffaf ambalajdaki yansımayı ışıkla çözmek", "description": "I imaged the same products under three lighting setups and measured the glare. Changing only the position and direction of the LED was enough, with no new hardware.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/transparent-packaging-glare.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/transparent-packaging-glare.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · Machine Vision · Optics</p>
+                <h1>Machine vision lighting: fixing glare on transparent packaging with light, not software</h1>
+                <p class="article__lead">I imaged the same products under three lighting setups and measured the glare. Changing only the position and direction of the LED was enough, with no new hardware.</p>
+                <img class="article__cover" src="../img/articles/transparent-packaging-glare.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> I imaged shiny products in transparent bags under three lighting setups. The median area at least 25% brighter than the background was 6.00% with side light and 2.21% with an overhead ring; with indirect light no measurable glare remained. None of the four indirect-light photos contained saturated pixels. From ring to indirect light the LED stayed the same; what changed was the way its light reached the product.</p></div>
+<dl class="article__kpi"><div><dt>glare area, side light</dt><dd>6.00%</dd></div><div><dt>glare area, ring light from above</dt><dd>2.21%</dd></div><div><dt>measurable glare, indirect light</dt><dd>0</dd></div></dl>
+<p>Imaging a product inside a clear bag looks easy. Turn on the light and every crease in the bag becomes a small mirror. The camera sees hundreds of copies of the lamp instead of the product.</p>
+<p>The first idea is usually software: change a threshold, add a filter. But a pixel that has hit 255 no longer carries information about the product, and no filter can bring it back. The problem has to be solved before the image is taken.</p>
+<h2>Why does it shine?</h2>
+<p>Shiny surfaces reflect light like a mirror: the angle of incidence equals the angle of reflection. On crumpled film the surface faces many different directions. With a small light source, some of those directions will always send light straight into the camera.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 312" role="img" aria-label="Lighting geometry" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="312" rx="8" fill="#160033"/><path d="M340 20V300" stroke="#3b2c57"/><text x="24.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">Direct light</text><rect x="136" y="54" width="68" height="34" rx="5" fill="#22084a" stroke="#ffffff" stroke-width="2"/><rect x="156" y="88" width="28" height="14" fill="#ffffff"/><text x="170.0" y="77.0" font-size="14" text-anchor="middle" fill="#ffffff">CAM</text><path d="M76 236l26-16 24 18 28-22 26 20 26-16 26 18 24-14" stroke="#ffffff" stroke-width="3" fill="none"/><circle cx="50" cy="112" r="14" fill="#e0663a"/><path d="M60 122L124 214" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="124,214 122.4,204.1 115.3,209.1" fill="#e0663a"/><path d="M128 212L164 108" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="164,108 156.9,115.1 165.2,117.9" fill="#e0663a"/><text x="364.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">Indirect light</text><rect x="476" y="54" width="68" height="34" rx="5" fill="#22084a" stroke="#ffffff" stroke-width="2"/><rect x="496" y="88" width="28" height="14" fill="#ffffff"/><text x="510.0" y="77.0" font-size="14" text-anchor="middle" fill="#ffffff">CAM</text><path d="M416 236l26-16 24 18 28-22 26 20 26-16 26 18 24-14" stroke="#ffffff" stroke-width="3" fill="none"/><path d="M384 210V130Q384 50 462 48M558 48Q636 50 636 130V210" stroke="#009dc0" stroke-width="7" fill="none"/><path d="M394 150L440 212" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="440,212 438.1,202.2 431.1,207.4" fill="#009dc0"/><path d="M420 80L478 206" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="478,206 478.2,196.0 470.3,199.6" fill="#009dc0"/><path d="M626 150L584 212" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="584,212 592.7,207.0 585.4,202.1" fill="#009dc0"/><path d="M600 80L546 206" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="546,206 553.5,199.4 545.5,196.0" fill="#009dc0"/><text x="24.0" y="272.0" font-size="14" text-anchor="start" fill="#c4bfd2">Small source: some creases send</text><text x="24.0" y="291.0" font-size="14" text-anchor="start" fill="#c4bfd2">the light straight to the camera</text><text x="364.0" y="272.0" font-size="14" text-anchor="start" fill="#c4bfd2">Large source: every crease reflects</text><text x="364.0" y="291.0" font-size="14" text-anchor="start" fill="#c4bfd2">a surface of similar brightness</text></svg></div><figcaption><strong>Figure 1.</strong> On the left a few creases reflect the lamp into the camera. On the right light arrives from every direction, so the creases do not stand out.</figcaption></figure>
+<p>When the source is large and uniform the creases still reflect, but they all reflect a surface of similar brightness. The contrast between them disappears and the bag melts into the image. Dome and flat dome lights in industry work on this principle [1].</p>
+<h2>Test setup</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Component</th><th scope="col">Value</th></tr></thead><tbody><tr><td>Camera</td><td>Basler ace 2, a2A1920-51gcBAS (1920 × 1200, colour), overhead</td></tr><tr><td>Products</td><td>Droppers with metallic and black caps, white spray valve, in clear bags</td></tr><tr><td>Background</td><td>White paper</td></tr><tr><td>Setup 1</td><td>White bar LEDs on both sides, about 45°</td></tr><tr><td>Setup 2</td><td>Green ring LED around the lens, pointing straight down</td></tr><tr><td>Setup 3</td><td>The same ring LED around the product, pointing up; light returns from the cabinet</td></tr></tbody></table></div>
+<h2>Three setups, the same products</h2>
+<h3>1. Side light at 45°</h3>
+<figure><div class="article__photos article__photos--2"><img src="../img/articles/y-yan-1.jpg" alt="Side light. Creases turn into bright lines, the metal cap into horizontal bands." loading="lazy"><img src="../img/articles/y-yan-2.jpg" alt="Side light. Creases turn into bright lines, the metal cap into horizontal bands." loading="lazy"></div><figcaption><strong>Figure 2.</strong> Side light. Creases turn into bright lines, the metal cap into horizontal bands.</figcaption></figure>
+<p>The bright lines look a lot like real product edges. To an edge-based algorithm they are false candidates.</p>
+<h3>2. Overhead ring light</h3>
+<figure><div class="article__photos article__photos--2"><img src="../img/articles/y-halka-1.jpg" alt="The ring sits close to the optical axis, so glare spreads across the whole bag." loading="lazy"><img src="../img/articles/y-halka-2.jpg" alt="The ring sits close to the optical axis, so glare spreads across the whole bag." loading="lazy"></div><figcaption><strong>Figure 3.</strong> The ring sits close to the optical axis, so glare spreads across the whole bag.</figcaption></figure>
+<p>The light comes from right beside the camera, so every crease facing the camera sends it back. Pink spots appeared as well: saturated pixels on a colour sensor break the colour calculation.</p>
+<h3>3. Indirect light bounced off the surroundings</h3>
+<figure><div class="article__photos article__photos--1"><img src="../img/articles/y-duzenek.jpg" alt="The indirect setup. The ring LED points up and light reaches the product from the cabinet walls." loading="lazy"></div><figcaption><strong>Figure 4.</strong> The indirect setup. The ring LED points up and light reaches the product from the cabinet walls.</figcaption></figure>
+<figure><div class="article__photos article__photos--2"><img src="../img/articles/y-dolayli-1.jpg" alt="The same kinds of product under indirect light. Left: the valve spring and a thin fibre in the bag. Right: the &quot;1.5 ml&quot; print on the glass." loading="lazy"><img src="../img/articles/y-dolayli-2.jpg" alt="The same kinds of product under indirect light. Left: the valve spring and a thin fibre in the bag. Right: the &quot;1.5 ml&quot; print on the glass." loading="lazy"></div><figcaption><strong>Figure 5.</strong> The same kinds of product under indirect light. Left: the valve spring and a thin fibre in the bag. Right: the "1.5 ml" print on the glass.</figcaption></figure>
+<p>Here the cabinet itself became one large light source. The bag almost vanished and details we could not see before appeared. The fibre in the bag suggests this setup is also worth trying for foreign-object inspection.</p>
+<h2>Looking is not enough: measuring glare</h2>
+<p>The photos are convincing, but "looks better" is not a measurement. I computed two values on eleven photos:</p>
+<ul><li><strong>Bright area:</strong> share of pixels more than 25% brighter than the image median, which is the background.</li><li><strong>Saturated pixels:</strong> share of pixels with at least one colour channel at 250 or above.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" role="img" aria-label="Glare measurement" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="372" rx="8" fill="#160033"/><text x="24.0" y="30.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Area at least 25% brighter than background (%)</text><path d="M160 42V170" stroke="#3b2c57"/><text x="24.0" y="69.0" font-size="15" text-anchor="start" fill="#c4bfd2">Side, 45°</text><path d="M160 64H600" stroke="#3b2c57"/><circle cx="528.3" cy="64.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>8.37%</title></circle><circle cx="424.0" cy="64.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>6.00%</title></circle><circle cx="397.6" cy="64.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>5.40%</title></circle><text x="612.0" y="69.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">6.00</text><text x="24.0" y="111.0" font-size="15" text-anchor="start" fill="#c4bfd2">Ring, overhead</text><path d="M160 106H600" stroke="#3b2c57"/><circle cx="230.8" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>1.61%</title></circle><circle cx="280.6" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>2.74%</title></circle><circle cx="256.4" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>2.19%</title></circle><circle cx="257.7" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>2.22%</title></circle><text x="612.0" y="111.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">2.21</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#c4bfd2">Indirect</text><path d="M160 148H600" stroke="#3b2c57"/><circle cx="160.0" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><circle cx="160.0" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><circle cx="160.0" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><circle cx="160.4" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.01%</title></circle><text x="612.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.00</text><text x="656.0" y="30.0" font-size="13" text-anchor="end" fill="#c4bfd2">median</text><text x="24.0" y="206.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Saturated pixels (%)</text><path d="M160 218V346" stroke="#3b2c57"/><text x="24.0" y="245.0" font-size="15" text-anchor="start" fill="#c4bfd2">Side, 45°</text><path d="M160 240H600" stroke="#3b2c57"/><circle cx="207.2" cy="240.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.13%</title></circle><circle cx="256.4" cy="240.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.27%</title></circle><circle cx="292.7" cy="240.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.38%</title></circle><text x="612.0" y="245.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.27</text><text x="24.0" y="287.0" font-size="15" text-anchor="start" fill="#c4bfd2">Ring, overhead</text><path d="M160 282H600" stroke="#3b2c57"/><circle cx="250.5" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.26%</title></circle><circle cx="330.0" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.48%</title></circle><circle cx="520.4" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>1.02%</title></circle><circle cx="354.7" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.55%</title></circle><text x="612.0" y="287.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.52</text><text x="24.0" y="329.0" font-size="15" text-anchor="start" fill="#c4bfd2">Indirect</text><path d="M160 324H600" stroke="#3b2c57"/><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.00%</title></circle><text x="612.0" y="329.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.00</text><text x="656.0" y="206.0" font-size="13" text-anchor="end" fill="#c4bfd2">median</text><text x="24.0" y="358.0" font-size="14" text-anchor="start" fill="#c4bfd2">Each dot is one photo (11 in total)</text></svg></div><figcaption><strong>Figure 6.</strong> Measurements for the three setups. All four indirect-light photos are at or very near zero.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Setup</th><th scope="col">Photos</th><th scope="col">Bright area (median)</th><th scope="col">Saturated pixels (median)</th></tr></thead><tbody><tr><td>Side, 45°</td><td>3</td><td>6.00%</td><td>0.27%</td></tr><tr><td>Overhead ring</td><td>4</td><td>2.21%</td><td>0.52%</td></tr><tr><td>Indirect</td><td>4</td><td>0.00%</td><td>0.00%</td></tr></tbody></table></div>
+<p>The table also shows something the eye misses. The ring light has a smaller bright area but more saturated pixels. With only one metric I could have ranked the two direct setups wrongly.</p>
+<pre tabindex="0"><code>import numpy as np
+from PIL import Image
+
+rgb = np.asarray(Image.open(path).convert(&quot;RGB&quot;)).astype(float)
+luma = rgb @ [0.299, 0.587, 0.114]
+background = np.median(luma)
+
+bright_area = (luma &gt; 1.25 * background).mean() * 100
+saturated = (rgb.max(axis=2) &gt;= 250).mean() * 100</code></pre>
+<h2>Limits of this measurement</h2>
+<ul><li>Product pose and framing differ between setups. This is strong early evidence, not a laboratory comparison.</li><li>The third setup was captured in Mono8, the first two in colour. That contributes to the pink spots disappearing.</li><li>Background brightness differs between setups, which is why the threshold is relative to the background instead of fixed.</li><li>Overall brightness differs between setups. Under indirect light the threshold corresponded to 208 at most, so the metric could still have seen glare before saturation.</li><li>I measured JPEG images embedded in a report, not raw camera data.</li><li>A dark band remained on the metal cap. It is the reflection of the camera area, which emits no light; a known effect of dome lighting [1].</li></ul>
+<h2>For a permanent installation</h2>
+<ol><li><strong>Mono8 and short exposure.</strong> If you do not need colour, do not carry it. This setup gave enough brightness at 1500 µs.</li><li><strong>Monochrome sensor.</strong> Switching a colour camera to Mono8 does not remove the colour filter on the sensor. A monochrome sensor gives a brighter image from the same light and does not interpolate.</li><li><strong>Matte white interior.</strong> The cabinet is now part of the light. A uniform coating reduces dark corners.</li><li><strong>Strobed light.</strong> Indirect light is inefficient. Short, strong pulses make up for that on a moving line.</li></ol>
+<p>When an imaging problem comes up, I look at the light before the model. The answer here was not a new network or a new camera. It was turning the LED we already had the other way round.</p>
+<h2>References</h2>
+<ol><li><a href="https://www.vision-systems.com/cameras-accessories/article/14182971/flat-dome-lights-tame-reflections-and-shadows-in-machine-vision" target="_blank" rel="noopener">Gugliotti, J. and Landman, M. M. (2020). Flat dome lights tame reflections and shadows in machine vision. Vision Systems Design</a>. The authors are affiliated with a lighting manufacturer; I cite it for the principle and rely on my own measurements as evidence.</li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · Makine Görüsü · Optik</p>
+                <h1>Makine görüsünde aydınlatma: Şeffaf ambalajdaki yansımayı ışıkla çözmek</h1>
+                <p class="article__lead">Aynı ürünleri üç farklı aydınlatmayla görüntüledim ve parlamayı ölçtüm. Yeni donanım almadan, yalnızca LED'in yerini ve yönünü değiştirmek yetti.</p>
+                <img class="article__cover" src="../img/articles/transparent-packaging-glare.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Şeffaf poşetteki parlak ürünleri üç aydınlatma düzeninde görüntüledim. Zeminden en az %25 parlak alanın ortancası yandan ışıkta %6,00, tepeden halka ışıkta %2,21 oldu; dolaylı ışıkta ölçülebilir parlama kalmadı. Doygun piksel dolaylı ışıktaki dört fotoğrafın hiçbirinde görülmedi. Halka ışıktan dolaylı ışığa geçerken LED aynı kaldı; değişen, ışığın ürüne geliş biçimiydi.</p></div>
+<dl class="article__kpi"><div><dt>parlak alan, yandan ışık</dt><dd>%6,00</dd></div><div><dt>parlak alan, tepeden halka ışık</dt><dd>%2,21</dd></div><div><dt>ölçülebilir parlama, dolaylı ışık</dt><dd>0</dd></div></dl>
+<p>Bir ürünü şeffaf poşetin içinde görüntülemek kolay görünür. Işığı yaktığınızda poşetin her kıvrımı küçük bir aynaya dönüşür. Kamera ürünü değil, lambanın yüzlerce kopyasını görür.</p>
+<p>İlk akla gelen çözüm yazılımdır: eşik değiştirmek, filtre eklemek. Ama değeri 255'e dayanmış bir pikselde ürüne ait bilgi kalmamıştır ve hiçbir filtre onu geri getiremez. Sorunu görüntü alınmadan önce çözmek gerekir.</p>
+<h2>Neden parlıyor?</h2>
+<p>Parlak yüzeyler ışığı ayna gibi yansıtır: geliş açısı yansıma açısına eşittir. Buruşuk bir filmde yüzey çok sayıda farklı yöne bakar. Küçük bir ışık kaynağı kullanırsanız bu yönlerden bazıları ışığı mutlaka doğrudan kameraya gönderir.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 312" role="img" aria-label="Aydınlatma geometrisi" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="312" rx="8" fill="#160033"/><path d="M340 20V300" stroke="#3b2c57"/><text x="24.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">Doğrudan ışık</text><rect x="136" y="54" width="68" height="34" rx="5" fill="#22084a" stroke="#ffffff" stroke-width="2"/><rect x="156" y="88" width="28" height="14" fill="#ffffff"/><text x="170.0" y="77.0" font-size="14" text-anchor="middle" fill="#ffffff">CAM</text><path d="M76 236l26-16 24 18 28-22 26 20 26-16 26 18 24-14" stroke="#ffffff" stroke-width="3" fill="none"/><circle cx="50" cy="112" r="14" fill="#e0663a"/><path d="M60 122L124 214" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="124,214 122.4,204.1 115.3,209.1" fill="#e0663a"/><path d="M128 212L164 108" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="164,108 156.9,115.1 165.2,117.9" fill="#e0663a"/><text x="364.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">Dolaylı ışık</text><rect x="476" y="54" width="68" height="34" rx="5" fill="#22084a" stroke="#ffffff" stroke-width="2"/><rect x="496" y="88" width="28" height="14" fill="#ffffff"/><text x="510.0" y="77.0" font-size="14" text-anchor="middle" fill="#ffffff">CAM</text><path d="M416 236l26-16 24 18 28-22 26 20 26-16 26 18 24-14" stroke="#ffffff" stroke-width="3" fill="none"/><path d="M384 210V130Q384 50 462 48M558 48Q636 50 636 130V210" stroke="#009dc0" stroke-width="7" fill="none"/><path d="M394 150L440 212" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="440,212 438.1,202.2 431.1,207.4" fill="#009dc0"/><path d="M420 80L478 206" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="478,206 478.2,196.0 470.3,199.6" fill="#009dc0"/><path d="M626 150L584 212" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="584,212 592.7,207.0 585.4,202.1" fill="#009dc0"/><path d="M600 80L546 206" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="546,206 553.5,199.4 545.5,196.0" fill="#009dc0"/><text x="24.0" y="272.0" font-size="14" text-anchor="start" fill="#c4bfd2">Küçük kaynak: bazı kıvrımlar</text><text x="24.0" y="291.0" font-size="14" text-anchor="start" fill="#c4bfd2">ışığı doğrudan kameraya atar</text><text x="364.0" y="272.0" font-size="14" text-anchor="start" fill="#c4bfd2">Büyük kaynak: her kıvrım benzer</text><text x="364.0" y="291.0" font-size="14" text-anchor="start" fill="#c4bfd2">parlaklıkta bir yüzeyi yansıtır</text></svg></div><figcaption><strong>Şekil 1.</strong> Soldaki düzende birkaç kıvrım lambayı kameraya yansıtır. Sağdakinde ışık her yönden geldiği için kıvrımlar birbirinden ayrışmaz.</figcaption></figure>
+<p>Işık kaynağını büyütüp homojen hâle getirdiğinizde kıvrımlar yansıtmaya devam eder, ama hepsi benzer parlaklıkta bir yüzeyi yansıtır. Aralarında kontrast kalmaz ve poşet görüntüde erir. Endüstride kubbe (dome) ve düz kubbe (flat dome) ışıklar bu ilkeyle çalışır [1].</p>
+<h2>Test ortamı</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Bileşen</th><th scope="col">Değer</th></tr></thead><tbody><tr><td>Kamera</td><td>Basler ace 2, a2A1920-51gcBAS (1920 × 1200, renkli), tepeden</td></tr><tr><td>Ürünler</td><td>Şeffaf poşette metalik ve siyah kapaklı damlalıklar, beyaz sprey valfi</td></tr><tr><td>Zemin</td><td>Beyaz kâğıt</td></tr><tr><td>Düzen 1</td><td>İki yanda beyaz çubuk LED, yaklaşık 45°</td></tr><tr><td>Düzen 2</td><td>Lensin çevresinde yeşil halka LED, doğrudan aşağı</td></tr><tr><td>Düzen 3</td><td>Aynı halka LED, ürünün çevresinde ve yukarı bakar; ışık kabinden döner</td></tr></tbody></table></div>
+<h2>Üç düzen, aynı ürünler</h2>
+<h3>1. Yandan 45° ışık</h3>
+<figure><div class="article__photos article__photos--2"><img src="../img/articles/y-yan-1.jpg" alt="Yandan ışık. Kıvrımlar parlak çizgilere, metal kapak yatay bantlara dönüşüyor." loading="lazy"><img src="../img/articles/y-yan-2.jpg" alt="Yandan ışık. Kıvrımlar parlak çizgilere, metal kapak yatay bantlara dönüşüyor." loading="lazy"></div><figcaption><strong>Şekil 2.</strong> Yandan ışık. Kıvrımlar parlak çizgilere, metal kapak yatay bantlara dönüşüyor.</figcaption></figure>
+<p>Parlak çizgiler gerçek ürün kenarlarına çok benziyor. Kenar arayan bir algoritma için bunlar sahte aday demek.</p>
+<h3>2. Tepeden halka ışık</h3>
+<figure><div class="article__photos article__photos--2"><img src="../img/articles/y-halka-1.jpg" alt="Halka ışık optik eksene yakın olduğu için parlama poşetin geneline yayılıyor." loading="lazy"><img src="../img/articles/y-halka-2.jpg" alt="Halka ışık optik eksene yakın olduğu için parlama poşetin geneline yayılıyor." loading="lazy"></div><figcaption><strong>Şekil 3.</strong> Halka ışık optik eksene yakın olduğu için parlama poşetin geneline yayılıyor.</figcaption></figure>
+<p>Işık kameranın yanından geldiği için kameraya bakan her kıvrım onu geri yolluyor. Bir de pembe lekeler çıktı: renkli sensörde doyan pikseller renk hesabını bozuyor.</p>
+<h3>3. Ortama çarptırılan dolaylı ışık</h3>
+<figure><div class="article__photos article__photos--1"><img src="../img/articles/y-duzenek.jpg" alt="Dolaylı düzen. Halka LED yukarı bakıyor, ışık ürüne kabin yüzeylerinden dönüyor." loading="lazy"></div><figcaption><strong>Şekil 4.</strong> Dolaylı düzen. Halka LED yukarı bakıyor, ışık ürüne kabin yüzeylerinden dönüyor.</figcaption></figure>
+<figure><div class="article__photos article__photos--2"><img src="../img/articles/y-dolayli-1.jpg" alt="Aynı tür ürünler dolaylı ışıkta. Solda valfin yayı ve poşetteki ince bir lif, sağda cam üzerindeki &quot;1,5 ml&quot; yazısı seçiliyor." loading="lazy"><img src="../img/articles/y-dolayli-2.jpg" alt="Aynı tür ürünler dolaylı ışıkta. Solda valfin yayı ve poşetteki ince bir lif, sağda cam üzerindeki &quot;1,5 ml&quot; yazısı seçiliyor." loading="lazy"></div><figcaption><strong>Şekil 5.</strong> Aynı tür ürünler dolaylı ışıkta. Solda valfin yayı ve poşetteki ince bir lif, sağda cam üzerindeki "1,5 ml" yazısı seçiliyor.</figcaption></figure>
+<p>Burada kabinin kendisi büyük bir ışık kaynağına dönüştü. Poşet neredeyse kayboldu, daha önce göremediğimiz ayrıntılar ortaya çıktı. Poşetteki lif, bu düzenin yabancı madde kontrolü için de denenmeye değer olduğunu gösteriyor.</p>
+<h2>Göz kararı yetmez: parlamayı ölçmek</h2>
+<p>Fotoğraflar ikna edici, ama "daha iyi görünüyor" bir ölçü değil. On bir fotoğrafta iki değer hesapladım:</p>
+<ul><li><strong>Parlak alan:</strong> Parlaklığı, görüntünün ortanca parlaklığını (yani zemini) %25'ten fazla aşan piksellerin oranı.</li><li><strong>Doygun piksel:</strong> En az bir renk kanalı 250 veya üstünde olan piksellerin oranı.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" role="img" aria-label="Parlama ölçümü" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="372" rx="8" fill="#160033"/><text x="24.0" y="30.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Zeminden en az %25 parlak alan (%)</text><path d="M160 42V170" stroke="#3b2c57"/><text x="24.0" y="69.0" font-size="15" text-anchor="start" fill="#c4bfd2">Yandan 45°</text><path d="M160 64H600" stroke="#3b2c57"/><circle cx="528.3" cy="64.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>8,37%</title></circle><circle cx="424.0" cy="64.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>6,00%</title></circle><circle cx="397.6" cy="64.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>5,40%</title></circle><text x="612.0" y="69.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">6,00</text><text x="24.0" y="111.0" font-size="15" text-anchor="start" fill="#c4bfd2">Tepeden halka</text><path d="M160 106H600" stroke="#3b2c57"/><circle cx="230.8" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>1,61%</title></circle><circle cx="280.6" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>2,74%</title></circle><circle cx="256.4" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>2,19%</title></circle><circle cx="257.7" cy="106.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>2,22%</title></circle><text x="612.0" y="111.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">2,21</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#c4bfd2">Dolaylı</text><path d="M160 148H600" stroke="#3b2c57"/><circle cx="160.0" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><circle cx="160.0" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><circle cx="160.0" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><circle cx="160.4" cy="148.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,01%</title></circle><text x="612.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,00</text><text x="656.0" y="30.0" font-size="13" text-anchor="end" fill="#c4bfd2">ortanca</text><text x="24.0" y="206.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Doygun piksel (%)</text><path d="M160 218V346" stroke="#3b2c57"/><text x="24.0" y="245.0" font-size="15" text-anchor="start" fill="#c4bfd2">Yandan 45°</text><path d="M160 240H600" stroke="#3b2c57"/><circle cx="207.2" cy="240.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,13%</title></circle><circle cx="256.4" cy="240.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,27%</title></circle><circle cx="292.7" cy="240.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,38%</title></circle><text x="612.0" y="245.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,27</text><text x="24.0" y="287.0" font-size="15" text-anchor="start" fill="#c4bfd2">Tepeden halka</text><path d="M160 282H600" stroke="#3b2c57"/><circle cx="250.5" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,26%</title></circle><circle cx="330.0" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,48%</title></circle><circle cx="520.4" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>1,02%</title></circle><circle cx="354.7" cy="282.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,55%</title></circle><text x="612.0" y="287.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,52</text><text x="24.0" y="329.0" font-size="15" text-anchor="start" fill="#c4bfd2">Dolaylı</text><path d="M160 324H600" stroke="#3b2c57"/><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><circle cx="160.0" cy="324.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,00%</title></circle><text x="612.0" y="329.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,00</text><text x="656.0" y="206.0" font-size="13" text-anchor="end" fill="#c4bfd2">ortanca</text><text x="24.0" y="358.0" font-size="14" text-anchor="start" fill="#c4bfd2">Her nokta bir fotoğraf (toplam 11)</text></svg></div><figcaption><strong>Şekil 6.</strong> Üç düzenin ölçümü. Dolaylı ışıkta dört fotoğrafın dördü de sıfırda ya da sıfıra çok yakın.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Düzen</th><th scope="col">Fotoğraf</th><th scope="col">Parlak alan (ortanca)</th><th scope="col">Doygun piksel (ortanca)</th></tr></thead><tbody><tr><td>Yandan 45°</td><td>3</td><td>%6,00</td><td>%0,27</td></tr><tr><td>Tepeden halka</td><td>4</td><td>%2,21</td><td>%0,52</td></tr><tr><td>Dolaylı</td><td>4</td><td>%0,00</td><td>%0,00</td></tr></tbody></table></div>
+<p>Tablo gözün kaçırdığı bir şeyi de gösteriyor. Halka ışıkta parlak alan daha küçük, ama doygun piksel daha fazla. Tek ölçüye baksaydım iki doğrudan düzen arasında yanlış bir sıralama yapabilirdim.</p>
+<pre tabindex="0"><code>import numpy as np
+from PIL import Image
+
+rgb = np.asarray(Image.open(path).convert(&quot;RGB&quot;)).astype(float)
+luma = rgb @ [0.299, 0.587, 0.114]
+background = np.median(luma)
+
+bright_area = (luma &gt; 1.25 * background).mean() * 100
+saturated = (rgb.max(axis=2) &gt;= 250).mean() * 100</code></pre>
+<h2>Bu ölçümün sınırları</h2>
+<ul><li>Ürünlerin duruşu ve kadraj her düzende aynı değil. Sonuç bir laboratuvar karşılaştırması değil, güçlü bir ön kanıt.</li><li>Üçüncü düzende görüntü Mono8 formatında alındı, ilk ikisi renkli. Pembe lekelerin yok olmasında bunun payı var.</li><li>Zemin parlaklığı düzenler arasında farklı. Bu yüzden eşiği sabit değil, zemine göre tanımladım.</li><li>Her düzenin genel parlaklığı farklı. Dolaylı ışıkta eşik en çok 208'e denk geldi, yani ölçü doygunluğa takılmadan parlamayı görebilirdi.</li><li>Ölçüm rapora gömülmüş JPEG görüntülerden yapıldı, kameranın ham verisinden değil.</li><li>Metal kapakta koyu bir bant kaldı. Işık vermeyen kamera bölgesinin yansıması; kubbe ışıkların bilinen bir etkisi [1].</li></ul>
+<h2>Kalıcı kurulum için</h2>
+<ol><li><strong>Mono8 ve kısa pozlama.</strong> Renk bilgisi gerekmiyorsa taşımayın. Bu düzende 1500 µs ile yeterli parlaklık aldık.</li><li><strong>Monokrom sensör.</strong> Renkli kamerayı Mono8'e almak sensörün üstündeki renk filtresini kaldırmaz. Monokrom sensör aynı ışıkta daha parlak görüntü verir ve ara değer hesabı yapmaz.</li><li><strong>Mat beyaz iç yüzey.</strong> Kabin artık ışığın parçası. Homojen bir kaplama köşe kararmasını azaltır.</li><li><strong>Tetiklemeli (strobe) ışık.</strong> Dolaylı ışık verimsizdir. Kısa ve güçlü darbeler hareketli bantta bu kaybı karşılar.</li></ol>
+<p>Bir görüntüleme sorununda önce modele değil, ışığa bakıyorum. Burada çözüm yeni bir ağ ya da yeni bir kamera değildi. Elimizdeki LED'i ters çevirmekti.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://www.vision-systems.com/cameras-accessories/article/14182971/flat-dome-lights-tame-reflections-and-shadows-in-machine-vision" target="_blank" rel="noopener">Gugliotti, J. ve Landman, M. M. (2020). Flat dome lights tame reflections and shadows in machine vision. Vision Systems Design</a>. Yazarları bir aydınlatma üreticisiyle bağlantılı; ilke için kaynak gösterdim, kanıt olarak kendi ölçümlerimi kullandım.</li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="camera-trigger-motion-blur.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Triggering a camera on a moving line: exposure, blur and delay</span><span class="l-tr " lang="tr">Hareketli hatta kamera tetikleme: Pozlama, bulanıklık ve gecikme hesabı</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

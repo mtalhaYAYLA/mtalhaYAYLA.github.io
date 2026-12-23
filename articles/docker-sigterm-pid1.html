@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="If docker stop always takes exactly 10 seconds, your application is not shutting down, it is being killed. I tried five setups with real containers and counted the lost records.">
+    <title data-en="SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed? — Muhammed Talha Yayla" data-tr="Docker&#x27;da SIGTERM ve PID 1: Konteyner neden 10 saniye bekleyip öldürülür? — Muhammed Talha Yayla">SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed? — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/docker-sigterm-pid1.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/docker-sigterm-pid1.html">
+    <meta property="og:title" content="SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed?">
+    <meta property="og:description" content="If docker stop always takes exactly 10 seconds, your application is not shutting down, it is being killed. I tried five setups with real containers and counted the lost records.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/docker-sigterm-pid1.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed?", "alternativeHeadline": "Docker'da SIGTERM ve PID 1: Konteyner neden 10 saniye bekleyip öldürülür?", "description": "If docker stop always takes exactly 10 seconds, your application is not shutting down, it is being killed. I tried five setups with real containers and counted the lost records.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/docker-sigterm-pid1.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/docker-sigterm-pid1.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 4 min read · Docker · Reliability</p>
+                <h1>SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed?</h1>
+                <p class="article__lead">If docker stop always takes exactly 10 seconds, your application is not shutting down, it is being killed. I tried five setups with real containers and counted the lost records.</p>
+                <img class="article__cover" src="../img/articles/docker-sigterm-pid1.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> <code>docker stop</code> sends SIGTERM, waits 10 seconds and then kills with SIGKILL. If the application never receives the signal, every update takes 10 seconds longer and data waiting in memory is lost. I stopped the same small program in 15 containers with five setups. Two of them waited 10 seconds and lost the last 452 records. <code>--init</code> cut the time to 0.06 seconds but lost every record. Only the setups that received the signal directly and handled it were both fast and lossless.</p></div>
+<dl class="article__kpi"><div><dt>shutdown when the signal does not arrive</dt><dd>10.06 s</dd></div><div><dt>when the signal is handled</dt><dd>0.06 s</dd></div><div><dt>records on disk with only --init</dt><dd>0 / 296</dd></div></dl>
+<p>In a vision system, restarting a service is routine: a new model, a new setting, an update. If every service waits 10 seconds and there are six of them, a minute passes without watching the line. Worse, a video file killed while recording may not open.</p>
+<h2>Why 10 seconds?</h2>
+<p>The first process of a container is process number 1 in its own world (PID 1). Linux treats it specially: <strong>SIGTERM does not stop it unless it has installed a handler</strong> [1]. The same program that closes at once with Ctrl+C or <code>kill</code> in a terminal does not close in a container.</p>
+<p>The second trap is the start script. If <code>entrypoint.sh</code> runs <code>python app.py</code>, PID 1 is the shell and your program is its child. The signal reaches the shell, and the shell does not pass it on.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 256" role="img" aria-label="Path of the signal" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="256" rx="8" fill="#160033"/><text x="24.0" y="38.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">without exec</text><rect x="24" y="50" width="130" height="60" rx="8" fill="#22084a" stroke="#c4bfd2" stroke-width="2"/><text x="89.0" y="85.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">SIGTERM</text><path d="M154 80L208 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="208,80 199.0,75.7 199.0,84.3" fill="#c4bfd2"/><rect x="210" y="50" width="190" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="305.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">sh entrypoint.sh</text><text x="305.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">PID 1</text><path d="M400 80L458 80" stroke="#e0663a" stroke-width="2" fill="none" stroke-dasharray="6 5"/><polygon points="458,80 449.0,75.7 449.0,84.3" fill="#e0663a"/><rect x="460" y="50" width="190" height="60" rx="8" fill="#22084a" stroke="#c4bfd2" stroke-width="2"/><text x="555.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">python app.py</text><text x="555.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">gets no signal</text><text x="24.0" y="158.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">with exec</text><rect x="24" y="170" width="130" height="60" rx="8" fill="#22084a" stroke="#c4bfd2" stroke-width="2"/><text x="89.0" y="205.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">SIGTERM</text><path d="M154 200L208 200" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="208,200 199.0,195.7 199.0,204.3" fill="#c4bfd2"/><rect x="210" y="170" width="190" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="305.0" y="197.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">exec python app.py</text><text x="305.0" y="217.0" font-size="14" text-anchor="middle" fill="#c4bfd2">PID 1</text><text x="424.0" y="206.0" font-size="16" text-anchor="start" fill="#ffffff">closes, exit code 0</text></svg></div><figcaption><strong>Figure 1.</strong> The signal goes to PID 1. A shell in between does not forward it to the program.</figcaption></figure>
+<h2>Experiment</h2>
+<p>The program writes about 100 lines per second and uses Python's default buffering. I ran each container for 3 seconds, stopped it with <code>docker stop</code> and counted the lines produced and the lines on disk. Docker 29.1, Python 3.12, three runs per setup; the runs were very close to each other and the table shows one of each.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Setup</th><th scope="col">Time</th><th scope="col">Exit code</th><th scope="col">Produced</th><th scope="col">On disk</th></tr></thead><tbody><tr><td>Python directly, no handler</td><td>10.06 s</td><td>137</td><td>1,282</td><td>830</td></tr><tr><td>Script without <code>exec</code>, handler <strong>present</strong></td><td>10.06 s</td><td>137</td><td>1,284</td><td>830</td></tr><tr><td><code>--init</code>, no handler</td><td>0.06 s</td><td>143</td><td>296</td><td>0</td></tr><tr><td>Python directly + handler</td><td>0.06 s</td><td>0</td><td>297</td><td>297</td></tr><tr><td>Script with <code>exec</code> + handler</td><td>0.06 s</td><td>0</td><td>296</td><td>296</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 244" role="img" aria-label="Shutdown comparison" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="244" rx="8" fill="#160033"/><text x="255.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Shutdown (s)</text><text x="485.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Reached the disk</text><text x="24.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff">Python, no handler</text><path d="M255 44h136.9q4 0 4 4v12q0 4 -4 4h-136.9z" fill="#e0663a"><title></title></path><text x="403.9" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">10.06</text><path d="M485 44h73.7q4 0 4 4v12q0 4 -4 4h-73.7z" fill="#e0663a"><title></title></path><text x="570.7" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">65%</text><text x="24.0" y="97.0" font-size="15" text-anchor="start" fill="#ffffff">Script, no exec + handler</text><path d="M255 82h136.9q4 0 4 4v12q0 4 -4 4h-136.9z" fill="#e0663a"><title></title></path><text x="403.9" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">10.06</text><path d="M485 82h73.6q4 0 4 4v12q0 4 -4 4h-73.6z" fill="#e0663a"><title></title></path><text x="570.6" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">65%</text><text x="24.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff">--init, no handler</text><path d="M255 120h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="265.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.06</text><path d="M485 120h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#e0663a"><title></title></path><text x="495.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0%</text><text x="24.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff">Python + handler</text><path d="M255 158h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="265.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.06</text><path d="M485 158h116.0q4 0 4 4v12q0 4 -4 4h-116.0z" fill="#009dc0"><title></title></path><text x="613.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">100%</text><text x="24.0" y="211.0" font-size="15" text-anchor="start" fill="#ffffff">Script, exec + handler</text><path d="M255 196h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="265.0" y="211.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0.06</text><path d="M485 196h116.0q4 0 4 4v12q0 4 -4 4h-116.0z" fill="#009dc0"><title></title></path><text x="613.0" y="211.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">100%</text></svg></div><figcaption><strong>Figure 2.</strong> Shutdown time and share of records that reached the disk.</figcaption></figure>
+<p>The second row is the most annoying one: the program <strong>has</strong> a proper handler, it works in tests, and in the container it is never called.</p>
+<p>The third row gives false confidence. <code>--init</code> puts a small process in between that forwards the signal. Shutdown gets fast, but the program does not catch the signal and dies without cleaning up. <strong>A fast shutdown is not a clean shutdown.</strong></p>
+<h2>Read the exit code</h2>
+<ul><li><strong>0:</strong> The program closed on its own terms.</li><li><strong>143</strong> (128 + 15): it died from SIGTERM without cleaning up.</li><li><strong>137</strong> (128 + 9): it was killed by SIGKILL. After <code>docker stop</code>, this means the signal does not arrive. If it appears by itself, check the memory limit too.</li></ul>
+<pre tabindex="0"><code>docker inspect -f &#x27;{{.State.ExitCode}} {{.State.OOMKilled}}&#x27; container-name</code></pre>
+<h2>Implementation</h2>
+<pre tabindex="0"><code>import signal
+import threading
+
+stopping = threading.Event()
+
+def request_stop(signum, frame):
+    stopping.set()              # do no work here, only leave a note
+
+def main(read_frame, process, close_all):
+    signal.signal(signal.SIGTERM, request_stop)
+    signal.signal(signal.SIGINT, request_stop)
+    try:
+        while not stopping.is_set():
+            frame = read_frame(timeout=0.5)     # never wait without a limit
+            if frame is not None:
+                process(frame)
+    finally:
+        close_all()             # drain the queue, close files and connections</code></pre>
+<p>Without the <code>timeout</code>, a read from a disconnected camera holds the loop forever and the flag is never checked.</p>
+<p>On the starting side:</p>
+<pre tabindex="0"><code>#!/bin/sh
+set -e
+echo &quot;preparing settings&quot;
+exec python app.py &quot;$@&quot;</code></pre>
+<p><code>exec</code> replaces the shell with the program, so your program becomes PID 1. In the Dockerfile, use the bracketed form as well: <code>CMD [&quot;python&quot;, &quot;app.py&quot;]</code>.</p>
+<h2>GStreamer and video files</h2>
+<p>In a pipeline that records video, closing takes two steps. First send the end-of-stream event (EOS), then wait for it to reach the sink and stop the pipeline. The index of an MP4 file is written last, so if this step is skipped the file does not open.</p>
+<p>If that can take longer than 10 seconds, extend the time on purpose: <code>stop_grace_period: 30s</code> in the Compose file.</p>
+<h2>Checklist</h2>
+<ol><li>Time your <code>docker stop</code>. If it is close to 10 seconds, the signal is not arriving.</li><li>Is the exit code 0?</li><li>Does the last line of the start script begin with <code>exec</code>?</li><li>Does every wait have a time limit?</li><li>If the program starts child processes, add <code>--init</code> too; it collects the finished ones. It does not replace a handler.</li></ol>
+<h2>Limits</h2>
+<ul><li>The number of lost lines depends on the buffer size and the line length. A program that writes a lot loses a smaller share; one that rarely writes can lose everything.</li><li>This covers <code>docker stop</code>. In a power cut no signal arrives; important records also need <code>fsync</code>.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" target="_blank" rel="noopener">Linux man-pages, pid_namespaces(7)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/stop/" target="_blank" rel="noopener">Docker, docker container stop</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/sigterm_deney.py">sigterm_deney.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · Docker · Güvenilirlik</p>
+                <h1>Docker'da SIGTERM ve PID 1: Konteyner neden 10 saniye bekleyip öldürülür?</h1>
+                <p class="article__lead">docker stop her seferinde tam 10 saniye sürüyorsa uygulamanız kapanmıyor, öldürülüyor. Beş kurulumu gerçek konteynerlerle denedim ve kaybolan kayıtları saydım.</p>
+                <img class="article__cover" src="../img/articles/docker-sigterm-pid1.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> <code>docker stop</code> önce SIGTERM gönderir, 10 saniye bekler, sonra SIGKILL ile öldürür. Uygulama sinyali almazsa her güncelleme 10 saniye uzar ve bellekte bekleyen veri kaybolur. Aynı küçük programı beş farklı kurulumla 15 konteynerde durdurdum. İki kurulum 10 saniye bekleyip son 452 kaydı kaybetti. <code>--init</code> süreyi 0,06 saniyeye indirdi ama kayıtların hepsini kaybetti. Yalnız sinyali yakalayan ve doğrudan alan kurulumlar hem hızlı hem kayıpsızdı.</p></div>
+<dl class="article__kpi"><div><dt>sinyal ulaşmayınca kapanma</dt><dd>10,06 sn</dd></div><div><dt>sinyal yakalanınca</dt><dd>0,06 sn</dd></div><div><dt>yalnız --init ile diske ulaşan kayıt</dt><dd>0 / 296</dd></div></dl>
+<p>Bir görüntü işleme sisteminde servisi yeniden başlatmak sıradan bir iştir: yeni model, yeni ayar, güncelleme. Her servis 10 saniye bekliyorsa ve altı servis varsa, bir dakika hattı görmeden geçer. Daha kötüsü, kayıt sırasında öldürülen bir video dosyası açılmayabilir.</p>
+<h2>Neden 10 saniye?</h2>
+<p>Konteynerin ilk süreci, kendi dünyasında 1 numaralı süreçtir (PID 1). Linux bu sürece özel davranır: <strong>kendisi bir işleyici tanımlamadıysa SIGTERM onu durdurmaz</strong> [1]. Aynı program terminalde Ctrl+C ya da <code>kill</code> ile hemen kapanırken konteynerde kapanmaz.</p>
+<p>İkinci tuzak başlatma betiğidir. <code>entrypoint.sh</code> içinden <code>python app.py</code> derseniz PID 1 kabuktur, sizin programınız onun çocuğudur. Sinyal kabuğa gelir, kabuk iletmez.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 256" role="img" aria-label="Sinyalin yolu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="256" rx="8" fill="#160033"/><text x="24.0" y="38.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">exec yok</text><rect x="24" y="50" width="130" height="60" rx="8" fill="#22084a" stroke="#c4bfd2" stroke-width="2"/><text x="89.0" y="85.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">SIGTERM</text><path d="M154 80L208 80" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="208,80 199.0,75.7 199.0,84.3" fill="#c4bfd2"/><rect x="210" y="50" width="190" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="305.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">sh entrypoint.sh</text><text x="305.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">PID 1</text><path d="M400 80L458 80" stroke="#e0663a" stroke-width="2" fill="none" stroke-dasharray="6 5"/><polygon points="458,80 449.0,75.7 449.0,84.3" fill="#e0663a"/><rect x="460" y="50" width="190" height="60" rx="8" fill="#22084a" stroke="#c4bfd2" stroke-width="2"/><text x="555.0" y="77.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">python app.py</text><text x="555.0" y="97.0" font-size="14" text-anchor="middle" fill="#c4bfd2">sinyal gelmez</text><text x="24.0" y="158.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">exec var</text><rect x="24" y="170" width="130" height="60" rx="8" fill="#22084a" stroke="#c4bfd2" stroke-width="2"/><text x="89.0" y="205.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">SIGTERM</text><path d="M154 200L208 200" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="208,200 199.0,195.7 199.0,204.3" fill="#c4bfd2"/><rect x="210" y="170" width="190" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="305.0" y="197.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">exec python app.py</text><text x="305.0" y="217.0" font-size="14" text-anchor="middle" fill="#c4bfd2">PID 1</text><text x="424.0" y="206.0" font-size="16" text-anchor="start" fill="#ffffff">kapanır, çıkış kodu 0</text></svg></div><figcaption><strong>Şekil 1.</strong> Sinyal PID 1'e gider. Araya giren kabuk onu programa iletmez.</figcaption></figure>
+<h2>Deney</h2>
+<p>Program saniyede yaklaşık 100 satır yazıyor ve Python'un varsayılan tamponunu kullanıyor. Her konteyneri 3 saniye çalıştırıp <code>docker stop</code> ile durdurdum, üretilen ve diske ulaşan satırları saydım. Docker 29.1, Python 3.12, kurulum başına üç tekrar; tekrarlar birbirine çok yakındı, tablo birer örneği gösteriyor.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Kurulum</th><th scope="col">Süre</th><th scope="col">Çıkış kodu</th><th scope="col">Üretilen</th><th scope="col">Diske ulaşan</th></tr></thead><tbody><tr><td>Doğrudan Python, işleyici yok</td><td>10,06 sn</td><td>137</td><td>1 282</td><td>830</td></tr><tr><td>Betik, <code>exec</code> yok, işleyici <strong>var</strong></td><td>10,06 sn</td><td>137</td><td>1 284</td><td>830</td></tr><tr><td><code>--init</code>, işleyici yok</td><td>0,06 sn</td><td>143</td><td>296</td><td>0</td></tr><tr><td>Doğrudan Python + işleyici</td><td>0,06 sn</td><td>0</td><td>297</td><td>297</td></tr><tr><td>Betik, <code>exec</code> var + işleyici</td><td>0,06 sn</td><td>0</td><td>296</td><td>296</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 244" role="img" aria-label="Kapanma karşılaştırması" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="244" rx="8" fill="#160033"/><text x="255.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Kapanma (sn)</text><text x="485.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Diske ulaşan</text><text x="24.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff">Python, işleyici yok</text><path d="M255 44h136.9q4 0 4 4v12q0 4 -4 4h-136.9z" fill="#e0663a"><title></title></path><text x="403.9" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">10,06</text><path d="M485 44h73.7q4 0 4 4v12q0 4 -4 4h-73.7z" fill="#e0663a"><title></title></path><text x="570.7" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">%65</text><text x="24.0" y="97.0" font-size="15" text-anchor="start" fill="#ffffff">Betik, exec yok + işleyici</text><path d="M255 82h136.9q4 0 4 4v12q0 4 -4 4h-136.9z" fill="#e0663a"><title></title></path><text x="403.9" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">10,06</text><path d="M485 82h73.6q4 0 4 4v12q0 4 -4 4h-73.6z" fill="#e0663a"><title></title></path><text x="570.6" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">%65</text><text x="24.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff">--init, işleyici yok</text><path d="M255 120h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="265.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,06</text><path d="M485 120h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#e0663a"><title></title></path><text x="495.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">%0</text><text x="24.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff">Python + işleyici</text><path d="M255 158h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="265.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,06</text><path d="M485 158h116.0q4 0 4 4v12q0 4 -4 4h-116.0z" fill="#009dc0"><title></title></path><text x="613.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">%100</text><text x="24.0" y="211.0" font-size="15" text-anchor="start" fill="#ffffff">Betik, exec + işleyici</text><path d="M255 196h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="265.0" y="211.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0,06</text><path d="M485 196h116.0q4 0 4 4v12q0 4 -4 4h-116.0z" fill="#009dc0"><title></title></path><text x="613.0" y="211.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">%100</text></svg></div><figcaption><strong>Şekil 2.</strong> Kapanma süresi ve diske ulaşan kayıt payı.</figcaption></figure>
+<p>İkinci satır en can sıkıcı olanı: Programda düzgün bir işleyici <strong>var</strong>, testte çalışıyor, konteynerde hiç çağrılmıyor.</p>
+<p>Üçüncü satır yanlış güven veriyor. <code>--init</code>, araya sinyali ileten küçük bir süreç koyar. Kapanma hızlanır, ama program sinyali yakalamadığı için temizlik yapamadan ölür. <strong>Hızlı kapanma, temiz kapanma değildir.</strong></p>
+<h2>Çıkış kodunu okuyun</h2>
+<ul><li><strong>0:</strong> Program kendi isteğiyle kapandı.</li><li><strong>143</strong> (128 + 15): SIGTERM ile öldü, temizlik yapmadı.</li><li><strong>137</strong> (128 + 9): SIGKILL ile öldürüldü. <code>docker stop</code> sonrası görüyorsanız sinyal ulaşmıyor. Kendiliğinden görüyorsanız bellek sınırına da bakın.</li></ul>
+<pre tabindex="0"><code>docker inspect -f &#x27;{{.State.ExitCode}} {{.State.OOMKilled}}&#x27; konteyner-adi</code></pre>
+<h2>Uygulama</h2>
+<pre tabindex="0"><code>import signal
+import threading
+
+stopping = threading.Event()
+
+def request_stop(signum, frame):
+    stopping.set()              # burada iş yapmayın, yalnız haber verin
+
+def main(read_frame, process, close_all):
+    signal.signal(signal.SIGTERM, request_stop)
+    signal.signal(signal.SIGINT, request_stop)
+    try:
+        while not stopping.is_set():
+            frame = read_frame(timeout=0.5)     # süresiz beklemeyin
+            if frame is not None:
+                process(frame)
+    finally:
+        close_all()             # kuyruğu boşalt, dosyayı ve bağlantıyı kapat</code></pre>
+<p><code>timeout</code> olmadan yapılan bir okuma, kopmuş bir kamerada döngüyü sonsuza kadar tutar ve bayrak hiç kontrol edilmez.</p>
+<p>Başlatma tarafı:</p>
+<pre tabindex="0"><code>#!/bin/sh
+set -e
+echo &quot;ayarlar hazırlanıyor&quot;
+exec python app.py &quot;$@&quot;</code></pre>
+<p><code>exec</code>, kabuğun yerine programı koyar; programınız PID 1 olur. Dockerfile'da da köşeli parantezli yazımı kullanın: <code>CMD [&quot;python&quot;, &quot;app.py&quot;]</code>.</p>
+<h2>GStreamer ve video dosyaları</h2>
+<p>Video kaydeden bir hatta kapanış iki adımdır. Önce hatta "akış bitti" (EOS) olayı gönderilir, sonra bu olayın çıkışa ulaşması beklenir ve hat durdurulur. MP4 dosyasının dizini en sonda yazıldığı için bu adım atlanırsa dosya açılmaz.</p>
+<p>Bu iş 10 saniyeyi aşabiliyorsa süreyi bilerek uzatın: Compose dosyasında <code>stop_grace_period: 30s</code>.</p>
+<h2>Kontrol listesi</h2>
+<ol><li><code>docker stop</code> süresini ölçün. 10 saniyeye yakınsa sinyal ulaşmıyor.</li><li>Çıkış kodu 0 mı?</li><li>Başlatma betiğinin son satırı <code>exec</code> ile mi başlıyor?</li><li>Bütün beklemelerin bir süre sınırı var mı?</li><li>Program kendi çocuk süreçlerini başlatıyorsa <code>--init</code> de ekleyin; biten çocukları o toplar. İşleyicinin yerini tutmaz.</li></ol>
+<h2>Sınırlar</h2>
+<ul><li>Kaybolan satır sayısı tampon boyuna ve satır uzunluğuna bağlı. Sık yazan bir programda kayıp daha az, seyrek yazan birinde her şey olabilir.</li><li><code>docker stop</code> için geçerlidir. Elektrik kesintisinde hiçbir sinyal gelmez; önemli kayıtlar için ayrıca <code>fsync</code> gerekir.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://man7.org/linux/man-pages/man7/pid_namespaces.7.html" target="_blank" rel="noopener">Linux man-pages, pid_namespaces(7)</a></li><li><a href="https://docs.docker.com/reference/cli/docker/container/stop/" target="_blank" rel="noopener">Docker, docker container stop</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/sigterm_deney.py">sigterm_deney.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="disk-full-mysql.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">A full disk on a Docker server: why MySQL looks corrupted</span><span class="l-tr " lang="tr">Docker sunucusunda dolan disk: MySQL neden bozulmuş gibi görünür?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

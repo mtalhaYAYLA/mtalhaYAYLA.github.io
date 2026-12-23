@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A fifteen-minute test sees a leak in every system, because it measures warm-up. I used simulation to work out how many hours are needed and how to decide PASS, FAIL or UNKNOWN.">
+    <title data-en="Soak testing a vision system: how many hours does it take to see a memory leak? — Muhammed Talha Yayla" data-tr="Dayanıklılık testi: Bellek sızıntısını görmek için sistemi kaç saat çalıştırmalı? — Muhammed Talha Yayla">Soak testing a vision system: how many hours does it take to see a memory leak? — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/soak-test-memory-leak.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/soak-test-memory-leak.html">
+    <meta property="og:title" content="Soak testing a vision system: how many hours does it take to see a memory leak?">
+    <meta property="og:description" content="A fifteen-minute test sees a leak in every system, because it measures warm-up. I used simulation to work out how many hours are needed and how to decide PASS, FAIL or UNKNOWN.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/soak-test-memory-leak.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Soak testing a vision system: how many hours does it take to see a memory leak?", "alternativeHeadline": "Dayanıklılık testi: Bellek sızıntısını görmek için sistemi kaç saat çalıştırmalı?", "description": "A fifteen-minute test sees a leak in every system, because it measures warm-up. I used simulation to work out how many hours are needed and how to decide PASS, FAIL or UNKNOWN.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/soak-test-memory-leak.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/soak-test-memory-leak.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · Testing · Reliability</p>
+                <h1>Soak testing a vision system: how many hours does it take to see a memory leak?</h1>
+                <p class="article__lead">A fifteen-minute test sees a leak in every system, because it measures warm-up. I used simulation to work out how many hours are needed and how to decide PASS, FAIL or UNKNOWN.</p>
+                <img class="article__cover" src="../img/articles/soak-test-memory-leak.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> A vision system on site runs for weeks without a restart. A leak of 10 MB per hour goes unnoticed on the desk and becomes 7 GB in a month. Using synthetic memory records, I show why short tests mislead: two common rules that keep the warm-up in the data called 100% of leak-free systems leaky. A method that drops the warm-up and averages in blocks could approve a leak-free system only 16% of the time after 2 hours, 82% after 4 hours and 100% after 8.</p></div>
+<dl class="article__kpi"><div><dt>reached in a month by a 10 MB per hour leak</dt><dd>7 GB</dd></div><div><dt>false "leak" rate in a short test</dt><dd>100%</dd></div><div><dt>for a reliable verdict in this scenario</dt><dd>8 hours</dd></div></dl>
+<p>A few hundred frames answer "is it fast?". Answering "is it still up after four hours?" takes four hours. But is it really four? Would one be enough, or does it take twelve? That can be calculated.</p>
+<h2>Set the limit first</h2>
+<p>"No leak at all" is not a measurable goal. Ask instead: how much memory is free, and how long will the system stay on?</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>allowed slope</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mtext>free memory</mtext></mrow></mrow><mrow><mrow><mtext>running time</mtext></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>For 8 GB of free memory and 30 days, <code>8000 / 720 ≈ 11</code> MB per hour. In this article I use a limit of 10.</p>
+<h2>What does a memory record look like?</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 326" role="img" aria-label="Memory record" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="326" rx="8" fill="#160033"/><path d="M70 264.0H630" stroke="#3b2c57"/><text x="62.0" y="269.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 194.0H630" stroke="#3b2c57"/><text x="62.0" y="199.0" font-size="14" text-anchor="end" fill="#c4bfd2">150</text><path d="M70 124.0H630" stroke="#3b2c57"/><text x="62.0" y="129.0" font-size="14" text-anchor="end" fill="#c4bfd2">300</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">450</text><text x="70.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="210.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="350.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><text x="490.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">3</text><text x="630.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4</text><text x="350.0" y="308.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Time (hours)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Memory above the start (MB)</text><path d="M154.0 118.4L630.0 86.7" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><text x="616.0" y="75.0" font-size="14" text-anchor="end" fill="#ffffff">20 MB/hour</text><path d="M70.0 264.6L74.7 237.1L79.3 227.8L84.0 206.5L88.7 181.4L93.3 169.7L98.0 164.2L102.7 150.2L107.3 147.3L112.0 139.5L116.7 144.2L121.3 133.1L126.0 134.1L130.7 126.8L135.3 122.7L140.0 125.9L144.7 130.7L149.3 122.8L154.0 119.9L158.7 115.4L163.3 119.5L168.0 118.0L172.7 115.1L177.3 117.0L182.0 117.1L186.7 114.3L191.3 116.8L196.0 107.3L200.7 111.9L205.3 112.3L210.0 110.3L214.7 121.6L219.3 121.4L224.0 113.2L228.7 111.9L233.3 113.2L238.0 110.9L242.7 120.9L247.3 114.2L252.0 114.0L256.7 130.0L261.3 123.1L266.0 124.7L270.7 118.3L275.3 120.0L280.0 115.1L284.7 105.2L289.3 107.1L294.0 102.4L298.7 99.9L303.3 96.4L308.0 104.9L312.7 108.4L317.3 107.3L322.0 108.1L326.7 109.7L331.3 111.3L336.0 113.3L340.7 103.5L345.3 101.4L350.0 107.8L354.7 111.4L359.3 108.8L364.0 102.8L368.7 103.1L373.3 108.9L378.0 113.1L382.7 109.2L387.3 111.1L392.0 109.2L396.7 102.1L401.3 105.5L406.0 100.2L410.7 98.4L415.3 96.1L420.0 102.8L424.7 97.1L429.3 96.2L434.0 97.3L438.7 97.0L443.3 97.2L448.0 97.4L452.7 108.0L457.3 101.5L462.0 107.2L466.7 101.9L471.3 110.9L476.0 105.7L480.7 103.5L485.3 98.4L490.0 103.4L494.7 98.8L499.3 100.7L504.0 99.5L508.7 102.0L513.3 101.9L518.0 91.9L522.7 83.9L527.3 88.0L532.0 96.4L536.7 94.4L541.3 86.1L546.0 88.6L550.7 89.5L555.3 86.6L560.0 90.5L564.7 96.6L569.3 86.2L574.0 90.3L578.7 102.4L583.3 90.6L588.0 90.0L592.7 92.7L597.3 96.2L602.0 91.9L606.7 97.2L611.3 100.1L616.0 102.1L620.7 94.3L625.3 92.7" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path></svg></div><figcaption><strong>Figure 1.</strong> A synthetic record leaking 20 MB per hour. Warm-up for the first half hour, then fluctuation and a slow rise.</figcaption></figure>
+<p>Three things are stacked on top of each other:</p>
+<ul><li><strong>Warm-up.</strong> The model loads, buffers fill, caches grow. It rises fast and stops.</li><li><strong>Fluctuation.</strong> The allocator takes memory, frees it and does not return it. Measurements are not independent: if it is high now, it is high five seconds later.</li><li><strong>Leak.</strong> If there is one, a straight line hidden under the fluctuation.</li></ul>
+<h2>Experiment</h2>
+<p>300 MB of warm-up, 15 MB of fluctuation lasting a few minutes, one measurement every 5 seconds. 400 records per row. I tried four rules when there was <strong>no</strong> leak. Saying "leak" is a false alarm:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Duration</th><th scope="col">Last − first &gt; 50 MB</th><th scope="col">Line fit</th><th scope="col">Line fit without warm-up</th><th scope="col">Blocks without warm-up</th></tr></thead><tbody><tr><td>1 hour</td><td>100%</td><td>100%</td><td>68%</td><td>16%</td></tr><tr><td>4 hours</td><td>100%</td><td>100%</td><td>41%</td><td>8%</td></tr><tr><td>8 hours</td><td>100%</td><td>100%</td><td>44%</td><td>7%</td></tr></tbody></table></div>
+<p>The first two rules mistake warm-up for a leak. Running longer does not save them, because the warm-up stays in the record.</p>
+<p>The third makes a subtler mistake. It drops the warm-up but treats measurements taken every 5 seconds as independent. Acting as if it had thousands of measurements, it computes far too small an uncertainty and calls random fluctuation "significant". <strong>Measuring more often does not mean more information.</strong></p>
+<p>The last rule splits the record into blocks of 15 minutes or longer and works with their averages (in the 1-hour record a block can only be 7.5 minutes, which is why its false alarms are higher). Blocks are independent enough of each other.</p>
+<h2>Three answers: PASS, FAIL, UNKNOWN</h2>
+<p>Compute the slope as a range, not as a single number, and compare it with the limit:</p>
+<ul><li>The whole range is below the limit: <strong>PASS</strong></li><li>The whole range is above it: <strong>FAIL</strong></li><li>It contains the limit: <strong>UNKNOWN</strong>, run longer</li></ul>
+<div class="article__table"><table><thead><tr><th scope="col">Duration</th><th scope="col">Leak 0: PASS</th><th scope="col">Leak 0: FAIL</th><th scope="col">Leak 20: PASS</th><th scope="col">Leak 20: FAIL</th></tr></thead><tbody><tr><td>1 hour</td><td>5%</td><td>12%</td><td>2%</td><td>21%</td></tr><tr><td>2 hours</td><td>16%</td><td>3%</td><td>3%</td><td>10%</td></tr><tr><td>4 hours</td><td>82%</td><td>0%</td><td>0%</td><td>84%</td></tr><tr><td>8 hours</td><td>100%</td><td>0%</td><td>0%</td><td>100%</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 352" role="img" aria-label="Run length and verdict" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="352" rx="8" fill="#160033"/><path d="M70 264.0H630" stroke="#3b2c57"/><text x="62.0" y="269.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 211.5H630" stroke="#3b2c57"/><text x="62.0" y="216.5" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 159.0H630" stroke="#3b2c57"/><text x="62.0" y="164.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 106.5H630" stroke="#3b2c57"/><text x="62.0" y="111.5" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="70.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="120.9" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><text x="222.7" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4</text><text x="426.4" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">8</text><text x="630.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">12</text><text x="350.0" y="308.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Run length (hours)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Correct verdict (%)</text><path d="M70.0 254.0L120.9 229.9L222.7 90.8L426.4 54.0L630.0 54.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="254.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>4.8</title></circle><circle cx="120.9" cy="229.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>16.2</title></circle><circle cx="222.7" cy="90.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>82.5</title></circle><circle cx="426.4" cy="54.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100.0</title></circle><circle cx="630.0" cy="54.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100.0</title></circle><path d="M70.0 220.4L120.9 241.9L222.7 86.6L426.4 54.0L630.0 54.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="220.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>20.8</title></circle><circle cx="120.9" cy="241.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>10.5</title></circle><circle cx="222.7" cy="86.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>84.5</title></circle><circle cx="426.4" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0</title></circle><circle cx="630.0" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0</title></circle><rect x="70" y="327" width="14" height="14" rx="3" fill="#009dc0"/><text x="90.0" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">No leak → PASS</text><rect x="223.39999999999998" y="327" width="14" height="14" rx="3" fill="#e0663a"/><text x="243.4" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">20 MB/hour → FAIL</text></svg></div><figcaption><strong>Figure 2.</strong> Rate of correct verdicts. Up to 2 hours the answer is mostly UNKNOWN.</figcaption></figure>
+<p>The rows do not add up to 100; the rest is UNKNOWN. In a one-hour test that share is 83%. Writing "this was not long enough to decide" in a report is less pleasant than "no problem seen", but it is true.</p>
+<p>I used the same idea for the endurance run in <a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify</a>. A measure that cannot be read, such as temperature on a machine without a sensor, gives WARNING rather than PASS. Counting what you could not measure as passed makes a report look safer than it is.</p>
+<h2>Implementation</h2>
+<pre tabindex="0"><code>import numpy as np
+
+T95 = {2: 2.92, 3: 2.35, 4: 2.13, 5: 2.02, 6: 1.94, 7: 1.89, 8: 1.86, 9: 1.83, 10: 1.81}
+
+def leak_verdict(hours, mb, limit, warmup_h=1.0, block_h=0.25):
+    &quot;&quot;&quot;hours, mb: evenly spaced samples. Returns (verdict, low, high); slope in MB/hour.&quot;&quot;&quot;
+    hours, mb = np.asarray(hours, float), np.asarray(mb, float)
+    keep = hours &gt;= hours[0] + warmup_h
+    hours, mb = hours[keep], mb[keep]
+    n = min(12, int((hours[-1] - hours[0]) / block_h)) if len(hours) else 0
+    if n &lt; 4:
+        return &quot;UNKNOWN&quot;, None, None
+    x = np.array([b.mean() for b in np.array_split(hours, n)])
+    y = np.array([b.mean() for b in np.array_split(mb, n)])
+    xc = x - x.mean()
+    slope = (xc @ y) / (xc @ xc)
+    resid = y - y.mean() - slope * xc
+    err = np.sqrt((resid @ resid) / (n - 2) / (xc @ xc)) * T95[n - 2]
+    lo, hi = slope - err, slope + err
+    verdict = &quot;PASS&quot; if hi &lt; limit else &quot;FAIL&quot; if lo &gt; limit else &quot;UNKNOWN&quot;
+    return verdict, lo, hi</code></pre>
+<h2>What to measure</h2>
+<p>Memory alone is not enough. Record these in the same run:</p>
+<ol><li><strong>Process memory (RSS) and GPU memory</strong>, separately. A GPU leak does not show in RSS.</li><li><strong>Number of open files.</strong> Camera connections that were never closed pile up here first.</li><li><strong>Frame time, p99.</strong> If memory is flat while speed drops, a queue is growing.</li><li><strong>Temperature and clock speed.</strong> An edge device in a closed cabinet slows down in the second hour.</li><li><strong>Error count.</strong> Do not stop the run at the first error, count it.</li></ol>
+<p>Use real input. Looping a single image does not reveal the leak of a camera that drops and reconnects. If you can, switch one camera off and on a few times during the run.</p>
+<h2>Limits</h2>
+<ul><li>The records are synthetic. A system fluctuating by 60 MB instead of 15 needs a longer run for the same verdict. Measure the fluctuation of your own system and work out the duration again.</li><li>The leak is assumed to be linear. In a system that leaks only when a camera drops, the number of drops matters more than the hours.</li><li>Warm-up time is set by hand. If yours is longer than an hour, increase it.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35c.htm" target="_blank" rel="noopener">NIST/SEMATECH, Autocorrelation</a></li><li><a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify, source code</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/dayaniklilik_sim.py">dayaniklilik_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · Test · Güvenilirlik</p>
+                <h1>Dayanıklılık testi: Bellek sızıntısını görmek için sistemi kaç saat çalıştırmalı?</h1>
+                <p class="article__lead">On beş dakikalık test her sistemde sızıntı görür, çünkü ısınmayı ölçer. Kaç saat gerektiğini ve GEÇTİ, KALDI, BİLİNMİYOR kararının nasıl verileceğini simülasyonla hesapladım.</p>
+                <img class="article__cover" src="../img/articles/soak-test-memory-leak.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Sahaya giden bir görüntü işleme sistemi haftalarca kapanmadan çalışır. Saatte 10 MB'lık bir sızıntı masada fark edilmez, bir ayda 7 GB eder. Sentetik bellek kayıtlarıyla kısa testlerin neden yanılttığını gösterdim: Isınma süresini atmadan bakan iki yaygın kural, hiç sızıntısı olmayan sistemin %100'üne "sızdırıyor" dedi. Isınmayı atıp blok ortalaması alan yöntem, sızıntısız bir sistemi 2 saatte yalnız %16 oranında onaylayabildi, 4 saatte %82, 8 saatte %100.</p></div>
+<dl class="article__kpi"><div><dt>saatte 10 MB'lık sızıntının bir ayda ulaştığı bellek</dt><dd>7 GB</dd></div><div><dt>kısa testte yanlış "sızıntı var" oranı</dt><dd>%100</dd></div><div><dt>bu senaryoda güvenilir karar süresi</dt><dd>8 saat</dd></div></dl>
+<p>"Hızlı mı?" sorusunu birkaç yüz kareyle yanıtlarsınız. "Dört saat sonra hâlâ ayakta mı?" sorusunu yanıtlamak için dört saat beklemek gerekir. Peki gerçekten dört mü? Yoksa bir saat yeter mi, on iki mi gerekir? Bu hesaplanabilir.</p>
+<h2>Önce sınırı koyun</h2>
+<p>"Hiç sızıntı olmasın" ölçülebilir bir hedef değildir. Şunu sorun: Boş bellek ne kadar, sistem en uzun ne kadar açık kalacak?</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>izin verilen eğim</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mtext>boş bellek</mtext></mrow></mrow><mrow><mrow><mtext>çalışma süresi</mtext></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>8 GB boş bellek ve 30 gün için <code>8000 / 720 ≈ 11</code> MB/saat. Bu yazıda sınırı 10 aldım.</p>
+<h2>Bellek kaydı neye benzer?</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 326" role="img" aria-label="Bellek kaydı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="326" rx="8" fill="#160033"/><path d="M70 264.0H630" stroke="#3b2c57"/><text x="62.0" y="269.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 194.0H630" stroke="#3b2c57"/><text x="62.0" y="199.0" font-size="14" text-anchor="end" fill="#c4bfd2">150</text><path d="M70 124.0H630" stroke="#3b2c57"/><text x="62.0" y="129.0" font-size="14" text-anchor="end" fill="#c4bfd2">300</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">450</text><text x="70.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="210.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="350.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><text x="490.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">3</text><text x="630.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4</text><text x="350.0" y="308.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Süre (saat)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Başlangıca göre bellek (MB)</text><path d="M154.0 118.4L630.0 86.7" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><text x="616.0" y="75.0" font-size="14" text-anchor="end" fill="#ffffff">20 MB/saat</text><path d="M70.0 264.6L74.7 237.1L79.3 227.8L84.0 206.5L88.7 181.4L93.3 169.7L98.0 164.2L102.7 150.2L107.3 147.3L112.0 139.5L116.7 144.2L121.3 133.1L126.0 134.1L130.7 126.8L135.3 122.7L140.0 125.9L144.7 130.7L149.3 122.8L154.0 119.9L158.7 115.4L163.3 119.5L168.0 118.0L172.7 115.1L177.3 117.0L182.0 117.1L186.7 114.3L191.3 116.8L196.0 107.3L200.7 111.9L205.3 112.3L210.0 110.3L214.7 121.6L219.3 121.4L224.0 113.2L228.7 111.9L233.3 113.2L238.0 110.9L242.7 120.9L247.3 114.2L252.0 114.0L256.7 130.0L261.3 123.1L266.0 124.7L270.7 118.3L275.3 120.0L280.0 115.1L284.7 105.2L289.3 107.1L294.0 102.4L298.7 99.9L303.3 96.4L308.0 104.9L312.7 108.4L317.3 107.3L322.0 108.1L326.7 109.7L331.3 111.3L336.0 113.3L340.7 103.5L345.3 101.4L350.0 107.8L354.7 111.4L359.3 108.8L364.0 102.8L368.7 103.1L373.3 108.9L378.0 113.1L382.7 109.2L387.3 111.1L392.0 109.2L396.7 102.1L401.3 105.5L406.0 100.2L410.7 98.4L415.3 96.1L420.0 102.8L424.7 97.1L429.3 96.2L434.0 97.3L438.7 97.0L443.3 97.2L448.0 97.4L452.7 108.0L457.3 101.5L462.0 107.2L466.7 101.9L471.3 110.9L476.0 105.7L480.7 103.5L485.3 98.4L490.0 103.4L494.7 98.8L499.3 100.7L504.0 99.5L508.7 102.0L513.3 101.9L518.0 91.9L522.7 83.9L527.3 88.0L532.0 96.4L536.7 94.4L541.3 86.1L546.0 88.6L550.7 89.5L555.3 86.6L560.0 90.5L564.7 96.6L569.3 86.2L574.0 90.3L578.7 102.4L583.3 90.6L588.0 90.0L592.7 92.7L597.3 96.2L602.0 91.9L606.7 97.2L611.3 100.1L616.0 102.1L620.7 94.3L625.3 92.7" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path></svg></div><figcaption><strong>Şekil 1.</strong> Saatte 20 MB sızdıran sentetik bir kayıt. İlk yarım saat ısınma, gerisi dalgalanma ve yavaş bir yükseliş.</figcaption></figure>
+<p>Üç şey üst üste biner:</p>
+<ul><li><strong>Isınma.</strong> Model yüklenir, tamponlar dolar, önbellekler büyür. Hızlı yükselir ve durur.</li><li><strong>Dalgalanma.</strong> Bellek ayırıcı alır, bırakır, geri vermez. Ölçümler birbirinden bağımsız değildir: şimdi yüksekse beş saniye sonra da yüksektir.</li><li><strong>Sızıntı.</strong> Varsa düz bir çizgi, dalgalanmanın altında gizli.</li></ul>
+<h2>Deney</h2>
+<p>300 MB'lık ısınma, 15 MB'lık dalgalanma (birkaç dakika süren), 5 saniyede bir ölçüm. Her satır 400 kayıt. Dört kuralı hiç sızıntı <strong>yokken</strong> denedim. "Sızıntı var" demeleri yanlış alarmdır:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Süre</th><th scope="col">Son − ilk &gt; 50 MB</th><th scope="col">Doğru uydurma</th><th scope="col">Isınmasız doğru uydurma</th><th scope="col">Isınmasız blok</th></tr></thead><tbody><tr><td>1 saat</td><td>%100</td><td>%100</td><td>%68</td><td>%16</td></tr><tr><td>4 saat</td><td>%100</td><td>%100</td><td>%41</td><td>%8</td></tr><tr><td>8 saat</td><td>%100</td><td>%100</td><td>%44</td><td>%7</td></tr></tbody></table></div>
+<p>İlk iki kural ısınmayı sızıntı sanıyor. Süreyi uzatmak da kurtarmıyor, çünkü ısınma kaydın içinde duruyor.</p>
+<p>Üçüncü kural daha ince bir hata yapıyor. Isınmayı atıyor, ama 5 saniyede bir gelen ölçümleri bağımsız sayıyor. Binlerce ölçüm varmış gibi davranınca belirsizliği çok küçük hesaplıyor ve rastgele dalgalanmaya "anlamlı" diyor. <strong>Daha sık ölçmek daha çok bilgi demek değildir.</strong></p>
+<p>Son kural kaydı 15 dakika ya da daha uzun bloklara bölüp ortalamalarıyla çalışıyor (1 saatlik kayıtta blok ancak 7,5 dakika olabiliyor, yanlış alarmı da bu yüzden yüksek). Bloklar birbirinden yeterince bağımsız.</p>
+<h2>Üç cevap: GEÇTİ, KALDI, BİLİNMİYOR</h2>
+<p>Eğimi tek sayı olarak değil, aralık olarak hesaplayın ve sınırla karşılaştırın:</p>
+<ul><li>Aralığın tamamı sınırın altında: <strong>GEÇTİ</strong></li><li>Tamamı üstünde: <strong>KALDI</strong></li><li>Sınırı içeriyor: <strong>BİLİNMİYOR</strong>, daha uzun çalıştırın</li></ul>
+<div class="article__table"><table><thead><tr><th scope="col">Süre</th><th scope="col">Sızıntı 0: GEÇTİ</th><th scope="col">Sızıntı 0: KALDI</th><th scope="col">Sızıntı 20: GEÇTİ</th><th scope="col">Sızıntı 20: KALDI</th></tr></thead><tbody><tr><td>1 saat</td><td>%5</td><td>%12</td><td>%2</td><td>%21</td></tr><tr><td>2 saat</td><td>%16</td><td>%3</td><td>%3</td><td>%10</td></tr><tr><td>4 saat</td><td>%82</td><td>%0</td><td>%0</td><td>%84</td></tr><tr><td>8 saat</td><td>%100</td><td>%0</td><td>%0</td><td>%100</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 352" role="img" aria-label="Süre ve karar" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="352" rx="8" fill="#160033"/><path d="M70 264.0H630" stroke="#3b2c57"/><text x="62.0" y="269.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 211.5H630" stroke="#3b2c57"/><text x="62.0" y="216.5" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 159.0H630" stroke="#3b2c57"/><text x="62.0" y="164.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 106.5H630" stroke="#3b2c57"/><text x="62.0" y="111.5" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="70.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="120.9" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><text x="222.7" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4</text><text x="426.4" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">8</text><text x="630.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">12</text><text x="350.0" y="308.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Koşu süresi (saat)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Doğru karar (%)</text><path d="M70.0 254.0L120.9 229.9L222.7 90.8L426.4 54.0L630.0 54.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="254.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>4,8</title></circle><circle cx="120.9" cy="229.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>16,2</title></circle><circle cx="222.7" cy="90.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>82,5</title></circle><circle cx="426.4" cy="54.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100,0</title></circle><circle cx="630.0" cy="54.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100,0</title></circle><path d="M70.0 220.4L120.9 241.9L222.7 86.6L426.4 54.0L630.0 54.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="220.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>20,8</title></circle><circle cx="120.9" cy="241.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>10,5</title></circle><circle cx="222.7" cy="86.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>84,5</title></circle><circle cx="426.4" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0</title></circle><circle cx="630.0" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0</title></circle><rect x="70" y="327" width="14" height="14" rx="3" fill="#009dc0"/><text x="90.0" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">Sızıntı yok → GEÇTİ</text><rect x="263.9" y="327" width="14" height="14" rx="3" fill="#e0663a"/><text x="283.9" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">20 MB/saat → KALDI</text></svg></div><figcaption><strong>Şekil 2.</strong> Doğru karar oranı. 2 saate kadar cevap çoğunlukla BİLİNMİYOR.</figcaption></figure>
+<p>Satırların toplamı 100 etmiyor, kalan BİLİNMİYOR. Bir saatlik testte bu oran %83. Raporda "sorun görülmedi" yazmak yerine "bu süre karar vermeye yetmedi" yazmak daha az hoş ama doğrudur.</p>
+<p>Bu fikri <a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify</a>'daki dayanıklılık koşusunda da kullandım. Okunamayan bir ölçü, örneğin sensörü olmayan bir makinede sıcaklık, GEÇTİ değil UYARI verir. Ölçemediğinizi geçmiş saymak, raporu olduğundan güvenli gösterir.</p>
+<h2>Uygulama</h2>
+<pre tabindex="0"><code>import numpy as np
+
+T95 = {2: 2.92, 3: 2.35, 4: 2.13, 5: 2.02, 6: 1.94, 7: 1.89, 8: 1.86, 9: 1.83, 10: 1.81}
+
+def leak_verdict(hours, mb, limit, warmup_h=1.0, block_h=0.25):
+    &quot;&quot;&quot;hours, mb: eşit aralıklı ölçümler. (karar, alt, üst) döndürür; eğim MB/saat.&quot;&quot;&quot;
+    hours, mb = np.asarray(hours, float), np.asarray(mb, float)
+    keep = hours &gt;= hours[0] + warmup_h
+    hours, mb = hours[keep], mb[keep]
+    n = min(12, int((hours[-1] - hours[0]) / block_h)) if len(hours) else 0
+    if n &lt; 4:
+        return &quot;UNKNOWN&quot;, None, None
+    x = np.array([b.mean() for b in np.array_split(hours, n)])
+    y = np.array([b.mean() for b in np.array_split(mb, n)])
+    xc = x - x.mean()
+    slope = (xc @ y) / (xc @ xc)
+    resid = y - y.mean() - slope * xc
+    err = np.sqrt((resid @ resid) / (n - 2) / (xc @ xc)) * T95[n - 2]
+    lo, hi = slope - err, slope + err
+    verdict = &quot;PASS&quot; if hi &lt; limit else &quot;FAIL&quot; if lo &gt; limit else &quot;UNKNOWN&quot;
+    return verdict, lo, hi</code></pre>
+<h2>Neyi ölçmeli?</h2>
+<p>Bellek tek başına yetmez. Aynı koşuda şunları da kaydedin:</p>
+<ol><li><strong>Süreç belleği (RSS) ve GPU belleği</strong> ayrı ayrı. GPU sızıntısı RSS'te görünmez.</li><li><strong>Açık dosya sayısı.</strong> Kapanmayan kamera bağlantıları önce burada birikir.</li><li><strong>Kare süresi, p99.</strong> Bellek düz dururken hız düşüyorsa bir kuyruk büyüyordur.</li><li><strong>Sıcaklık ve saat hızı.</strong> Kapalı panodaki bir uç cihaz ikinci saatte yavaşlar.</li><li><strong>Hata sayısı.</strong> Tek hatada koşuyu durdurmayın, sayın.</li></ol>
+<p>Koşuyu gerçek girdiyle yapın. Tek bir görüntüyü döngüye sokmak, kopup bağlanan kameranın sızıntısını göstermez. Mümkünse koşu boyunca bir kamerayı birkaç kez kapatıp açın.</p>
+<h2>Sınırlar</h2>
+<ul><li>Kayıtlar sentetik. Dalgalanması 15 MB yerine 60 MB olan bir sistem aynı karar için daha uzun koşu ister. Kendi sisteminizin dalgalanmasını ölçüp süreyi yeniden hesaplayın.</li><li>Sızıntı düz kabul edildi. Yalnızca kamera koptuğunda sızdıran bir sistemde kopma sayısı, saatten önemlidir.</li><li>Isınma süresi elle verildi. Isınmanız bir saatten uzunsa değeri büyütün.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/eda35c.htm" target="_blank" rel="noopener">NIST/SEMATECH, Autocorrelation</a></li><li><a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify, kaynak kod</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/dayaniklilik_sim.py">dayaniklilik_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="transparent-packaging-glare.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Machine vision lighting: fixing glare on transparent packaging with light, not software</span><span class="l-tr " lang="tr">Makine görüsünde aydınlatma: Şeffaf ambalajdaki yansımayı ışıkla çözmek</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

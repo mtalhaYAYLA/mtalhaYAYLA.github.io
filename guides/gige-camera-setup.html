@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Set the network card permanently when connecting an industrial camera to Linux, calculate how many frames the cable can carry and find why frames are lost.">
+    <title data-en="Connecting a GigE camera: address, bandwidth, lost frames — Muhammed Talha Yayla" data-tr="GigE kamera bağlamak: Adres, bant genişliği, kayıp kare — Muhammed Talha Yayla">Connecting a GigE camera: address, bandwidth, lost frames — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/gige-camera-setup.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/gige-camera-setup.html">
+    <meta property="og:title" content="Connecting a GigE camera: address, bandwidth, lost frames">
+    <meta property="og:description" content="Set the network card permanently when connecting an industrial camera to Linux, calculate how many frames the cable can carry and find why frames are lost.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/gige-camera-setup.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Connecting a GigE camera: address, bandwidth, lost frames", "alternativeHeadline": "GigE kamera bağlamak: Adres, bant genişliği, kayıp kare", "description": "Set the network card permanently when connecting an industrial camera to Linux, calculate how many frames the cable can carry and find why frames are lost.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/gige-camera-setup.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/gige-camera-setup.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · Machine Vision · Network</p>
+                <h1>Connecting a GigE camera: address, bandwidth, lost frames</h1>
+                <p class="article__lead">Set the network card permanently when connecting an industrial camera to Linux, calculate how many frames the cable can carry and find why frames are lost.</p>
+                <img class="article__cover" src="../img/articles/gige-camera-setup.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> GigE Vision cameras send uncompressed video over a network cable. Two things gave me the most trouble during installation: an address that vanished on restart, and asking more of the cable than it can carry. Both can be prevented from the start.</p></div>
+<h2>Two network cards, two jobs</h2>
+<p>Plug the camera into a card of its own, not into the internet line. First see which is which:</p>
+<pre tabindex="0"><code>ip -br addr</code></pre>
+<p>The internet card has an address. The camera card shows <code>UP</code> but has no address; that is the one. Names of USB-to-network adapters start with <code>enx</code>. Put this name where you see <code>CARD</code> below.</p>
+<h2>Temporary and permanent address</h2>
+<p>For a quick test:</p>
+<pre tabindex="0"><code>sudo ip addr add 192.168.1.10/24 dev CARD</code></pre>
+<p>Seeing the camera does not mean the job is done. This address is deleted on restart, or when the adapter is unplugged. It is the classic reason behind "it worked yesterday and this morning there is no camera". The permanent version:</p>
+<pre tabindex="0"><code>sudo nmcli con add type ethernet ifname CARD con-name Camera ip4 192.168.1.10/24</code></pre>
+<pre tabindex="0"><code>nmcli con show Camera | grep ipv4.addresses</code></pre>
+<p>Restart the computer and check again. Do not call it permanent before a restart. I explain how to choose addresses in <a href="../guides/camera-network-subnet.html">the subnet guide</a>.</p>
+<h2>How many frames can the cable carry?</h2>
+<p>For uncompressed video the maths is one multiplication:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>B</mi></mrow><mrow><mo>=</mo></mrow><mrow><mi>W</mi></mrow><mrow><mo>×</mo></mrow><mrow><mi>H</mi></mrow><mrow><mo>×</mo></mrow><mrow><mi>b</mi></mrow><mrow><mo>×</mo></mrow><mrow><mi>f</mi></mrow></mrow></math></div>
+<p><code>W</code> and <code>H</code> are pixels, <code>b</code> is bits per pixel and <code>f</code> is frames per second. A 5-megapixel camera (2448 × 2048) at 8 bits makes 40 megabits per frame. After packet headers, a 1-gigabit cable carries that at most <strong>23.7 times</strong> per second. A catalogue that says 30 frames does not change this.</p>
+<form class="calc" data-calc="gige" onsubmit="return false"><div class="calc__in"><label>Width (pixels)<input type="number" min="0" step="any" name="w" value="2448" autocomplete="off"></label><label>Height (pixels)<input type="number" min="0" step="any" name="h" value="2048" autocomplete="off"></label><label>Bits per pixel<input type="number" min="0" step="any" name="bit" value="8" autocomplete="off"></label><label>Frames per second<input type="number" min="0" step="any" name="fps" value="20" autocomplete="off"></label><label>Cameras on the cable<input type="number" min="0" step="any" name="cam" value="1" autocomplete="off"></label><label>Packet size (MTU)<input type="number" min="0" step="any" name="mtu" value="1500" autocomplete="off"></label></div><dl class="calc__out" aria-live="polite"><div><dt>Needed line rate</dt><dd data-out="mb">–</dd></div><div><dt>Highest frame rate</dt><dd data-out="max">–</dd></div><div><dt>Cable use</dt><dd data-out="use">–</dd></div></dl><p class="calc__note" data-out="note"></p></form>
+<h2>What does a jumbo packet bring?</h2>
+<p>The usual packet size on a network is 1500 bytes (MTU). Raising it to 9000 only takes the frame rate from 23.7 to 24.7. The real gain is elsewhere:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 100" role="img" aria-label="Packets per frame" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="100" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">MTU 1500</text><path d="M130 24h426.0q4 0 4 4v12q0 4 -4 4h-426.0z" fill="#e0663a"><title>MTU 1500</title></path><text x="568.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">3,425 packets</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">MTU 9000</text><path d="M130 62h66.3q4 0 4 4v12q0 4 -4 4h-66.3z" fill="#009dc0"><title>MTU 9000</title></path><text x="208.3" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">560 packets</text></svg></div><figcaption><strong>Figure 1.</strong> Into how many packets is one frame split? 5 megapixels, 8 bits.</figcaption></figure>
+<p>The processor does separate work for every packet. A sixth of the packets means less load and fewer losses.</p>
+<pre tabindex="0"><code>sudo nmcli con mod Camera 802-3-ethernet.mtu 9000 &amp;&amp; sudo nmcli con up Camera</code></pre>
+<p>The camera, the switch and the network card must <strong>all three</strong> support 9000. To test it, send a packet that may not be split (8972 = 9000 − 28 bytes of headers):</p>
+<pre tabindex="0"><code>ping -M do -s 8972 -c 3 CAMERA_IP</code></pre>
+<p>If you see <code>message too long</code>, one of the links in between is still at 1500.</p>
+<h2>If frames are lost</h2>
+<ol><li><strong>Maths:</strong> does the result above pass 1 gigabit? Two cameras coming from the same switch over one cable share that cable.</li><li><strong>Receive buffer:</strong> frames arrive in bursts. If the space Linux reserves is small, it overflows. <code>sysctl net.core.rmem_max</code> shows the limit.</li><li><strong>Delay between packets:</strong> increase the "packet delay" setting in the camera, so that several cameras do not start talking at the same moment.</li><li><strong>USB adapter:</strong> it becomes unstable under extra load. For a system that runs all the time, choose a network card on the motherboard.</li><li><strong>Only the region you need:</strong> if you do not need the full frame, define an ROI in the camera. Half the height is half the traffic.</li></ol>
+<p>To learn which one helped, change them <strong>one at a time</strong> and watch the lost-packet counter in the camera software.</p>
+<h2>Exercise</h2>
+<p>Two cameras, 1920 × 1200, 8 bits, 25 frames per second. Do they fit in one gigabit cable? Find out with the calculator.</p>
+<p>Answer: one camera makes 460.8 megabits, two make 921.6. With 1500-byte packets the cable carries 952 megabits, so they fit with a 3 percent margin. That is not enough in the field; consider an ROI or a second network card.</p>
+<h2>References</h2>
+<ol><li><a href="https://www.automate.org/vision/vision-standards/vision-standards-gige-vision" target="_blank" rel="noopener">A3, the GigE Vision standard</a></li><li><a href="https://networkmanager.dev/docs/api/latest/nmcli-examples.html" target="_blank" rel="noopener">NetworkManager, nmcli examples</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · Makine Görüsü · Ağ</p>
+                <h1>GigE kamera bağlamak: Adres, bant genişliği, kayıp kare</h1>
+                <p class="article__lead">Endüstriyel kamerayı Linux'a bağlarken ağ kartını kalıcı ayarlayın, kablonun kaç kare taşıyacağını hesaplayın ve kare kaybının nedenini bulun.</p>
+                <img class="article__cover" src="../img/articles/gige-camera-setup.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> GigE Vision kameralar görüntüyü sıkıştırmadan ağ kablosundan yollar. Kurulumda beni en çok uğraştıran iki konu vardı: yeniden başlatınca kaybolan adres ve kablonun taşıyabileceğinden fazlasını istemek. İkisi de baştan önlenebilir.</p></div>
+<h2>İki ağ kartı, iki iş</h2>
+<p>Kamerayı internet hattına değil, kendisine ayrılmış bir karta takın. Önce hangisinin hangisi olduğunu görün:</p>
+<pre tabindex="0"><code>ip -br addr</code></pre>
+<p>İnternet kartında bir adres vardır. Kamera kartı <code>UP</code> görünür ama adresi boştur; aradığınız odur. USB'den ağa dönüştürücülerin adı <code>enx</code> ile başlar. Aşağıda <code>KART</code> yazan yere bu adı koyun.</p>
+<h2>Geçici ve kalıcı adres</h2>
+<p>Hızlı deneme için:</p>
+<pre tabindex="0"><code>sudo ip addr add 192.168.1.10/24 dev KART</code></pre>
+<p>Kamera göründüyse iş bitmiş sayılmaz. Bu adres yeniden başlatınca ya da dönüştürücü çıkarılıp takılınca silinir. "Dün çalışıyordu, bu sabah kamera yok" arızasının klasik nedeni budur. Kalıcısı:</p>
+<pre tabindex="0"><code>sudo nmcli con add type ethernet ifname KART con-name Kamera ip4 192.168.1.10/24</code></pre>
+<pre tabindex="0"><code>nmcli con show Kamera | grep ipv4.addresses</code></pre>
+<p>Bilgisayarı yeniden başlatıp bir kez daha bakın. Yeniden başlatmadan "kalıcı" demeyin. Adresleri nasıl seçeceğinizi <a href="../guides/camera-network-subnet.html">alt ağ rehberinde</a> anlattım.</p>
+<h2>Kablo kaç kare taşır?</h2>
+<p>Sıkıştırılmamış görüntünün hesabı basit bir çarpmadır:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>B</mi></mrow><mrow><mo>=</mo></mrow><mrow><mi>G</mi></mrow><mrow><mo>×</mo></mrow><mrow><mi>Y</mi></mrow><mrow><mo>×</mo></mrow><mrow><mi>b</mi></mrow><mrow><mo>×</mo></mrow><mrow><mi>f</mi></mrow></mrow></math></div>
+<p><code>G</code> ve <code>Y</code> piksel, <code>b</code> piksel başına bit, <code>f</code> saniyedeki kare. 5 megapiksellik (2448 × 2048), 8 bit bir kamera kare başına 40 megabit üretir. 1 gigabitlik kablo, paket başlıkları düşüldükten sonra bunu saniyede en çok <strong>23,7 kez</strong> taşır. Kamera kataloğunda 30 kare yazması bunu değiştirmez.</p>
+<form class="calc" data-calc="gige" onsubmit="return false"><div class="calc__in"><label>Genişlik (piksel)<input type="number" min="0" step="any" name="w" value="2448" autocomplete="off"></label><label>Yükseklik (piksel)<input type="number" min="0" step="any" name="h" value="2048" autocomplete="off"></label><label>Piksel başına bit<input type="number" min="0" step="any" name="bit" value="8" autocomplete="off"></label><label>Saniyede kare<input type="number" min="0" step="any" name="fps" value="20" autocomplete="off"></label><label>Aynı kablodaki kamera<input type="number" min="0" step="any" name="cam" value="1" autocomplete="off"></label><label>Paket boyu (MTU)<input type="number" min="0" step="any" name="mtu" value="1500" autocomplete="off"></label></div><dl class="calc__out" aria-live="polite"><div><dt>Gereken hat</dt><dd data-out="mb">–</dd></div><div><dt>En yüksek kare hızı</dt><dd data-out="max">–</dd></div><div><dt>Kablo doluluğu</dt><dd data-out="use">–</dd></div></dl><p class="calc__note" data-out="note"></p></form>
+<h2>Jumbo paket ne kazandırır?</h2>
+<p>Ağdaki olağan paket boyu 1500 bayttır (MTU). 9000'e çıkarınca kare hızı yalnızca 23,7'den 24,7'ye çıkar. Asıl kazanç başkadır:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 100" role="img" aria-label="Kare başına paket" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="100" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">MTU 1500</text><path d="M130 24h426.0q4 0 4 4v12q0 4 -4 4h-426.0z" fill="#e0663a"><title>MTU 1500</title></path><text x="568.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">3.425 paket</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">MTU 9000</text><path d="M130 62h66.3q4 0 4 4v12q0 4 -4 4h-66.3z" fill="#009dc0"><title>MTU 9000</title></path><text x="208.3" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">560 paket</text></svg></div><figcaption><strong>Şekil 1.</strong> Bir kare kaç pakete bölünür? 5 megapiksel, 8 bit.</figcaption></figure>
+<p>İşlemci her paket için ayrı iş yapar. Altıda bir paket, daha az yük ve daha az kayıp demektir.</p>
+<pre tabindex="0"><code>sudo nmcli con mod Kamera 802-3-ethernet.mtu 9000 &amp;&amp; sudo nmcli con up Kamera</code></pre>
+<p>Kamera, switch ve ağ kartının <strong>üçü de</strong> 9000'i desteklemelidir. Sınamak için paketin bölünmesini yasaklayıp yollayın (8972 = 9000 − 28 bayt başlık):</p>
+<pre tabindex="0"><code>ping -M do -s 8972 -c 3 KAMERA_IP</code></pre>
+<p><code>message too long</code> görürseniz aradaki halkalardan biri 1500'de kalmıştır.</p>
+<h2>Kare kayboluyorsa</h2>
+<ol><li><strong>Hesap:</strong> Yukarıdaki sonuç 1 gigabiti aşıyor mu? Aynı switch'ten tek kabloyla gelen iki kamera, o kabloyu paylaşır.</li><li><strong>Alıcı belleği:</strong> Kareler patlama hâlinde gelir. Linux'un ayırdığı alan küçükse taşar. Sınırı <code>sysctl net.core.rmem_max</code> gösterir.</li><li><strong>Paketler arası bekleme:</strong> Kameradaki "packet delay" ayarını artırın. Birden fazla kamera aynı anda konuşmaya başlamaz.</li><li><strong>USB dönüştürücü:</strong> Yanında fazladan yük varsa kararsızlaşır. Sürekli çalışacak sistemde anakarta takılı ağ kartını seçin.</li><li><strong>Yalnızca ilgili bölge:</strong> Karenin tamamı gerekmiyorsa kamerada ROI tanımlayın. Yarım yükseklik, yarım trafik eder.</li></ol>
+<p>Bunların hangisinin işe yaradığını anlamak için <strong>birer birer</strong> değiştirin ve kamera yazılımındaki kayıp paket sayacına bakın.</p>
+<h2>Alıştırma</h2>
+<p>İki kamera, 1920 × 1200, 8 bit, saniyede 25 kare. Tek gigabit kablodan geçer mi? Hesap makinesiyle bulun.</p>
+<p>Yanıt: Bir kamera 460,8 megabit üretir, ikisi 921,6. 1500'lük paketle kablonun taşıdığı 952 megabite sığar, ama yüzde 3 payla. Sahada bu pay yetmez; ROI ya da ikinci ağ kartı düşünün.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://www.automate.org/vision/vision-standards/vision-standards-gige-vision" target="_blank" rel="noopener">A3, GigE Vision standardı</a></li><li><a href="https://networkmanager.dev/docs/api/latest/nmcli-examples.html" target="_blank" rel="noopener">NetworkManager, nmcli örnekleri</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="camera-network-subnet.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">IP and subnet maths for a camera network</span><span class="l-tr " lang="tr">Kamera ağı kurarken IP ve alt ağ hesabı</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+    <script src="../js/calc.js?v=8f6625e7"></script>
+</body>
+
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="I took down one of three RTSP cameras on purpose and measured the result. A single timeout value can pull the healthy cameras from 25 FPS to 1 FPS.">
+    <title data-en="RTSP camera dropouts in DeepStream: reconnection and the right timeout — Muhammed Talha Yayla" data-tr="DeepStream&#x27;de RTSP kamera kopması: Yeniden bağlanma ve doğru zaman aşımı — Muhammed Talha Yayla">RTSP camera dropouts in DeepStream: reconnection and the right timeout — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/deepstream-rtsp-reconnect.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/deepstream-rtsp-reconnect.html">
+    <meta property="og:title" content="RTSP camera dropouts in DeepStream: reconnection and the right timeout">
+    <meta property="og:description" content="I took down one of three RTSP cameras on purpose and measured the result. A single timeout value can pull the healthy cameras from 25 FPS to 1 FPS.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/deepstream-rtsp-reconnect.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "RTSP camera dropouts in DeepStream: reconnection and the right timeout", "alternativeHeadline": "DeepStream'de RTSP kamera kopması: Yeniden bağlanma ve doğru zaman aşımı", "description": "I took down one of three RTSP cameras on purpose and measured the result. A single timeout value can pull the healthy cameras from 25 FPS to 1 FPS.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/deepstream-rtsp-reconnect.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/deepstream-rtsp-reconnect.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · DeepStream · RTSP</p>
+                <h1>RTSP camera dropouts in DeepStream: reconnection and the right timeout</h1>
+                <p class="article__lead">I took down one of three RTSP cameras on purpose and measured the result. A single timeout value can pull the healthy cameras from 25 FPS to 1 FPS.</p>
+                <img class="article__cover" src="../img/articles/deepstream-rtsp-reconnect.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> I ran camera-loss tests on DeepStream 9.0 with three synthetic RTSP cameras. With <code>batched-push-timeout</code> at 40 ms, losing one camera did not affect the others; at 1000 ms the healthy cameras fell to 1 FPS. Reconnection is off by default in the version I examined: without explicit settings, the camera did not return even after its server came back.</p></div>
+<dl class="article__kpi"><div><dt>healthy cameras, 1000 ms timeout</dt><dd>1 FPS</dd></div><div><dt>healthy cameras, 40 ms timeout</dt><dd>25 FPS</dd></div><div><dt>default state of reconnection</dt><dd>Off</dd></div></dl>
+<p>A video analytics system that ran for weeks on your desk can go silent in its first week on site. The model is rarely at fault. Someone restarted a switch, a cable came loose, or a camera rebooted itself.</p>
+<p>I treat camera loss as one of the system's normal states. I build three layers for it, and I measure that each one really works.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 296" role="img" aria-label="Three recovery layers" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="296" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">The larger the outage, the further out the layer that handles it</text><rect x="24" y="56" width="632" height="62" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="42.0" y="93.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">1 · nvstreammux</text><text x="218.0" y="93.0" font-size="16" text-anchor="start" fill="#c4bfd2">Keeps the other cameras moving</text><text x="640.0" y="93.0" font-size="15" text-anchor="end" fill="#ffffff">milliseconds</text><rect x="24" y="132" width="632" height="62" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="42.0" y="169.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">2 · nvurisrcbin</text><text x="218.0" y="169.0" font-size="16" text-anchor="start" fill="#c4bfd2">Reconnects the lost camera</text><text x="640.0" y="169.0" font-size="15" text-anchor="end" fill="#ffffff">seconds</text><rect x="24" y="208" width="632" height="62" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="42.0" y="245.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">3 · watchdog</text><text x="218.0" y="245.0" font-size="16" text-anchor="start" fill="#c4bfd2">Restarts the process if everything is silent</text><text x="640.0" y="245.0" font-size="15" text-anchor="end" fill="#ffffff">a minute</text></svg></div><figcaption><strong>Figure 1.</strong> The three layers. The first two live inside the pipeline, the third outside it.</figcaption></figure>
+<h2>Test setup and method</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Component</th><th scope="col">Value</th></tr></thead><tbody><tr><td>DeepStream</td><td>9.0, NVIDIA's official container image</td></tr><tr><td>GStreamer</td><td>1.24.2</td></tr><tr><td>GPU</td><td>RTX 5090, driver 595.112.07</td></tr><tr><td>Cameras</td><td>3 local RTSP servers, 1280×720, 25 FPS, H.264, TCP</td></tr><tr><td>Pipeline</td><td>3 × <code>nvurisrcbin</code> → <code>nvstreammux</code> → <code>fakesink</code></td></tr></tbody></table></div>
+<p>Each camera is a separate process. At second 8 I took camera 2 down in two different ways: by freezing the process (like a hung camera) and by killing it (like a rebooting camera). At the <code>nvstreammux</code> output I counted the frames in every batch, per camera.</p>
+<h2>Layer 1: One camera must not slow the others</h2>
+<p><code>nvstreammux</code> collects frames from all cameras into one batch. When a camera goes silent, the batch never fills. <code>batched-push-timeout</code> decides how long the mux holds an incomplete batch [1].</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-label="Healthy camera FPS" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="350" rx="8" fill="#160033"/><rect x="201.60000000000002" y="60" width="225.6" height="230" fill="#ffffff" opacity=".06"/><text x="314.4" y="80.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Camera 2 is down</text><path d="M70 290.0H540" stroke="#3b2c57"/><text x="62.0" y="295.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 244.0H540" stroke="#3b2c57"/><text x="62.0" y="249.0" font-size="14" text-anchor="end" fill="#c4bfd2">5</text><path d="M70 198.0H540" stroke="#3b2c57"/><text x="62.0" y="203.0" font-size="14" text-anchor="end" fill="#c4bfd2">10</text><path d="M70 152.0H540" stroke="#3b2c57"/><text x="62.0" y="157.0" font-size="14" text-anchor="end" fill="#c4bfd2">15</text><path d="M70 106.0H540" stroke="#3b2c57"/><text x="62.0" y="111.0" font-size="14" text-anchor="end" fill="#c4bfd2">20</text><path d="M70 60.0H540" stroke="#3b2c57"/><text x="62.0" y="65.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><text x="145.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">5</text><text x="239.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="333.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">15</text><text x="427.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20</text><text x="521.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">25</text><text x="305.0" y="334.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Test time (seconds)</text><text x="28.0" y="46.0" font-size="14" text-anchor="start" fill="#c4bfd2">FPS of a healthy camera</text><path d="M70.0 69.2L88.8 60.0L107.6 60.0L126.4 60.0L145.2 60.0L164.0 60.0L182.8 60.0L201.6 69.2L220.4 60.0L239.2 60.0L258.0 60.0L276.8 60.0L295.6 60.0L314.4 60.0L333.2 60.0L352.0 60.0L370.8 60.0L389.6 60.0L408.4 87.6L427.2 60.0L446.0 60.0L464.8 60.0L483.6 60.0L502.4 60.0L521.2 60.0L540.0 60.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>40 ms</title></path><path d="M70.0 69.2L88.8 60.0L107.6 60.0L126.4 60.0L145.2 60.0L164.0 60.0L182.8 60.0L201.6 161.2L220.4 244.0L239.2 244.0L258.0 244.0L276.8 244.0L295.6 244.0L314.4 244.0L333.2 244.0L352.0 244.0L370.8 244.0L389.6 234.8L408.4 253.2L427.2 142.8L446.0 60.0L464.8 60.0L483.6 60.0L502.4 60.0L521.2 60.0L540.0 60.0" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>200 ms</title></path><path d="M70.0 69.2L88.8 60.0L107.6 60.0L126.4 60.0L145.2 60.0L164.0 60.0L182.8 60.0L201.6 170.4L220.4 280.8L239.2 280.8L258.0 280.8L276.8 280.8L295.6 280.8L314.4 280.8L333.2 280.8L352.0 280.8L370.8 280.8L389.6 280.8L408.4 280.8L427.2 170.4L446.0 60.0L464.8 60.0L483.6 60.0L502.4 60.0L521.2 60.0L540.0 60.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>1000 ms</title></path><circle cx="556" cy="60.0" r="5" fill="#009dc0"/><text x="566.0" y="65.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">25 FPS</text><text x="566.0" y="82.0" font-size="13" text-anchor="start" fill="#c4bfd2">40 ms</text><circle cx="556" cy="244.0" r="5" fill="#a07fe0"/><text x="566.0" y="249.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">5 FPS</text><text x="566.0" y="232.0" font-size="13" text-anchor="start" fill="#c4bfd2">200 ms</text><circle cx="556" cy="282.8" r="5" fill="#e0663a"/><text x="566.0" y="287.8" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1 FPS</text><text x="566.0" y="304.8" font-size="13" text-anchor="start" fill="#c4bfd2">1000 ms</text></svg></div><figcaption><strong>Figure 2.</strong> FPS of a healthy camera while camera 2 is down. The only difference is batched-push-timeout.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col"><code>batched-push-timeout</code></th><th scope="col">FPS of the healthy cameras</th></tr></thead><tbody><tr><td>40,000 (40 ms)</td><td>25</td></tr><tr><td>200,000 (200 ms)</td><td>5</td></tr><tr><td>1,000,000 (1 s)</td><td>1</td></tr><tr><td>-1 (no limit)</td><td>0 (no frames for about 12 seconds)</td></tr></tbody></table></div>
+<p>I ran the first three values three times each and the result did not change. The logic is simple: with one camera missing, every batch waits for the full timeout, so the rate becomes roughly <code>1 / timeout</code>. For 200 ms that is exactly 5 FPS.</p>
+<p>This gives the setting an upper bound: <strong>the timeout should not exceed the interval between two camera frames.</strong> At 25 FPS that is 40 ms:</p>
+<pre tabindex="0"><code># Unit is microseconds: 40000 = 40 ms
+mux.set_property(&quot;batched-push-timeout&quot;, int(1_000_000 / camera_fps))</code></pre>
+<p>What makes this mistake hard to spot is that it stays invisible while every camera works. In my test all four settings delivered the same 25 FPS for the first 7 seconds.</p>
+<h2>Layer 2: Let the source reconnect itself</h2>
+<p><code>nvurisrcbin</code> can reconnect to a lost RTSP source, but it may not do so unless you configure it. In this version <code>gst-inspect-1.0 nvurisrcbin</code> reports a default of 0 for <code>rtsp-reconnect-interval</code>, which means "disabled". The documentation page shows 10, with 4 attempts [2]. I tested which one holds.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 376" role="img" aria-label="Reconnection" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="376" rx="8" fill="#160033"/><rect x="165.9" y="44" width="121.0" height="56" fill="#ffffff" opacity=".08"/><path d="M60 100H650" stroke="#3b2c57"/><text x="60.0" y="32.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">Default settings (interval = 0)</text><text x="52.0" y="52.0" font-size="13" text-anchor="end" fill="#c4bfd2">25</text><text x="52.0" y="104.0" font-size="13" text-anchor="end" fill="#c4bfd2">0</text><path d="M60.0 46.2L75.1 44.0L90.3 44.0L105.4 44.0L120.5 44.0L135.6 44.0L150.8 44.0L165.9 70.9L181.0 100.0L196.2 100.0L211.3 100.0L226.4 100.0L241.5 100.0L256.7 100.0L271.8 100.0L286.9 100.0L302.1 100.0L317.2 100.0L332.3 100.0L347.4 100.0L362.6 100.0L377.7 100.0L392.8 100.0L407.9 100.0L423.1 100.0L438.2 100.0L453.3 100.0L468.5 100.0L483.6 100.0L498.7 100.0L513.8 100.0L529.0 100.0L544.1 100.0L559.2 100.0L574.4 100.0L589.5 100.0L604.6 100.0L619.7 100.0L634.9 100.0L650.0 100.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Default settings (interval = 0)</title></path><text x="226.4" y="78.0" font-size="13" text-anchor="middle" fill="#c4bfd2">server down</text><rect x="165.9" y="150" width="121.0" height="56" fill="#ffffff" opacity=".08"/><path d="M60 206H650" stroke="#3b2c57"/><text x="60.0" y="138.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">interval = 10, attempts = -1</text><text x="52.0" y="158.0" font-size="13" text-anchor="end" fill="#c4bfd2">25</text><text x="52.0" y="210.0" font-size="13" text-anchor="end" fill="#c4bfd2">0</text><path d="M60.0 152.2L75.1 150.0L90.3 150.0L105.4 150.0L120.5 150.0L135.6 150.0L150.8 150.0L165.9 179.1L181.0 206.0L196.2 206.0L211.3 206.0L226.4 206.0L241.5 206.0L256.7 206.0L271.8 206.0L286.9 206.0L302.1 206.0L317.2 206.0L332.3 152.2L347.4 150.0L362.6 150.0L377.7 150.0L392.8 150.0L407.9 150.0L423.1 150.0L438.2 150.0L453.3 150.0L468.5 150.0L483.6 150.0L498.7 150.0L513.8 150.0L529.0 150.0L544.1 150.0L559.2 150.0L574.4 150.0L589.5 150.0L604.6 150.0L619.7 150.0L634.9 150.0L650.0 150.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>interval = 10, attempts = -1</title></path><text x="226.4" y="184.0" font-size="13" text-anchor="middle" fill="#c4bfd2">server down</text><rect x="165.9" y="256" width="393.3" height="56" fill="#ffffff" opacity=".08"/><path d="M60 312H650" stroke="#3b2c57"/><text x="60.0" y="244.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">interval = 5, attempts = 2</text><text x="52.0" y="264.0" font-size="13" text-anchor="end" fill="#c4bfd2">25</text><text x="52.0" y="316.0" font-size="13" text-anchor="end" fill="#c4bfd2">0</text><path d="M60.0 260.5L75.1 256.0L90.3 256.0L105.4 256.0L120.5 256.0L135.6 256.0L150.8 256.0L165.9 282.9L181.0 312.0L196.2 312.0L211.3 312.0L226.4 312.0L241.5 312.0L256.7 312.0L271.8 312.0L286.9 312.0L302.1 312.0L317.2 312.0L332.3 312.0L347.4 312.0L362.6 312.0L377.7 312.0L392.8 312.0L407.9 312.0L423.1 312.0L438.2 312.0L453.3 312.0L468.5 312.0L483.6 312.0L498.7 312.0L513.8 312.0L529.0 312.0L544.1 312.0L559.2 312.0L574.4 312.0L589.5 312.0L604.6 312.0L619.7 312.0L634.9 312.0L650.0 312.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>interval = 5, attempts = 2</title></path><text x="362.6" y="290.0" font-size="13" text-anchor="middle" fill="#c4bfd2">server down</text><text x="60.0" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">1</text><text x="196.2" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">10</text><text x="347.4" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">20</text><text x="498.7" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">30</text><text x="650.0" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">40</text><text x="355.0" y="364.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Test time (seconds) · vertical axis: FPS of the lost camera</text></svg></div><figcaption><strong>Figure 3.</strong> FPS of the lost camera. Top: default settings. Middle: unlimited attempts. Bottom: two attempts.</figcaption></figure>
+<ul><li><strong>Default settings:</strong> The server came back after 8 seconds, the camera did not. Not a single frame arrived in the remaining 24 seconds of the test.</li><li><strong>10 seconds, unlimited attempts:</strong> The first attempt came about 10.5 seconds after the last frame. The server was up by then and the camera returned to 25 FPS immediately.</li><li><strong>5 seconds, two attempts:</strong> Both attempts were used up while the server was down. When it came back, nothing was trying any more.</li></ul>
+<p>The third case hurts most in the field. Short outages work and the system passes its test. When a camera stays off for an hour over lunch, the pipeline has silently given up.</p>
+<pre tabindex="0"><code>src = Gst.ElementFactory.make(&quot;nvurisrcbin&quot;, f&quot;source-{index}&quot;)
+src.set_property(&quot;uri&quot;, uri)
+src.set_property(&quot;rtsp-reconnect-interval&quot;, 10)   # seconds; 0 = disabled
+src.set_property(&quot;rtsp-reconnect-attempts&quot;, -1)   # keep trying forever
+src.set_property(&quot;select-rtp-protocol&quot;, 4)        # TCP only</code></pre>
+<p>I do not rely on the defaults and write all of them out, so a version change does not change the behaviour. If you use <code>nvmultiurisrcbin</code>, set <code>init-rtsp-reconnect-interval</code> as well; on 9.0 and 9.1, leaving it out can stop reconnection [3].</p>
+<h2>Layer 3: If nothing helps, restart the process</h2>
+<p>Reconnection logic can get stuck too. One forum report describes a single camera freezing for good after a brief network blip [4]. If the decoder or the driver locks up, there is little you can do from inside the pipeline. So I keep a small watchdog outside it:</p>
+<pre tabindex="0"><code>FPS_MIN = 1.0
+STALL_SECONDS = 60
+
+def should_restart(fps_by_camera, last_ok, now):
+    &quot;&quot;&quot;Restart the process only when every camera is silent.&quot;&quot;&quot;
+    if any(fps &gt;= FPS_MIN for fps in fps_by_camera.values()):
+        last_ok[&quot;t&quot;] = now
+        return False
+    return now - last_ok[&quot;t&quot;] &gt; STALL_SECONDS</code></pre>
+<p>The <code>any</code> is deliberate. If you restart because one camera dropped, you lose the working ones too. Raise an alarm for a single camera, and keep the restart for when the whole system is silent.</p>
+<h2>Limits of this measurement</h2>
+<ul><li>The cameras are synthetic and run on the same machine. Packet loss and latency of a real network are not covered.</li><li>There is no model in the pipeline. If your model is slow, weigh the timeout against its latency too.</li><li>The results apply to DeepStream 9.0. On another version, check the defaults with <code>gst-inspect-1.0</code> first.</li></ul>
+<h2>Acceptance test on site</h2>
+<ol><li>Unplug one camera. The FPS of the others should not change.</li><li>Plug it back in after 5 minutes. The camera should return by itself.</li><li>Power-cycle the switch. All cameras should come back.</li><li>Repeat with a one-hour outage. If there is an attempt limit, this is where it shows.</li></ol>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/deepstream/text/DS_plugin_gst-nvstreammux" target="_blank" rel="noopener">NVIDIA, Gst-nvstreammux</a></li><li><a href="https://docs.nvidia.com/deepstream/text/DS_plugin_gst-nvurisrcbin" target="_blank" rel="noopener">NVIDIA, Gst-nvurisrcbin</a></li><li><a href="https://forums.developer.nvidia.com/t/regression-nvmultiurisrcbin-does-not-trigger-rtsp-reconnect-monitoring-on-ds-9-0-9-1-x86/377715" target="_blank" rel="noopener">NVIDIA forum, nvmultiurisrcbin and reconnection (9.0/9.1)</a></li><li><a href="https://forums.developer.nvidia.com/t/nvurisrcbin-reconnect-logic-gets-permanently-stuck-after-a-brief-rtsp-network-blip-one-camera-freezes-for-good/376544" target="_blank" rel="noopener">NVIDIA forum, permanent freeze after a brief blip</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · DeepStream · RTSP</p>
+                <h1>DeepStream'de RTSP kamera kopması: Yeniden bağlanma ve doğru zaman aşımı</h1>
+                <p class="article__lead">Üç RTSP kamerasından birini bilerek düşürdüm ve ölçtüm. Tek bir zaman aşımı değeri, sağlam kameraları 25 FPS'den 1 FPS'e indirebiliyor.</p>
+                <img class="article__cover" src="../img/articles/deepstream-rtsp-reconnect.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> DeepStream 9.0'da üç sentetik RTSP kamerasıyla kopma testleri yaptım. <code>batched-push-timeout</code> 40 ms iken bir kameranın kopması diğerlerini etkilemedi; 1000 ms iken sağlam kameralar 1 FPS'e indi. Yeniden bağlanma ise incelediğim sürümde varsayılan olarak kapalı: ayar verilmediğinde kamera, sunucu geri geldikten sonra da dönmedi.</p></div>
+<dl class="article__kpi"><div><dt>sağlam kameralar, zaman aşımı 1000 ms</dt><dd>1 FPS</dd></div><div><dt>sağlam kameralar, zaman aşımı 40 ms</dt><dd>25 FPS</dd></div><div><dt>yeniden bağlanmanın varsayılan durumu</dt><dd>Kapalı</dd></div></dl>
+<p>Masanızda haftalarca sorunsuz çalışan bir video analiz sistemi, sahaya kurulduğu ilk hafta susabilir. Çoğu zaman model hatalı değildir. Biri switch'i yeniden başlatmıştır, bir kablo gevşemiştir ya da kamera kendini kapatıp açmıştır.</p>
+<p>Kopmayı istisna değil, sistemin normal hâllerinden biri sayıyorum. Bunun için üç katman kuruyorum ve her birinin gerçekten çalıştığını ölçüyorum.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 296" role="img" aria-label="Üç kurtarma katmanı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="296" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">Kesinti büyüdükçe bir dış katman devreye girer</text><rect x="24" y="56" width="632" height="62" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="42.0" y="93.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">1 · nvstreammux</text><text x="218.0" y="93.0" font-size="16" text-anchor="start" fill="#c4bfd2">Kalan kameraları bekletmez</text><text x="640.0" y="93.0" font-size="15" text-anchor="end" fill="#ffffff">milisaniyeler</text><rect x="24" y="132" width="632" height="62" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="42.0" y="169.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">2 · nvurisrcbin</text><text x="218.0" y="169.0" font-size="16" text-anchor="start" fill="#c4bfd2">Kopan kamerayı yeniden bağlar</text><text x="640.0" y="169.0" font-size="15" text-anchor="end" fill="#ffffff">saniyeler</text><rect x="24" y="208" width="632" height="62" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="42.0" y="245.0" font-size="17" text-anchor="start" fill="#ffffff" font-weight="700">3 · watchdog</text><text x="218.0" y="245.0" font-size="16" text-anchor="start" fill="#c4bfd2">Her şey sustuysa süreci yeniden başlatır</text><text x="640.0" y="245.0" font-size="15" text-anchor="end" fill="#ffffff">dakika</text></svg></div><figcaption><strong>Şekil 1.</strong> Üç katman. İlk ikisi pipeline'ın içinde, üçüncüsü dışında çalışır.</figcaption></figure>
+<h2>Test ortamı ve yöntem</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Bileşen</th><th scope="col">Değer</th></tr></thead><tbody><tr><td>DeepStream</td><td>9.0, NVIDIA'nın resmî container imajı</td></tr><tr><td>GStreamer</td><td>1.24.2</td></tr><tr><td>Ekran kartı</td><td>RTX 5090, sürücü 595.112.07</td></tr><tr><td>Kameralar</td><td>3 adet yerel RTSP sunucusu, 1280×720, 25 FPS, H.264, TCP</td></tr><tr><td>Pipeline</td><td>3 × <code>nvurisrcbin</code> → <code>nvstreammux</code> → <code>fakesink</code></td></tr></tbody></table></div>
+<p>Her kamera ayrı bir süreç. 2 numaralı kamerayı 8. saniyede iki ayrı yolla düşürdüm: süreci dondurarak (kamera kilitlenmiş gibi) ve tamamen kapatarak (kamera yeniden başlıyor gibi). <code>nvstreammux</code> çıkışında her batch'in içindeki kareleri kamera bazında saydım.</p>
+<h2>1. katman: Bir kamera diğerlerini yavaşlatmasın</h2>
+<p><code>nvstreammux</code> bütün kameralardan kare toplayıp tek bir batch yapar. Bir kamera susarsa batch dolmaz. Mux'ın eksik batch'i ne kadar bekleteceğini <code>batched-push-timeout</code> belirler [1].</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-label="Sağlam kameranın FPS değeri" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="350" rx="8" fill="#160033"/><rect x="201.60000000000002" y="60" width="225.6" height="230" fill="#ffffff" opacity=".06"/><text x="314.4" y="80.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Kamera 2 kapalı</text><path d="M70 290.0H540" stroke="#3b2c57"/><text x="62.0" y="295.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 244.0H540" stroke="#3b2c57"/><text x="62.0" y="249.0" font-size="14" text-anchor="end" fill="#c4bfd2">5</text><path d="M70 198.0H540" stroke="#3b2c57"/><text x="62.0" y="203.0" font-size="14" text-anchor="end" fill="#c4bfd2">10</text><path d="M70 152.0H540" stroke="#3b2c57"/><text x="62.0" y="157.0" font-size="14" text-anchor="end" fill="#c4bfd2">15</text><path d="M70 106.0H540" stroke="#3b2c57"/><text x="62.0" y="111.0" font-size="14" text-anchor="end" fill="#c4bfd2">20</text><path d="M70 60.0H540" stroke="#3b2c57"/><text x="62.0" y="65.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><text x="145.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">5</text><text x="239.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="333.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">15</text><text x="427.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20</text><text x="521.2" y="311.0" font-size="14" text-anchor="middle" fill="#c4bfd2">25</text><text x="305.0" y="334.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Test süresi (saniye)</text><text x="28.0" y="46.0" font-size="14" text-anchor="start" fill="#c4bfd2">Çalışan kameranın FPS değeri</text><path d="M70.0 69.2L88.8 60.0L107.6 60.0L126.4 60.0L145.2 60.0L164.0 60.0L182.8 60.0L201.6 69.2L220.4 60.0L239.2 60.0L258.0 60.0L276.8 60.0L295.6 60.0L314.4 60.0L333.2 60.0L352.0 60.0L370.8 60.0L389.6 60.0L408.4 87.6L427.2 60.0L446.0 60.0L464.8 60.0L483.6 60.0L502.4 60.0L521.2 60.0L540.0 60.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>40 ms</title></path><path d="M70.0 69.2L88.8 60.0L107.6 60.0L126.4 60.0L145.2 60.0L164.0 60.0L182.8 60.0L201.6 161.2L220.4 244.0L239.2 244.0L258.0 244.0L276.8 244.0L295.6 244.0L314.4 244.0L333.2 244.0L352.0 244.0L370.8 244.0L389.6 234.8L408.4 253.2L427.2 142.8L446.0 60.0L464.8 60.0L483.6 60.0L502.4 60.0L521.2 60.0L540.0 60.0" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>200 ms</title></path><path d="M70.0 69.2L88.8 60.0L107.6 60.0L126.4 60.0L145.2 60.0L164.0 60.0L182.8 60.0L201.6 170.4L220.4 280.8L239.2 280.8L258.0 280.8L276.8 280.8L295.6 280.8L314.4 280.8L333.2 280.8L352.0 280.8L370.8 280.8L389.6 280.8L408.4 280.8L427.2 170.4L446.0 60.0L464.8 60.0L483.6 60.0L502.4 60.0L521.2 60.0L540.0 60.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>1000 ms</title></path><circle cx="556" cy="60.0" r="5" fill="#009dc0"/><text x="566.0" y="65.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">25 FPS</text><text x="566.0" y="82.0" font-size="13" text-anchor="start" fill="#c4bfd2">40 ms</text><circle cx="556" cy="244.0" r="5" fill="#a07fe0"/><text x="566.0" y="249.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">5 FPS</text><text x="566.0" y="232.0" font-size="13" text-anchor="start" fill="#c4bfd2">200 ms</text><circle cx="556" cy="282.8" r="5" fill="#e0663a"/><text x="566.0" y="287.8" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1 FPS</text><text x="566.0" y="304.8" font-size="13" text-anchor="start" fill="#c4bfd2">1000 ms</text></svg></div><figcaption><strong>Şekil 2.</strong> Kamera 2 koptuğunda sağlam bir kameranın FPS değeri. Tek fark batched-push-timeout ayarı.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col"><code>batched-push-timeout</code></th><th scope="col">Sağlam kameraların FPS'i</th></tr></thead><tbody><tr><td>40 000 (40 ms)</td><td>25</td></tr><tr><td>200 000 (200 ms)</td><td>5</td></tr><tr><td>1 000 000 (1 sn)</td><td>1</td></tr><tr><td>-1 (sınırsız)</td><td>0 (yaklaşık 12 saniye hiç kare çıkmadı)</td></tr></tbody></table></div>
+<p>İlk üç değeri üçer kez denedim, sonuç değişmedi. Mantığı da basit: bir kamera eksikken her batch zaman aşımına kadar bekler, hız yaklaşık <code>1 / zaman aşımı</code> olur. 200 ms için bu tam 5 FPS eder.</p>
+<p>Demek ki bu ayar için bir üst sınır var: <strong>zaman aşımı, kameranın iki karesi arasındaki süreyi geçmemeli.</strong> 25 FPS için 40 ms:</p>
+<pre tabindex="0"><code># Birim mikrosaniye: 40000 = 40 ms
+mux.set_property(&quot;batched-push-timeout&quot;, int(1_000_000 / camera_fps))</code></pre>
+<p>Bu hatanın sinsi yanı, bütün kameralar çalışırken hiç görünmemesi. Ölçümde dört ayar da ilk 7 saniye boyunca aynı 25 FPS'i verdi.</p>
+<h2>2. katman: Kaynağın kendisi yeniden bağlansın</h2>
+<p><code>nvurisrcbin</code>, kopan RTSP kaynağına yeniden bağlanabilir. Ama ayarlamazsanız bunu yapmayabilir. Bu sürümde <code>gst-inspect-1.0 nvurisrcbin</code> çıktısı <code>rtsp-reconnect-interval</code> için varsayılan değeri 0, yani "kapalı" gösteriyor. Belge sayfasında ise 10 ve 4 deneme yazıyor [2]. Hangisinin doğru olduğunu denedim.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 376" role="img" aria-label="Yeniden bağlanma" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="376" rx="8" fill="#160033"/><rect x="165.9" y="44" width="121.0" height="56" fill="#ffffff" opacity=".08"/><path d="M60 100H650" stroke="#3b2c57"/><text x="60.0" y="32.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">Varsayılan ayar (interval = 0)</text><text x="52.0" y="52.0" font-size="13" text-anchor="end" fill="#c4bfd2">25</text><text x="52.0" y="104.0" font-size="13" text-anchor="end" fill="#c4bfd2">0</text><path d="M60.0 46.2L75.1 44.0L90.3 44.0L105.4 44.0L120.5 44.0L135.6 44.0L150.8 44.0L165.9 70.9L181.0 100.0L196.2 100.0L211.3 100.0L226.4 100.0L241.5 100.0L256.7 100.0L271.8 100.0L286.9 100.0L302.1 100.0L317.2 100.0L332.3 100.0L347.4 100.0L362.6 100.0L377.7 100.0L392.8 100.0L407.9 100.0L423.1 100.0L438.2 100.0L453.3 100.0L468.5 100.0L483.6 100.0L498.7 100.0L513.8 100.0L529.0 100.0L544.1 100.0L559.2 100.0L574.4 100.0L589.5 100.0L604.6 100.0L619.7 100.0L634.9 100.0L650.0 100.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Varsayılan ayar (interval = 0)</title></path><text x="226.4" y="78.0" font-size="13" text-anchor="middle" fill="#c4bfd2">sunucu kapalı</text><rect x="165.9" y="150" width="121.0" height="56" fill="#ffffff" opacity=".08"/><path d="M60 206H650" stroke="#3b2c57"/><text x="60.0" y="138.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">interval = 10, attempts = -1</text><text x="52.0" y="158.0" font-size="13" text-anchor="end" fill="#c4bfd2">25</text><text x="52.0" y="210.0" font-size="13" text-anchor="end" fill="#c4bfd2">0</text><path d="M60.0 152.2L75.1 150.0L90.3 150.0L105.4 150.0L120.5 150.0L135.6 150.0L150.8 150.0L165.9 179.1L181.0 206.0L196.2 206.0L211.3 206.0L226.4 206.0L241.5 206.0L256.7 206.0L271.8 206.0L286.9 206.0L302.1 206.0L317.2 206.0L332.3 152.2L347.4 150.0L362.6 150.0L377.7 150.0L392.8 150.0L407.9 150.0L423.1 150.0L438.2 150.0L453.3 150.0L468.5 150.0L483.6 150.0L498.7 150.0L513.8 150.0L529.0 150.0L544.1 150.0L559.2 150.0L574.4 150.0L589.5 150.0L604.6 150.0L619.7 150.0L634.9 150.0L650.0 150.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>interval = 10, attempts = -1</title></path><text x="226.4" y="184.0" font-size="13" text-anchor="middle" fill="#c4bfd2">sunucu kapalı</text><rect x="165.9" y="256" width="393.3" height="56" fill="#ffffff" opacity=".08"/><path d="M60 312H650" stroke="#3b2c57"/><text x="60.0" y="244.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">interval = 5, attempts = 2</text><text x="52.0" y="264.0" font-size="13" text-anchor="end" fill="#c4bfd2">25</text><text x="52.0" y="316.0" font-size="13" text-anchor="end" fill="#c4bfd2">0</text><path d="M60.0 260.5L75.1 256.0L90.3 256.0L105.4 256.0L120.5 256.0L135.6 256.0L150.8 256.0L165.9 282.9L181.0 312.0L196.2 312.0L211.3 312.0L226.4 312.0L241.5 312.0L256.7 312.0L271.8 312.0L286.9 312.0L302.1 312.0L317.2 312.0L332.3 312.0L347.4 312.0L362.6 312.0L377.7 312.0L392.8 312.0L407.9 312.0L423.1 312.0L438.2 312.0L453.3 312.0L468.5 312.0L483.6 312.0L498.7 312.0L513.8 312.0L529.0 312.0L544.1 312.0L559.2 312.0L574.4 312.0L589.5 312.0L604.6 312.0L619.7 312.0L634.9 312.0L650.0 312.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>interval = 5, attempts = 2</title></path><text x="362.6" y="290.0" font-size="13" text-anchor="middle" fill="#c4bfd2">sunucu kapalı</text><text x="60.0" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">1</text><text x="196.2" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">10</text><text x="347.4" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">20</text><text x="498.7" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">30</text><text x="650.0" y="340.0" font-size="13" text-anchor="middle" fill="#c4bfd2">40</text><text x="355.0" y="364.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Test süresi (saniye) · dikey eksen: kopan kameranın FPS değeri</text></svg></div><figcaption><strong>Şekil 3.</strong> Kopan kameranın FPS değeri. Üstte varsayılan ayar, ortada sınırsız deneme, altta iki deneme hakkı.</figcaption></figure>
+<ul><li><strong>Varsayılan ayar:</strong> Sunucu 8 saniye sonra geri geldi, kamera gelmedi. Test bitene kadar 24 saniye boyunca tek kare alınmadı.</li><li><strong>10 saniye, sınırsız deneme:</strong> İlk deneme son kareden yaklaşık 10,5 saniye sonra yapıldı. Sunucu o anda ayaktaydı ve kamera hemen 25 FPS'e döndü.</li><li><strong>5 saniye, iki deneme:</strong> İki deneme de sunucu kapalıyken tükendi. Sunucu geri geldiğinde deneyen kimse kalmamıştı.</li></ul>
+<p>Üçüncü durum sahada en çok can yakanı. Kısa kesintide her şey çalışır, sistem testi geçer. Kamera öğle arasında bir saat kapalı kaldığında ise sessizce vazgeçilmiş olur.</p>
+<pre tabindex="0"><code>src = Gst.ElementFactory.make(&quot;nvurisrcbin&quot;, f&quot;source-{index}&quot;)
+src.set_property(&quot;uri&quot;, uri)
+src.set_property(&quot;rtsp-reconnect-interval&quot;, 10)   # saniye; 0 = kapalı
+src.set_property(&quot;rtsp-reconnect-attempts&quot;, -1)   # sonsuza kadar dene
+src.set_property(&quot;select-rtp-protocol&quot;, 4)        # yalnızca TCP</code></pre>
+<p>Varsayılanlara güvenmeyip dördünü de açıkça yazıyorum. Böylece sürüm değiştiğinde davranış değişmiyor. <code>nvmultiurisrcbin</code> kullanıyorsanız <code>init-rtsp-reconnect-interval</code> değerini de verin; 9.0 ve 9.1'de eksikliği yeniden bağlanmayı durdurabiliyor [3].</p>
+<h2>3. katman: Hiçbiri işe yaramazsa süreci yeniden başlat</h2>
+<p>Yeniden bağlanma mantığı da takılabilir. Forumda, kısa bir ağ kesintisinden sonra tek kameranın kalıcı olarak donduğunu bildiren bir kayıt var [4]. Decoder ya da sürücü kilitlenirse pipeline içinden yapabileceğiniz pek bir şey kalmaz. Bu yüzden dışarıda küçük bir izleyici tutuyorum:</p>
+<pre tabindex="0"><code>FPS_MIN = 1.0
+STALL_SECONDS = 60
+
+def should_restart(fps_by_camera, last_ok, now):
+    &quot;&quot;&quot;Yalnızca bütün kameralar susmuşsa süreci yeniden başlat.&quot;&quot;&quot;
+    if any(fps &gt;= FPS_MIN for fps in fps_by_camera.values()):
+        last_ok[&quot;t&quot;] = now
+        return False
+    return now - last_ok[&quot;t&quot;] &gt; STALL_SECONDS</code></pre>
+<p><code>any</code> bilerek orada. Tek kamera koptu diye süreci yeniden başlatırsanız çalışan kameraları da kaybedersiniz. Tek kamera için alarm üretin, yeniden başlatmayı bütün sistem sustuğunda kullanın.</p>
+<h2>Bu ölçümün sınırları</h2>
+<ul><li>Kameralar sentetik ve aynı makinede. Gerçek ağdaki paket kaybı ve gecikme bu testte yok.</li><li>Pipeline'da model yok. Model yavaşsa zaman aşımını onun süresine göre de değerlendirmeniz gerekir.</li><li>Sonuçlar DeepStream 9.0 için geçerli. Başka bir sürümde önce <code>gst-inspect-1.0</code> ile varsayılanlara bakın.</li></ul>
+<h2>Sahada kabul testi</h2>
+<ol><li>Bir kameranın kablosunu çekin. Diğerlerinin FPS değeri değişmemeli.</li><li>Kabloyu 5 dakika sonra takın. Kamera kendiliğinden dönmeli.</li><li>Switch'i kapatıp açın. Bütün kameralar geri gelmeli.</li><li>Aynısını bir saatlik kesintiyle tekrarlayın. Deneme sınırı varsa burada ortaya çıkar.</li></ol>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/deepstream/text/DS_plugin_gst-nvstreammux" target="_blank" rel="noopener">NVIDIA, Gst-nvstreammux</a></li><li><a href="https://docs.nvidia.com/deepstream/text/DS_plugin_gst-nvurisrcbin" target="_blank" rel="noopener">NVIDIA, Gst-nvurisrcbin</a></li><li><a href="https://forums.developer.nvidia.com/t/regression-nvmultiurisrcbin-does-not-trigger-rtsp-reconnect-monitoring-on-ds-9-0-9-1-x86/377715" target="_blank" rel="noopener">NVIDIA forum, nvmultiurisrcbin ve yeniden bağlanma (9.0/9.1)</a></li><li><a href="https://forums.developer.nvidia.com/t/nvurisrcbin-reconnect-logic-gets-permanently-stuck-after-a-brief-rtsp-network-blip-one-camera-freezes-for-good/376544" target="_blank" rel="noopener">NVIDIA forum, kısa kesintiden sonra kalıcı donma</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="gpu-capacity-latency.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">GPU capacity planning: how many live cameras can one card carry?</span><span class="l-tr " lang="tr">GPU kapasite hesabı: Bir ekran kartı kaç canlı kamera taşır?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

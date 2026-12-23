@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A thin scratch in a 20-megapixel image almost vanishes when it is shrunk to 640 pixels. Tiling fixes that, but the object size decides the overlap.">
+    <title data-en="Tiled object detection on large images: how much overlap do you need? — Muhammed Talha Yayla" data-tr="Büyük görüntüyü parçalara bölerek nesne tespiti: Örtüşme ne kadar olmalı? — Muhammed Talha Yayla">Tiled object detection on large images: how much overlap do you need? — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/tiled-inference-overlap.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/tiled-inference-overlap.html">
+    <meta property="og:title" content="Tiled object detection on large images: how much overlap do you need?">
+    <meta property="og:description" content="A thin scratch in a 20-megapixel image almost vanishes when it is shrunk to 640 pixels. Tiling fixes that, but the object size decides the overlap.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/tiled-inference-overlap.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Tiled object detection on large images: how much overlap do you need?", "alternativeHeadline": "Büyük görüntüyü parçalara bölerek nesne tespiti: Örtüşme ne kadar olmalı?", "description": "A thin scratch in a 20-megapixel image almost vanishes when it is shrunk to 640 pixels. Tiling fixes that, but the object size decides the overlap.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/tiled-inference-overlap.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/tiled-inference-overlap.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · Object Detection · High Resolution</p>
+                <h1>Tiled object detection on large images: how much overlap do you need?</h1>
+                <p class="article__lead">A thin scratch in a 20-megapixel image almost vanishes when it is shrunk to 640 pixels. Tiling fixes that, but the object size decides the overlap.</p>
+                <img class="article__cover" src="../img/articles/tiled-inference-overlap.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> Detection models usually take 640 pixels; an industrial camera gives more than 5,000. Shrinking erases thin defects, while tiling can cut objects and count the same one twice. I tried three overlap settings on a 5472×3648 image. The rule is simple: an object no larger than the overlap always fits whole into some tile. Half overlap costs 3.5 times as many tiles, and merging boxes by IoU can still leave 2.3 boxes per object.</p></div>
+<dl class="article__kpi"><div><dt>contrast of a 2-pixel scratch, shrunk to 640</dt><dd>60 → 6</dd></div><div><dt>number of tiles with half overlap</dt><dd>54 → 187</dd></div><div><dt>boxes per object, IoS instead of IoU</dt><dd>2.28 → 1.00</dd></div></dl>
+<p>The scratch on the glass is two pixels wide. The camera has 20 megapixels, the model wants 640 pixels. Pass the image to the model as it is, and the library shrinks it for you. The scratch is gone. There is no error message.</p>
+<h2>What does shrinking erase?</h2>
+<p>When an image is reduced by area averaging, a thin line is averaged with the background next to it. The contrast left is roughly the line width divided by the size of the new pixel. I measured it with a line 60 grey levels brighter than its background:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Line width</th><th scope="col">5472 (original)</th><th scope="col">2560</th><th scope="col">1280</th><th scope="col">640</th></tr></thead><tbody><tr><td>1 px</td><td>45</td><td>19</td><td>7</td><td>3</td></tr><tr><td>2 px</td><td>60</td><td>35</td><td>15</td><td>6</td></tr><tr><td>4 px</td><td>60</td><td>54</td><td>29</td><td>13</td></tr><tr><td>8 px</td><td>60</td><td>60</td><td>51</td><td>25</td></tr></tbody></table></div>
+<p>Going to 640 is an 8.6-fold reduction. A two-pixel scratch keeps 6 of 256 levels; ordinary surface texture hides that.</p>
+<h2>The overlap rule</h2>
+<p>Let the tile size be <code>T</code> and the stride <code>S</code>. Neighbouring tiles overlap by <code>T − S</code> pixels. For an object of length <code>L</code>:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>L</mi></mrow><mrow><mo>≤</mo></mrow><mrow><mi>T</mi></mrow><mrow><mo>−</mo></mrow><mrow><mi>S</mi></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mo>⇒</mo></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mtext>the object is whole in at least one tile</mtext></mrow></mrow></math></div>
+<p>With 640-pixel tiles and a stride of 320 the limit is 320 pixels. With a stride of 480 it is 160.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 362" role="img" aria-label="Overlap and object size" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="362" rx="8" fill="#160033"/><path d="M70 274.0H610" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 219.0H610" stroke="#3b2c57"/><text x="62.0" y="224.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 164.0H610" stroke="#3b2c57"/><text x="62.0" y="169.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 109.0H610" stroke="#3b2c57"/><text x="62.0" y="114.0" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H610" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="191.9" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">160</text><text x="331.3" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">320</text><text x="470.6" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">480</text><text x="610.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">640</text><text x="340.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Object size (pixels)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Seen whole (%)</text><path d="M70.0 64.4L78.7 69.5L87.4 74.6L96.1 79.6L104.8 84.6L113.5 89.6L122.3 94.5L131.0 99.4L139.7 104.2L148.4 109.0L157.1 113.8L165.8 118.5L174.5 123.1L183.2 127.7L191.9 132.2L200.6 136.7L209.4 141.2L218.1 145.6L226.8 150.3L235.5 155.0L244.2 159.7L252.9 164.3L261.6 168.8L270.3 173.3L279.0 177.6L287.7 181.9L296.5 186.2L305.2 190.4L313.9 194.7L322.6 198.9L331.3 203.0L340.0 207.1L348.7 211.0L357.4 214.9L366.1 218.6L374.8 222.2L383.5 225.7L392.3 229.2L401.0 232.5L409.7 235.7L418.4 238.7L427.1 241.7L435.8 244.6L444.5 247.3L453.2 249.9L461.9 252.4L470.6 254.8L479.4 257.0L488.1 259.1L496.8 261.1L505.5 263.0L514.2 264.7L522.9 266.2L531.6 267.7L540.3 269.0L549.0 270.1L557.7 271.2L566.5 272.0L575.2 272.7L583.9 273.3L592.6 273.7L601.3 273.9L610.0 274.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><path d="M70.0 54.0L78.7 54.0L87.4 54.0L96.1 54.0L104.8 54.0L113.5 54.0L122.3 54.0L131.0 54.0L139.7 54.0L148.4 54.0L157.1 54.0L165.8 54.0L174.5 54.0L183.2 54.0L191.9 54.0L200.6 61.9L209.4 69.6L218.1 77.3L226.8 84.8L235.5 92.3L244.2 99.6L252.9 106.8L261.6 113.9L270.3 120.9L279.0 127.7L287.7 134.4L296.5 141.0L305.2 147.5L313.9 153.8L322.6 160.0L331.3 166.1L340.0 172.0L348.7 177.8L357.4 183.4L366.1 189.0L374.8 194.3L383.5 199.5L392.3 204.6L401.0 209.5L409.7 214.2L418.4 218.8L427.1 223.3L435.8 227.5L444.5 231.6L453.2 235.5L461.9 239.3L470.6 242.9L479.4 246.3L488.1 249.5L496.8 252.6L505.5 255.6L514.2 258.4L522.9 261.0L531.6 263.4L540.3 265.5L549.0 267.5L557.7 269.1L566.5 270.6L575.2 271.8L583.9 272.7L592.6 273.4L601.3 273.9L610.0 274.0" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><path d="M70.0 54.0L78.7 54.0L87.4 54.0L96.1 54.0L104.8 54.0L113.5 54.0L122.3 54.0L131.0 54.0L139.7 54.0L148.4 54.0L157.1 54.0L165.8 54.0L174.5 54.0L183.2 54.0L191.9 54.0L200.6 54.0L209.4 54.0L218.1 54.0L226.8 54.0L235.5 54.0L244.2 54.0L252.9 54.0L261.6 54.0L270.3 54.0L279.0 54.0L287.7 54.0L296.5 54.0L305.2 54.0L313.9 54.0L322.6 54.0L331.3 54.0L340.0 66.2L348.7 78.1L357.4 89.8L366.1 101.1L374.8 112.1L383.5 122.8L392.3 133.2L401.0 143.3L409.7 153.0L418.4 162.4L427.1 171.5L435.8 180.3L444.5 188.7L453.2 196.7L461.9 204.4L470.6 211.7L479.4 218.6L488.1 225.2L496.8 231.4L505.5 237.4L514.2 243.0L522.9 248.2L531.6 253.0L540.3 257.3L549.0 261.1L557.7 264.4L566.5 267.3L575.2 269.6L583.9 271.5L592.6 272.9L601.3 273.7L610.0 274.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><rect x="70" y="337" width="14" height="14" rx="3" fill="#e0663a"/><text x="90.0" y="349.0" font-size="15" text-anchor="start" fill="#c4bfd2">Stride 640</text><rect x="191.0" y="337" width="14" height="14" rx="3" fill="#a07fe0"/><text x="211.0" y="349.0" font-size="15" text-anchor="start" fill="#c4bfd2">Stride 480</text><rect x="312.0" y="337" width="14" height="14" rx="3" fill="#009dc0"/><text x="332.0" y="349.0" font-size="15" text-anchor="start" fill="#c4bfd2">Stride 320</text></svg></div><figcaption><strong>Figure 1.</strong> Probability that an object appears whole in at least one tile. The drop starts exactly at T − S.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Stride</th><th scope="col">Tiles</th><th scope="col">50 px</th><th scope="col">160 px</th><th scope="col">320 px</th><th scope="col">480 px</th></tr></thead><tbody><tr><td>640 (no overlap)</td><td>54</td><td>88%</td><td>66%</td><td>33%</td><td>7%</td></tr><tr><td>480 (a quarter)</td><td>96</td><td>100%</td><td>100%</td><td>49%</td><td>14%</td></tr><tr><td>320 (half)</td><td>187</td><td>100%</td><td>100%</td><td>100%</td><td>28%</td></tr></tbody></table></div>
+<p>The table shows when the habit of "half overlap" is wasteful. If your objects are at most 150 pixels, a stride of 480 is enough and takes half the tiles. If you have 480-pixel objects, half overlap is not enough either; use larger tiles.</p>
+<p>Long scratches work differently. A scratch that crosses a whole tile does not need to appear in one piece, because the partial masks are joined. There, overlap only prevents missing a short end that lies on a tile border.</p>
+<h2>How many times is one object counted?</h2>
+<p>Overlap costs more than time. One object shows up in two, three or four tiles, and in some of them only partly. The usual way to merge is NMS based on IoU, and here it fails: the IoU between a half box and the whole box can be below 0.5, so both stay in the list.</p>
+<p>The right measure is the intersection divided by the <strong>smaller box</strong> (IoS). If the half box lies inside the whole one, the ratio is 1.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Stride 320</th><th scope="col">With IoU</th><th scope="col">With IoS</th></tr></thead><tbody><tr><td>100 px object</td><td>1.31 boxes</td><td>1.00</td></tr><tr><td>160 px object</td><td>1.53 boxes</td><td>1.00</td></tr><tr><td>320 px object</td><td>2.28 boxes</td><td>1.00</td></tr></tbody></table></div>
+<p>In a system that counts, this difference means reporting twice the real number.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" role="img" aria-label="Half box" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="270" rx="8" fill="#160033"/><rect x="60" y="60" width="220" height="180" fill="#009dc0" fill-opacity=".10" stroke="#009dc0" stroke-width="2"/><rect x="190" y="60" width="220" height="180" fill="#a07fe0" fill-opacity=".10" stroke="#a07fe0" stroke-width="2"/><rect x="200" y="110" width="150" height="80" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="203" y="113" width="74" height="74" fill="#e0663a" fill-opacity=".35" stroke="#e0663a" stroke-width="3" stroke-dasharray="7 5"/><text x="66.0" y="50.0" font-size="15" text-anchor="start" fill="#c4bfd2">Tile 1</text><text x="404.0" y="50.0" font-size="15" text-anchor="end" fill="#c4bfd2">Tile 2</text><text x="440.0" y="112.0" font-size="15" text-anchor="start" fill="#ffffff">Whole box: tile 2</text><text x="440.0" y="136.0" font-size="15" text-anchor="start" fill="#e0663a">Half box: tile 1</text><text x="440.0" y="180.0" font-size="20" text-anchor="start" fill="#ffffff" font-weight="700">IoU ≈ 0.5</text><text x="440.0" y="212.0" font-size="20" text-anchor="start" fill="#ffffff" font-weight="700">IoS = 1</text></svg></div><figcaption><strong>Figure 2.</strong> A half box inside the whole box: IoU is low, IoS is 1.</figcaption></figure>
+<h2>Implementation</h2>
+<pre tabindex="0"><code>import math
+import numpy as np
+
+def starts(size, tile, stride):
+    &quot;&quot;&quot;The last tile is aligned with the image border, so no black padding is needed.&quot;&quot;&quot;
+    n = math.ceil(max(size - tile, 0) / stride) + 1
+    return sorted({min(i * stride, max(size - tile, 0)) for i in range(n)})
+
+def stride_for(tile, longest_object, margin=0.1):
+    &quot;&quot;&quot;Stride that keeps the largest object whole.&quot;&quot;&quot;
+    stride = int(tile - longest_object * (1 + margin))
+    if stride &lt; tile // 4:
+        raise ValueError(&quot;Object too large for this tile; use a larger tile.&quot;)
+    return stride
+
+def merge(boxes, scores, threshold=0.5):
+    &quot;&quot;&quot;boxes: (n, 4) x1 y1 x2 y2 in image coordinates, one class. Returns kept indices.&quot;&quot;&quot;
+    area = np.prod(boxes[:, 2:] - boxes[:, :2], axis=1)
+    keep = []
+    for i in np.argsort(-area):
+        lt = np.maximum(boxes[i, :2], boxes[keep, :2])
+        rb = np.minimum(boxes[i, 2:], boxes[keep, 2:])
+        inter = np.prod(np.clip(rb - lt, 0, None), axis=1)
+        inside = np.flatnonzero(inter / area[i] &gt;= threshold)
+        if len(inside) == 0:
+            keep.append(int(i))
+        else:                          # do not lose the confidence of the half box
+            k = keep[inside[0]]
+            scores[k] = max(scores[k], scores[i])
+    return keep</code></pre>
+<p>Two warnings. Merge <strong>per class</strong>, or a helmet box is deleted for being inside a person box. And if objects of the same class really do sit inside each other, IoS merges them too.</p>
+<h2>When not to tile</h2>
+<ul><li>When the smallest defect is still 3–4 pixels wide in the reduced image.</li><li>When the object fills half the image. No tile sees the whole.</li><li>When your time budget cannot carry <code>number of tiles × time per tile</code>. Narrow the inspection region first; if half of the image is empty background, you do not have to process that half.</li></ul>
+<p>You can also combine two scales: the reduced full image for large objects and tiles for small ones.</p>
+<h2>Limits</h2>
+<ul><li>The experiment measures geometry, not a model. A model may or may not find an object that is half visible; for the merging figures I assumed that a tile showing at least 25% of an object produces a box.</li><li>Objects are square and randomly placed. For long thin objects apply the rule on each axis.</li><li>The contrast table is for a single line of constant brightness. Shrinking reduces noise as well; on smooth, clean surfaces the loss matters less than the table suggests.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://github.com/obss/sahi" target="_blank" rel="noopener">SAHI: Slicing Aided Hyper Inference</a></li><li><a href="https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html" target="_blank" rel="noopener">OpenCV, resize and INTER_AREA</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/karo_sim.py">karo_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · Nesne Tespiti · Yüksek Çözünürlük</p>
+                <h1>Büyük görüntüyü parçalara bölerek nesne tespiti: Örtüşme ne kadar olmalı?</h1>
+                <p class="article__lead">20 megapiksellik görüntüde ince bir çizik, 640 piksele küçültülünce neredeyse kaybolur. Parçalara bölmek bunu çözer ama örtüşmeyi nesnenin boyu belirler.</p>
+                <img class="article__cover" src="../img/articles/tiled-inference-overlap.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Tespit modellerinin girişi çoğunlukla 640 pikseldir, endüstriyel kameranınki ise 5 000'in üstünde. Küçültmek ince kusurları siler, parçalara bölmek ise nesneleri kesebilir ve aynı nesneyi iki kez saydırır. 5472×3648 piksellik bir görüntüde üç örtüşme oranını denedim. Kural basit: Nesne, örtüşmeden büyük değilse mutlaka bir parçaya bütün olarak sığar. Yarı yarıya örtüşme maliyeti 3,5 katına çıkarıyor, ayrıca kutuları IoU ile birleştirince nesne başına 2,3 kutu kalabiliyor.</p></div>
+<dl class="article__kpi"><div><dt>2 piksellik çiziğin kontrastı, 640'a küçültünce</dt><dd>60 → 6</dd></div><div><dt>parça sayısı, yarı yarıya örtüşmeyle</dt><dd>54 → 187</dd></div><div><dt>nesne başına kutu, IoU yerine IoS ile</dt><dd>2,28 → 1,00</dd></div></dl>
+<p>Camdaki çizik iki piksel genişliğinde. Kamera 20 megapiksel, model 640 piksel istiyor. Görüntüyü olduğu gibi modele verirseniz kütüphane sizin yerinize küçültür ve çizik yok olur. Hata mesajı çıkmaz.</p>
+<h2>Küçültmek neyi siler?</h2>
+<p>Alan ortalamasıyla küçültürken ince bir çizgi, komşu zemin pikselleriyle ortalanır. Kontrast, kabaca çizgi genişliğinin yeni piksel boyuna oranı kadar kalır. Zeminden 60 gri seviye parlak bir çizgiyle ölçtüm:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Çizgi genişliği</th><th scope="col">5472 (özgün)</th><th scope="col">2560</th><th scope="col">1280</th><th scope="col">640</th></tr></thead><tbody><tr><td>1 px</td><td>45</td><td>19</td><td>7</td><td>3</td></tr><tr><td>2 px</td><td>60</td><td>35</td><td>15</td><td>6</td></tr><tr><td>4 px</td><td>60</td><td>54</td><td>29</td><td>13</td></tr><tr><td>8 px</td><td>60</td><td>60</td><td>51</td><td>25</td></tr></tbody></table></div>
+<p>640'a küçültmek 8,6 katlık bir küçültmedir. İki piksellik çizikten geriye 256 seviyenin 6'sı kalır; yüzeydeki sıradan doku bunu örter.</p>
+<h2>Örtüşme kuralı</h2>
+<p>Parça boyu <code>T</code>, adım <code>S</code> olsun. Komşu iki parça <code>T − S</code> piksel örtüşür. Boyu <code>L</code> olan bir nesne için:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>L</mi></mrow><mrow><mo>≤</mo></mrow><mrow><mi>T</mi></mrow><mrow><mo>−</mo></mrow><mrow><mi>S</mi></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mo>⇒</mo></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mtext>nesne en az bir parçada bütündür</mtext></mrow></mrow></math></div>
+<p>640 piksellik parça ve 320 adımda bu sınır 320 pikseldir. Adım 480 ise 160.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 362" role="img" aria-label="Örtüşme ve nesne boyu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="362" rx="8" fill="#160033"/><path d="M70 274.0H610" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 219.0H610" stroke="#3b2c57"/><text x="62.0" y="224.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 164.0H610" stroke="#3b2c57"/><text x="62.0" y="169.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 109.0H610" stroke="#3b2c57"/><text x="62.0" y="114.0" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H610" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="191.9" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">160</text><text x="331.3" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">320</text><text x="470.6" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">480</text><text x="610.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">640</text><text x="340.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Nesne boyu (piksel)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Bütün görünme olasılığı (%)</text><path d="M70.0 64.4L78.7 69.5L87.4 74.6L96.1 79.6L104.8 84.6L113.5 89.6L122.3 94.5L131.0 99.4L139.7 104.2L148.4 109.0L157.1 113.8L165.8 118.5L174.5 123.1L183.2 127.7L191.9 132.2L200.6 136.7L209.4 141.2L218.1 145.6L226.8 150.3L235.5 155.0L244.2 159.7L252.9 164.3L261.6 168.8L270.3 173.3L279.0 177.6L287.7 181.9L296.5 186.2L305.2 190.4L313.9 194.7L322.6 198.9L331.3 203.0L340.0 207.1L348.7 211.0L357.4 214.9L366.1 218.6L374.8 222.2L383.5 225.7L392.3 229.2L401.0 232.5L409.7 235.7L418.4 238.7L427.1 241.7L435.8 244.6L444.5 247.3L453.2 249.9L461.9 252.4L470.6 254.8L479.4 257.0L488.1 259.1L496.8 261.1L505.5 263.0L514.2 264.7L522.9 266.2L531.6 267.7L540.3 269.0L549.0 270.1L557.7 271.2L566.5 272.0L575.2 272.7L583.9 273.3L592.6 273.7L601.3 273.9L610.0 274.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><path d="M70.0 54.0L78.7 54.0L87.4 54.0L96.1 54.0L104.8 54.0L113.5 54.0L122.3 54.0L131.0 54.0L139.7 54.0L148.4 54.0L157.1 54.0L165.8 54.0L174.5 54.0L183.2 54.0L191.9 54.0L200.6 61.9L209.4 69.6L218.1 77.3L226.8 84.8L235.5 92.3L244.2 99.6L252.9 106.8L261.6 113.9L270.3 120.9L279.0 127.7L287.7 134.4L296.5 141.0L305.2 147.5L313.9 153.8L322.6 160.0L331.3 166.1L340.0 172.0L348.7 177.8L357.4 183.4L366.1 189.0L374.8 194.3L383.5 199.5L392.3 204.6L401.0 209.5L409.7 214.2L418.4 218.8L427.1 223.3L435.8 227.5L444.5 231.6L453.2 235.5L461.9 239.3L470.6 242.9L479.4 246.3L488.1 249.5L496.8 252.6L505.5 255.6L514.2 258.4L522.9 261.0L531.6 263.4L540.3 265.5L549.0 267.5L557.7 269.1L566.5 270.6L575.2 271.8L583.9 272.7L592.6 273.4L601.3 273.9L610.0 274.0" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><path d="M70.0 54.0L78.7 54.0L87.4 54.0L96.1 54.0L104.8 54.0L113.5 54.0L122.3 54.0L131.0 54.0L139.7 54.0L148.4 54.0L157.1 54.0L165.8 54.0L174.5 54.0L183.2 54.0L191.9 54.0L200.6 54.0L209.4 54.0L218.1 54.0L226.8 54.0L235.5 54.0L244.2 54.0L252.9 54.0L261.6 54.0L270.3 54.0L279.0 54.0L287.7 54.0L296.5 54.0L305.2 54.0L313.9 54.0L322.6 54.0L331.3 54.0L340.0 66.2L348.7 78.1L357.4 89.8L366.1 101.1L374.8 112.1L383.5 122.8L392.3 133.2L401.0 143.3L409.7 153.0L418.4 162.4L427.1 171.5L435.8 180.3L444.5 188.7L453.2 196.7L461.9 204.4L470.6 211.7L479.4 218.6L488.1 225.2L496.8 231.4L505.5 237.4L514.2 243.0L522.9 248.2L531.6 253.0L540.3 257.3L549.0 261.1L557.7 264.4L566.5 267.3L575.2 269.6L583.9 271.5L592.6 272.9L601.3 273.7L610.0 274.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><rect x="70" y="337" width="14" height="14" rx="3" fill="#e0663a"/><text x="90.0" y="349.0" font-size="15" text-anchor="start" fill="#c4bfd2">Adım 640</text><rect x="174.8" y="337" width="14" height="14" rx="3" fill="#a07fe0"/><text x="194.8" y="349.0" font-size="15" text-anchor="start" fill="#c4bfd2">Adım 480</text><rect x="279.6" y="337" width="14" height="14" rx="3" fill="#009dc0"/><text x="299.6" y="349.0" font-size="15" text-anchor="start" fill="#c4bfd2">Adım 320</text></svg></div><figcaption><strong>Şekil 1.</strong> Nesnenin en az bir parçada bütün görünme olasılığı. Düşüş tam T − S noktasında başlıyor.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Adım</th><th scope="col">Parça sayısı</th><th scope="col">50 px</th><th scope="col">160 px</th><th scope="col">320 px</th><th scope="col">480 px</th></tr></thead><tbody><tr><td>640 (örtüşme yok)</td><td>54</td><td>%88</td><td>%66</td><td>%33</td><td>%7</td></tr><tr><td>480 (dörtte bir)</td><td>96</td><td>%100</td><td>%100</td><td>%49</td><td>%14</td></tr><tr><td>320 (yarı yarıya)</td><td>187</td><td>%100</td><td>%100</td><td>%100</td><td>%28</td></tr></tbody></table></div>
+<p>Tablo, "yarı yarıya örtüşme" alışkanlığının ne zaman israf olduğunu gösteriyor. Nesneleriniz en çok 150 pikselse 480 adım yeter ve iki kat hızlıdır. 480 piksellik nesneleriniz varsa yarı yarıya örtüşme de yetmez; parçayı büyütün.</p>
+<p>Uzun çizikler için kural farklı işler. Parçayı baştan sona geçen bir çiziğin bütün görünmesi gerekmez, parçalı maske birleştirilir. Örtüşme burada, yalnız parça kenarında kalan kısa bir ucun kaçmasını önler.</p>
+<h2>Aynı nesne kaç kez sayılıyor?</h2>
+<p>Örtüşmenin bedeli yalnız süre değil. Bir nesne iki, üç, dört parçada birden görünür. Bazı parçalarda da yarımdır. Sonuçları birleştirirken alışılmış yöntem IoU'ya bakan NMS'dir ve burada yanılır: Yarım kutu ile bütün kutunun IoU'su 0,5'in altında kalabilir, ikisi de listede durur.</p>
+<p>Doğru ölçü, kesişimin <strong>küçük kutuya</strong> oranıdır (IoS). Yarım kutu bütün kutunun içindeyse oran 1'dir.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Adım 320</th><th scope="col">IoU ile</th><th scope="col">IoS ile</th></tr></thead><tbody><tr><td>100 px nesne</td><td>1,31 kutu</td><td>1,00</td></tr><tr><td>160 px nesne</td><td>1,53 kutu</td><td>1,00</td></tr><tr><td>320 px nesne</td><td>2,28 kutu</td><td>1,00</td></tr></tbody></table></div>
+<p>Sayım yapan bir sistemde bu fark, gerçeğin iki katı rapor demektir.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" role="img" aria-label="Yarım kutu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="270" rx="8" fill="#160033"/><rect x="60" y="60" width="220" height="180" fill="#009dc0" fill-opacity=".10" stroke="#009dc0" stroke-width="2"/><rect x="190" y="60" width="220" height="180" fill="#a07fe0" fill-opacity=".10" stroke="#a07fe0" stroke-width="2"/><rect x="200" y="110" width="150" height="80" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="203" y="113" width="74" height="74" fill="#e0663a" fill-opacity=".35" stroke="#e0663a" stroke-width="3" stroke-dasharray="7 5"/><text x="66.0" y="50.0" font-size="15" text-anchor="start" fill="#c4bfd2">Parça 1</text><text x="404.0" y="50.0" font-size="15" text-anchor="end" fill="#c4bfd2">Parça 2</text><text x="440.0" y="112.0" font-size="15" text-anchor="start" fill="#ffffff">Bütün kutu: Parça 2</text><text x="440.0" y="136.0" font-size="15" text-anchor="start" fill="#e0663a">Yarım kutu: Parça 1</text><text x="440.0" y="180.0" font-size="20" text-anchor="start" fill="#ffffff" font-weight="700">IoU ≈ 0,5</text><text x="440.0" y="212.0" font-size="20" text-anchor="start" fill="#ffffff" font-weight="700">IoS = 1</text></svg></div><figcaption><strong>Şekil 2.</strong> Yarım kutu bütün kutunun içinde: IoU düşük, IoS 1.</figcaption></figure>
+<h2>Uygulama</h2>
+<pre tabindex="0"><code>import math
+import numpy as np
+
+def starts(size, tile, stride):
+    &quot;&quot;&quot;Son parça görüntünün kenarına yaslanır; siyah dolgu gerekmez.&quot;&quot;&quot;
+    n = math.ceil(max(size - tile, 0) / stride) + 1
+    return sorted({min(i * stride, max(size - tile, 0)) for i in range(n)})
+
+def stride_for(tile, longest_object, margin=0.1):
+    &quot;&quot;&quot;En büyük nesne bütün kalsın diye adım.&quot;&quot;&quot;
+    stride = int(tile - longest_object * (1 + margin))
+    if stride &lt; tile // 4:
+        raise ValueError(&quot;Nesne bu parça için çok büyük; parçayı büyütün.&quot;)
+    return stride
+
+def merge(boxes, scores, threshold=0.5):
+    &quot;&quot;&quot;boxes: (n, 4) x1 y1 x2 y2, görüntü koordinatında, tek sınıf. Kalan sıra numaraları.&quot;&quot;&quot;
+    area = np.prod(boxes[:, 2:] - boxes[:, :2], axis=1)
+    keep = []
+    for i in np.argsort(-area):
+        lt = np.maximum(boxes[i, :2], boxes[keep, :2])
+        rb = np.minimum(boxes[i, 2:], boxes[keep, 2:])
+        inter = np.prod(np.clip(rb - lt, 0, None), axis=1)
+        inside = np.flatnonzero(inter / area[i] &gt;= threshold)
+        if len(inside) == 0:
+            keep.append(int(i))
+        else:                          # yarım kutunun güveni kaybolmasın
+            k = keep[inside[0]]
+            scores[k] = max(scores[k], scores[i])
+    return keep</code></pre>
+<p>İki uyarı. Birleştirmeyi <strong>sınıf bazında</strong> yapın, yoksa baretin kutusu insanın kutusunun içinde diye silinir. Aynı sınıftan nesneler gerçekten iç içe duruyorsa IoS onları da birleştirir.</p>
+<h2>Ne zaman parçalamayın?</h2>
+<ul><li>En küçük kusur, küçültülmüş görüntüde hâlâ 3–4 piksel ise.</li><li>Nesne görüntünün yarısı kadarsa. Bir parça bütünü göremez.</li><li>Süre bütçeniz <code>parça sayısı × parça süresi</code>ni kaldırmıyorsa. Önce kontrol bölgesini daraltın; görüntünün yarısı boş zeminse yarısını işlemek zorunda değilsiniz.</li></ul>
+<p>İki ölçeği birlikte kullanmak da mümkün: büyük nesneler için küçültülmüş tam görüntü, küçükler için parçalar.</p>
+<h2>Sınırlar</h2>
+<ul><li>Deney geometriyi ölçüyor, modeli değil. Yarısı görünen nesneyi model bulabilir de bulamayabilir de; birleştirme hesabında en az %25'i görünen parçanın kutu ürettiğini varsaydım.</li><li>Nesneler kare ve rastgele konumda. Uzun ve ince nesnelerde kuralı her eksende ayrı uygulayın.</li><li>Kontrast tablosu tek çizgi ve sabit parlaklık içindir. Küçültme gürültüyü de azaltır; düz ve temiz yüzeylerde kayıp tablodakinden az hissedilir.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://github.com/obss/sahi" target="_blank" rel="noopener">SAHI: Slicing Aided Hyper Inference</a></li><li><a href="https://docs.opencv.org/4.x/da/d54/group__imgproc__transform.html" target="_blank" rel="noopener">OpenCV, resize ve INTER_AREA</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/karo_sim.py">karo_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="deepstream-vs-gstreamer.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">DeepStream vs GStreamer: the same model, measured both ways</span><span class="l-tr " lang="tr">DeepStream ve GStreamer karşılaştırması: Aynı model, iki yol, ölçülen hız</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

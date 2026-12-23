@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A thermal camera does not measure temperature. It measures radiation from a surface and estimates the temperature. Why does shiny metal at 80 degrees look like 28?">
+    <title data-en="Why does a thermal camera show the wrong temperature? Emissivity and reflection — Muhammed Talha Yayla" data-tr="Termal kamera sıcaklığı neden yanlış okur? Emisivite ve yansıma — Muhammed Talha Yayla">Why does a thermal camera show the wrong temperature? Emissivity and reflection — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/thermal-emissivity.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/thermal-emissivity.html">
+    <meta property="og:title" content="Why does a thermal camera show the wrong temperature? Emissivity and reflection">
+    <meta property="og:description" content="A thermal camera does not measure temperature. It measures radiation from a surface and estimates the temperature. Why does shiny metal at 80 degrees look like 28?">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/thermal-emissivity.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why does a thermal camera show the wrong temperature? Emissivity and reflection", "alternativeHeadline": "Termal kamera sıcaklığı neden yanlış okur? Emisivite ve yansıma", "description": "A thermal camera does not measure temperature. It measures radiation from a surface and estimates the temperature. Why does shiny metal at 80 degrees look like 28?", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/thermal-emissivity.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/thermal-emissivity.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 4 min read · Thermal Imaging · Physics</p>
+                <h1>Why does a thermal camera show the wrong temperature? Emissivity and reflection</h1>
+                <p class="article__lead">A thermal camera does not measure temperature. It measures radiation from a surface and estimates the temperature. Why does shiny metal at 80 degrees look like 28?</p>
+                <img class="article__cover" src="../img/articles/thermal-emissivity.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> You will see what a thermal camera computes, how the emissivity setting changes the reading and how reflections create false hot spots. The numbers come from Planck's law in the 8–14 µm band.</p></div>
+<p>Two containers stand on the same table, both at 80 °C. One is painted black, the other is shiny aluminium. The thermal camera shows 80 degrees for the black one and 28 for the aluminium. The camera is not broken.</p>
+<h2>What does the camera really see?</h2>
+<p>Every object radiates infrared according to its temperature. The camera measures that radiation, but not all of it belongs to the object:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>received</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mi>ε</mi></mrow><mrow><mo>·</mo></mrow><mrow><mtext>radiation of the object</mtext></mrow><mrow><mo>+</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>ε</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>·</mo></mrow><mrow><mtext>reflected surroundings</mtext></mrow></mrow></math></div>
+<p><code>ε</code> is emissivity: how strongly a surface radiates compared with a perfect radiator at the same temperature. It lies between 0 and 1. Matt paint, coal, paper and human skin are above 0.9. Shiny metal can be below 0.1 and behaves like a mirror in the infrared.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 276" role="img" aria-label="Paths of radiation" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="276" rx="8" fill="#160033"/><rect x="30" y="30" width="190" height="66" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="125.0" y="60.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Hot surroundings</text><text x="125.0" y="80.0" font-size="14" text-anchor="middle" fill="#c4bfd2">chimney, sun</text><rect x="240" y="190" width="200" height="66" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="340.0" y="220.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Surface</text><text x="340.0" y="240.0" font-size="14" text-anchor="middle" fill="#c4bfd2">80 °C</text><rect x="480" y="30" width="170" height="66" rx="8" fill="#22084a" stroke="#ffffff" stroke-width="2"/><text x="565.0" y="68.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Camera</text><path d="M150 98L290 186" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="290,186 284.7,177.5 280.1,184.9" fill="#e0663a"/><path d="M330 186L500 100" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="500,100 490.0,100.2 493.9,107.9" fill="#e0663a"/><path d="M400 186L560 100" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="560,100 550.0,100.4 554.1,108.1" fill="#009dc0"/><text x="200.0" y="170.0" font-size="15" text-anchor="end" fill="#e0663a">reflected: 1 − ε</text><text x="500.0" y="160.0" font-size="15" text-anchor="start" fill="#009dc0">its own radiation: ε</text></svg></div><figcaption><strong>Figure 1.</strong> Two sources reach the camera at once: the object itself and the surroundings reflected by its surface.</figcaption></figure>
+<p>The camera does not know what surface it is looking at. You enter <code>ε = 0.95</code> and it calculates backwards from that.</p>
+<h2>What if the setting is wrong?</h2>
+<p>True temperature 80 °C, surroundings 20 °C, camera set to 0.95:</p>
+<div class="article__table"><table><thead><tr><th scope="col">True emissivity of the surface</th><th scope="col">Shown by the camera</th></tr></thead><tbody><tr><td>0.95 (matt paint)</td><td>80.0 °C</td></tr><tr><td>0.90</td><td>77.4 °C</td></tr><tr><td>0.80 (oxidised metal)</td><td>72.1 °C</td></tr><tr><td>0.60</td><td>60.9 °C</td></tr><tr><td>0.30</td><td>42.1 °C</td></tr><tr><td>0.10 (shiny metal)</td><td>27.9 °C</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 346" role="img" aria-label="Emissivity and reading" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="346" rx="8" fill="#160033"/><path d="M70 254.0H630" stroke="#3b2c57"/><text x="62.0" y="259.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 214.0H630" stroke="#3b2c57"/><text x="62.0" y="219.0" font-size="14" text-anchor="end" fill="#c4bfd2">20</text><path d="M70 174.0H630" stroke="#3b2c57"/><text x="62.0" y="179.0" font-size="14" text-anchor="end" fill="#c4bfd2">40</text><path d="M70 134.0H630" stroke="#3b2c57"/><text x="62.0" y="139.0" font-size="14" text-anchor="end" fill="#c4bfd2">60</text><path d="M70 94.0H630" stroke="#3b2c57"/><text x="62.0" y="99.0" font-size="14" text-anchor="end" fill="#c4bfd2">80</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="350.0" y="298.0" font-size="14" text-anchor="middle" fill="#c4bfd2">True emissivity of the surface</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Temperature shown (°C)</text><text x="126.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.1</text><text x="238.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.3</text><text x="350.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.5</text><text x="462.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.7</text><text x="574.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.9</text><path d="M98.0 94.0L602.0 94.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="98.0" cy="94.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>80.0</title></circle><circle cx="602.0" cy="94.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>80.0</title></circle><path d="M98.0 206.0L126.0 198.3L154.0 190.8L182.0 183.6L210.0 176.6L238.0 169.8L266.0 163.1L294.0 156.7L322.0 150.4L350.0 144.2L378.0 138.2L406.0 132.3L434.0 126.5L462.0 120.8L490.0 115.3L518.0 109.8L546.0 104.5L574.0 99.2L602.0 94.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="98.0" cy="206.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>24.0</title></circle><circle cx="126.0" cy="198.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>27.9</title></circle><circle cx="154.0" cy="190.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>31.6</title></circle><circle cx="182.0" cy="183.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>35.2</title></circle><circle cx="210.0" cy="176.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>38.7</title></circle><circle cx="238.0" cy="169.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>42.1</title></circle><circle cx="266.0" cy="163.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>45.4</title></circle><circle cx="294.0" cy="156.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>48.7</title></circle><circle cx="322.0" cy="150.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>51.8</title></circle><circle cx="350.0" cy="144.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>54.9</title></circle><circle cx="378.0" cy="138.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>57.9</title></circle><circle cx="406.0" cy="132.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>60.9</title></circle><circle cx="434.0" cy="126.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>63.8</title></circle><circle cx="462.0" cy="120.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>66.6</title></circle><circle cx="490.0" cy="115.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>69.4</title></circle><circle cx="518.0" cy="109.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>72.1</title></circle><circle cx="546.0" cy="104.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>74.8</title></circle><circle cx="574.0" cy="99.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>77.4</title></circle><circle cx="602.0" cy="94.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>80.0</title></circle><rect x="70" y="321" width="14" height="14" rx="3" fill="#009dc0"/><text x="90.0" y="333.0" font-size="15" text-anchor="start" fill="#c4bfd2">True temperature</text><rect x="239.6" y="321" width="14" height="14" rx="3" fill="#e0663a"/><text x="259.6" y="333.0" font-size="15" text-anchor="start" fill="#c4bfd2">Shown by the camera</text></svg></div><figcaption><strong>Figure 2.</strong> Reading for a surface at 80 °C with the camera set to 0.95.</figcaption></figure>
+<p>The error grows with temperature. A surface with an emissivity of 0.80 reads 1.5 degrees low at 30 °C and 21 degrees low at 200 °C. A setting that works on the desk does not hold in a hot plant.</p>
+<h2>Reflection: a fire that is not there</h2>
+<p>Even with the right setting, reflected surroundings are a problem of their own. The surface is at 20 °C, but a chimney at 300 °C is reflected into the camera, which assumes surroundings of 20 °C. If the reflection fills the whole surface:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Emissivity</th><th scope="col">Temperature shown</th></tr></thead><tbody><tr><td>0.95</td><td>49 °C</td></tr><tr><td>0.80</td><td>125 °C</td></tr><tr><td>0.30</td><td>522 °C</td></tr></tbody></table></div>
+<p>This is the worst case; in reality the hot object fills only part of what the surface sees. The direction is still instructive: wet ground, glass and sheet metal can show you a hot object far away as a "fire".</p>
+<p>A clear sky works the other way. With reflected surroundings of −40 °C, a surface of 0.95 reads 17.7 °C and one of 0.80 reads 8.5 °C.</p>
+<h2>Reflection or real heat?</h2>
+<ol><li><strong>Move the camera.</strong> A reflection moves across the surface; a real hot spot stays.</li><li><strong>Look at time.</strong> A reflection of the sun wanders within minutes. A self-heating pile rises slowly over hours.</li><li><strong>Look at the neighbour.</strong> The difference from the same material next to it is more trustworthy than the absolute temperature.</li></ol>
+<p>That is why an alarm based on <strong>the difference from the surroundings and the rate of rise</strong> is more robust than one tied to a single threshold.</p>
+<h2>How do you find the emissivity?</h2>
+<p>The easiest way: stick matt black electrical tape on the surface (its emissivity is about 0.95) and wait for the temperatures to even out. Read the tape with the setting at 0.95. Then look at the surface beside it and change the setting until it shows the same temperature. That value is the emissivity of the surface. The surface must be at least 20 °C warmer than the room, or the difference will not show.</p>
+<p>Do not fight with the setting on shiny metal. Paint the measuring point matt or put tape on it.</p>
+<h2>Try it in code</h2>
+<pre tabindex="0"><code>import math
+
+def band(t_c, lo=8e-6, hi=14e-6, n=300):
+    &quot;&quot;&quot;Radiation in the 8–14 µm band (Planck); use for ratios only.&quot;&quot;&quot;
+    c1, c2, step, total = 1.191e-16, 1.4388e-2, (hi - lo) / n, 0.0
+    for i in range(n):
+        w = lo + (i + 0.5) * step
+        total += c1 / w**5 / math.expm1(c2 / (w * (t_c + 273.15))) * step
+    return total
+
+def shown(true_c, emissivity, setting=0.95, around=20.0):
+    &quot;&quot;&quot;Temperature the camera will show.&quot;&quot;&quot;
+    signal = emissivity * band(true_c) + (1 - emissivity) * band(around)
+    target = (signal - (1 - setting) * band(around)) / setting
+    lo, hi = -100.0, 1000.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if band(mid) &lt; target else (lo, mid)
+    return lo</code></pre>
+<p><code>shown(80, 0.10)</code> gives about 27.9.</p>
+<h2>Exercise</h2>
+<p>You watch a surface with an emissivity of 0.60 and an alarm at 70 °C; the camera is set to 0.95. Does the alarm sound when the surface is really at 80 °C? Look at the table: the camera shows 61, so it does not.</p>
+<h2>Limits</h2>
+<ul><li>Absorption by air, steam, dust and distance are not included. Their effect grows over long distances.</li><li>Emissivity changes with viewing angle and temperature. Avoid looking at a surface from a very shallow angle.</li><li>If a small target covers less than a pixel, the camera averages it with the background and reads low even with the right emissivity.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener">NIST, fundamental constants</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/emisivite_hesap.py">emisivite_hesap.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · Termal Görüntüleme · Fizik</p>
+                <h1>Termal kamera sıcaklığı neden yanlış okur? Emisivite ve yansıma</h1>
+                <p class="article__lead">Termal kamera sıcaklığı ölçmez, yüzeyden gelen ışımayı ölçer ve sıcaklığı tahmin eder. 80 derecelik parlak metal neden 28 derece görünür?</p>
+                <img class="article__cover" src="../img/articles/thermal-emissivity.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Termal kameranın içinde ne hesapladığını, emisivite ayarının okumayı nasıl değiştirdiğini ve yansımanın nasıl sahte sıcak nokta ürettiğini göreceksiniz. Sayılar 8–14 µm bandında Planck yasasıyla hesaplandı.</p></div>
+<p>Aynı masada iki kap duruyor, ikisi de 80 °C. Biri siyah boyalı, biri parlak alüminyum. Termal kamera siyah kabı 80, alüminyumu 28 derece gösterir. Kamera bozuk değildir.</p>
+<h2>Kamera aslında ne görür?</h2>
+<p>Her cisim sıcaklığına göre kızılötesi ışır. Kamera bu ışımayı ölçer, ama gelen ışımanın hepsi cismin kendisine ait değildir:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>gelen</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mi>ε</mi></mrow><mrow><mo>·</mo></mrow><mrow><mtext>cismin ışıması</mtext></mrow><mrow><mo>+</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>ε</mi></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>·</mo></mrow><mrow><mtext>yansıyan çevre</mtext></mrow></mrow></math></div>
+<p><code>ε</code> emisivitedir: yüzeyin, aynı sıcaklıktaki kusursuz bir ışıyana göre ne kadar ışıdığı. 0 ile 1 arasındadır. Mat boya, kömür, kâğıt, insan derisi 0,9'un üstündedir. Parlak metal 0,1'in altına inebilir ve kızılötesinde ayna gibi davranır.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 276" role="img" aria-label="Işımanın yolu" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="276" rx="8" fill="#160033"/><rect x="30" y="30" width="190" height="66" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="125.0" y="60.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Sıcak çevre</text><text x="125.0" y="80.0" font-size="14" text-anchor="middle" fill="#c4bfd2">baca, güneş</text><rect x="240" y="190" width="200" height="66" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="340.0" y="220.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Yüzey</text><text x="340.0" y="240.0" font-size="14" text-anchor="middle" fill="#c4bfd2">80 °C</text><rect x="480" y="30" width="170" height="66" rx="8" fill="#22084a" stroke="#ffffff" stroke-width="2"/><text x="565.0" y="68.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Kamera</text><path d="M150 98L290 186" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="290,186 284.7,177.5 280.1,184.9" fill="#e0663a"/><path d="M330 186L500 100" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="500,100 490.0,100.2 493.9,107.9" fill="#e0663a"/><path d="M400 186L560 100" stroke="#009dc0" stroke-width="2" fill="none"/><polygon points="560,100 550.0,100.4 554.1,108.1" fill="#009dc0"/><text x="200.0" y="170.0" font-size="15" text-anchor="end" fill="#e0663a">yansıyan: 1 − ε</text><text x="500.0" y="160.0" font-size="15" text-anchor="start" fill="#009dc0">kendi ışıması: ε</text></svg></div><figcaption><strong>Şekil 1.</strong> Kameraya iki kaynak birden ulaşır: cismin kendisi ve yüzeyden yansıyan çevre.</figcaption></figure>
+<p>Kamera hangi yüzeye baktığını bilmez. Siz <code>ε = 0,95</code> yazarsınız, o da ona göre geri hesaplar.</p>
+<h2>Ayar yanlışsa ne olur?</h2>
+<p>Gerçek sıcaklık 80 °C, çevre 20 °C, kameranın ayarı 0,95:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Yüzeyin gerçek emisivitesi</th><th scope="col">Kameranın gösterdiği</th></tr></thead><tbody><tr><td>0,95 (mat boya)</td><td>80,0 °C</td></tr><tr><td>0,90</td><td>77,4 °C</td></tr><tr><td>0,80 (oksitlenmiş metal)</td><td>72,1 °C</td></tr><tr><td>0,60</td><td>60,9 °C</td></tr><tr><td>0,30</td><td>42,1 °C</td></tr><tr><td>0,10 (parlak metal)</td><td>27,9 °C</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 346" role="img" aria-label="Emisivite ve okuma" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="346" rx="8" fill="#160033"/><path d="M70 254.0H630" stroke="#3b2c57"/><text x="62.0" y="259.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 214.0H630" stroke="#3b2c57"/><text x="62.0" y="219.0" font-size="14" text-anchor="end" fill="#c4bfd2">20</text><path d="M70 174.0H630" stroke="#3b2c57"/><text x="62.0" y="179.0" font-size="14" text-anchor="end" fill="#c4bfd2">40</text><path d="M70 134.0H630" stroke="#3b2c57"/><text x="62.0" y="139.0" font-size="14" text-anchor="end" fill="#c4bfd2">60</text><path d="M70 94.0H630" stroke="#3b2c57"/><text x="62.0" y="99.0" font-size="14" text-anchor="end" fill="#c4bfd2">80</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="350.0" y="298.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Yüzeyin gerçek emisivitesi</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Okunan sıcaklık (°C)</text><text x="126.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,1</text><text x="238.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,3</text><text x="350.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,5</text><text x="462.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,7</text><text x="574.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,9</text><path d="M98.0 94.0L602.0 94.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="98.0" cy="94.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>80,0</title></circle><circle cx="602.0" cy="94.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>80,0</title></circle><path d="M98.0 206.0L126.0 198.3L154.0 190.8L182.0 183.6L210.0 176.6L238.0 169.8L266.0 163.1L294.0 156.7L322.0 150.4L350.0 144.2L378.0 138.2L406.0 132.3L434.0 126.5L462.0 120.8L490.0 115.3L518.0 109.8L546.0 104.5L574.0 99.2L602.0 94.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="98.0" cy="206.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>24,0</title></circle><circle cx="126.0" cy="198.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>27,9</title></circle><circle cx="154.0" cy="190.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>31,6</title></circle><circle cx="182.0" cy="183.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>35,2</title></circle><circle cx="210.0" cy="176.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>38,7</title></circle><circle cx="238.0" cy="169.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>42,1</title></circle><circle cx="266.0" cy="163.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>45,4</title></circle><circle cx="294.0" cy="156.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>48,7</title></circle><circle cx="322.0" cy="150.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>51,8</title></circle><circle cx="350.0" cy="144.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>54,9</title></circle><circle cx="378.0" cy="138.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>57,9</title></circle><circle cx="406.0" cy="132.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>60,9</title></circle><circle cx="434.0" cy="126.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>63,8</title></circle><circle cx="462.0" cy="120.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>66,6</title></circle><circle cx="490.0" cy="115.3" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>69,4</title></circle><circle cx="518.0" cy="109.8" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>72,1</title></circle><circle cx="546.0" cy="104.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>74,8</title></circle><circle cx="574.0" cy="99.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>77,4</title></circle><circle cx="602.0" cy="94.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>80,0</title></circle><rect x="70" y="321" width="14" height="14" rx="3" fill="#009dc0"/><text x="90.0" y="333.0" font-size="15" text-anchor="start" fill="#c4bfd2">Gerçek sıcaklık</text><rect x="231.5" y="321" width="14" height="14" rx="3" fill="#e0663a"/><text x="251.5" y="333.0" font-size="15" text-anchor="start" fill="#c4bfd2">Kameranın gösterdiği</text></svg></div><figcaption><strong>Şekil 2.</strong> 80 °C'lik yüzeyin, ayar 0,95 iken okunan değeri.</figcaption></figure>
+<p>Hata sıcaklıkla birlikte büyür. Emisivitesi 0,80 olan yüzeyde 30 °C'de 1,5 derece, 200 °C'de 21 derece eksik okunur. Masada tutan ayar, sıcak sahada tutmaz.</p>
+<h2>Yansıma: Olmayan yangın</h2>
+<p>Ayar doğru olsa bile yansıyan çevre ayrı bir sorundur. Yüzey 20 °C, ama 300 °C'lik bir baca yüzeyden kameraya yansıyor ve kamera çevreyi 20 °C sanıyor. Yüzeyin tamamına bu yansıma düşerse:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Emisivite</th><th scope="col">Okunan sıcaklık</th></tr></thead><tbody><tr><td>0,95</td><td>49 °C</td></tr><tr><td>0,80</td><td>125 °C</td></tr><tr><td>0,30</td><td>522 °C</td></tr></tbody></table></div>
+<p>En kötü durum budur; gerçekte sıcak cisim yüzeyin gördüğü çevrenin yalnız bir kısmını kaplar. Yine de yönü öğretici: Islak zemin, cam ve metal sac, uzaktaki sıcak bir nesneyi size "yangın" diye gösterebilir.</p>
+<p>Açık gökyüzü ters yönde çalışır. Yansıyan çevre −40 °C ise 0,95'lik yüzey 17,7, 0,80'lik yüzey 8,5 °C okunur.</p>
+<h2>Yansıma mı, gerçek sıcaklık mı?</h2>
+<ol><li><strong>Kamerayı kaydırın.</strong> Yansıma yüzeyde yer değiştirir, gerçek sıcak nokta yerinde kalır.</li><li><strong>Zamana bakın.</strong> Güneş yansıması dakikalar içinde gezer. Kendi kendine ısınan bir yığın saatler içinde yavaşça yükselir.</li><li><strong>Komşusuna bakın.</strong> Aynı malzemenin yanındaki bölgeden farkı, mutlak sıcaklıktan daha güvenilirdir.</li></ol>
+<p>Bu yüzden alarmı tek bir eşiğe bağlamak yerine <strong>çevresine göre farka ve artış hızına</strong> bağlamak daha sağlamdır.</p>
+<h2>Emisiviteyi nasıl bulursunuz?</h2>
+<p>En kolay yol: Yüzeye mat siyah elektrik bandı yapıştırın (emisivitesi yaklaşık 0,95) ve ısının eşitlenmesini bekleyin. Kamerayla bandı 0,95 ayarıyla okuyun. Sonra bandın yanındaki yüzeye bakıp aynı sıcaklığı gösterene kadar ayarı değiştirin. Bulduğunuz değer yüzeyin emisivitesidir. Yüzeyin ortamdan en az 20 °C sıcak olması gerekir, yoksa fark görünmez.</p>
+<p>Parlak metalde ayarla uğraşmayın. Ölçüm noktasını mat boyayın ya da bant yapıştırın.</p>
+<h2>Kodla deneyin</h2>
+<pre tabindex="0"><code>import math
+
+def band(t_c, lo=8e-6, hi=14e-6, n=300):
+    &quot;&quot;&quot;8–14 µm bandında ışıma (Planck); yalnız oranlar için.&quot;&quot;&quot;
+    c1, c2, step, total = 1.191e-16, 1.4388e-2, (hi - lo) / n, 0.0
+    for i in range(n):
+        w = lo + (i + 0.5) * step
+        total += c1 / w**5 / math.expm1(c2 / (w * (t_c + 273.15))) * step
+    return total
+
+def shown(true_c, emissivity, setting=0.95, around=20.0):
+    &quot;&quot;&quot;Kameranın göstereceği sıcaklık.&quot;&quot;&quot;
+    signal = emissivity * band(true_c) + (1 - emissivity) * band(around)
+    target = (signal - (1 - setting) * band(around)) / setting
+    lo, hi = -100.0, 1000.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if band(mid) &lt; target else (lo, mid)
+    return lo</code></pre>
+<p><code>shown(80, 0.10)</code> yaklaşık 27,9 verir.</p>
+<h2>Alıştırma</h2>
+<p>Emisivitesi 0,60 olan bir yüzeyi 70 °C'de alarm verecek şekilde izliyorsunuz, kamera 0,95'e ayarlı. Yüzey gerçekte 80 °C olduğunda alarm çalar mı? Tabloya bakın: kamera 61 gösterir, çalmaz.</p>
+<h2>Sınırlar</h2>
+<ul><li>Havanın soğurması, buhar, toz ve mesafe hesaba katılmadı. Uzun mesafede etkileri büyür.</li><li>Emisivite bakış açısına ve sıcaklığa göre değişir. Yüzeye çok yatık açıyla bakmayın.</li><li>Küçük bir hedef bir pikselden azını kaplıyorsa kamera onu arka planla ortalar; emisivite doğru olsa da düşük okunur.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener">NIST, Planck sabitleri ve ışıma</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/emisivite_hesap.py">emisivite_hesap.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="check-yolo-dataset.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">Checking a YOLO dataset before training: seven mistakes, one script</span><span class="l-tr " lang="tr">YOLO veri setini eğitimden önce kontrol etmek: Yedi hata, bir betik</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

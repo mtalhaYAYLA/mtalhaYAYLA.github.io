@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Why is one photo from the conveyor blurred and the next one shifted? The arithmetic of two separate causes, a QR reading experiment and the measured delay of software polling.">
+    <title data-en="Triggering a camera on a moving line: exposure, blur and delay — Muhammed Talha Yayla" data-tr="Hareketli hatta kamera tetikleme: Pozlama, bulanıklık ve gecikme hesabı — Muhammed Talha Yayla">Triggering a camera on a moving line: exposure, blur and delay — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/camera-trigger-motion-blur.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/camera-trigger-motion-blur.html">
+    <meta property="og:title" content="Triggering a camera on a moving line: exposure, blur and delay">
+    <meta property="og:description" content="Why is one photo from the conveyor blurred and the next one shifted? The arithmetic of two separate causes, a QR reading experiment and the measured delay of software polling.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/camera-trigger-motion-blur.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Triggering a camera on a moving line: exposure, blur and delay", "alternativeHeadline": "Hareketli hatta kamera tetikleme: Pozlama, bulanıklık ve gecikme hesabı", "description": "Why is one photo from the conveyor blurred and the next one shifted? The arithmetic of two separate causes, a QR reading experiment and the measured delay of software polling.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/camera-trigger-motion-blur.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/camera-trigger-motion-blur.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 6 min read · Machine Vision · Trigger</p>
+                <h1>Triggering a camera on a moving line: exposure, blur and delay</h1>
+                <p class="article__lead">Why is one photo from the conveyor blurred and the next one shifted? The arithmetic of two separate causes, a QR reading experiment and the measured delay of software polling.</p>
+                <img class="article__cover" src="../img/articles/camera-trigger-motion-blur.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> Two errors get mixed up on a moving line: exposure time blurs the image, while variation in trigger delay moves the product around the frame. I measured the first with a real QR reader: once the trail passed one module, the reading rate fell from 97% to 50%, and to 3% at one and a half modules. For the second, I polled a signal from another process in Python. Polling every 10 ms varied by 10 ms when idle and by 43 ms with three more threads working in the same program. On a belt moving at 1 metre per second that is 43 millimetres.</p></div>
+<dl class="article__kpi"><div><dt>longest trail the reader tolerates</dt><dd>1 module</dd></div><div><dt>spread of polling delay in a busy program</dt><dd>43 ms</dd></div><div><dt>longest exposure on the example line</dt><dd>0.8 ms</dd></div></dl>
+<p>With the belt stopped, everything reads. With the belt running, some frames are blurred and in others the product is out of the picture. Both get described as "the camera cannot keep up". Yet their causes and their remedies are different.</p>
+<h2>Blur: exposure time</h2>
+<p>If the product moves at speed <code>v</code> while the shutter is open for <code>t</code>, the image is stretched by this many pixels:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>b</mi></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>v</mi></mrow><mrow><mo>·</mo></mrow><mrow><mi>t</mi></mrow></mrow><mrow><mrow><mi>p</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p><code>p</code> is the number of millimetres covered by one pixel. With a belt at 1 m/s and 0.2 mm per pixel, a 5 ms exposure leaves a 25-pixel trail.</p>
+<p>How many pixels are too many? The object does not decide that; <strong>the smallest detail you want to read</strong> does. In a QR code it is one module, the smallest square.</p>
+<h2>Experiment 1: how much blur can a QR code take?</h2>
+<p>I generated QR codes with random batch numbers, added a horizontal motion trail and noise, and gave them to OpenCV's QR reader. 60 codes per point.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 352" role="img" aria-label="Blur and reading" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="352" rx="8" fill="#160033"/><path d="M70 264.0H630" stroke="#3b2c57"/><text x="62.0" y="269.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 211.5H630" stroke="#3b2c57"/><text x="62.0" y="216.5" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 159.0H630" stroke="#3b2c57"/><text x="62.0" y="164.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 106.5H630" stroke="#3b2c57"/><text x="62.0" y="111.5" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="70.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="350.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="630.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><text x="350.0" y="308.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Motion trail (modules)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Codes read (%)</text><path d="M70.0 75.0L140.0 106.5L210.0 89.0L280.0 113.5L350.0 127.5L420.0 246.5L490.0 264.0L630.0 264.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="75.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>90.0</title></circle><circle cx="140.0" cy="106.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>75.0</title></circle><circle cx="210.0" cy="89.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>83.3</title></circle><circle cx="280.0" cy="113.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>71.7</title></circle><circle cx="350.0" cy="127.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>65.0</title></circle><circle cx="420.0" cy="246.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>8.3</title></circle><circle cx="490.0" cy="264.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.0</title></circle><circle cx="630.0" cy="264.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.0</title></circle><path d="M70.0 54.0L140.0 61.0L210.0 61.0L280.0 71.5L350.0 61.0L420.0 159.0L490.0 257.0L630.0 264.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="54.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100.0</title></circle><circle cx="140.0" cy="61.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>96.7</title></circle><circle cx="210.0" cy="61.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>96.7</title></circle><circle cx="280.0" cy="71.5" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>91.7</title></circle><circle cx="350.0" cy="61.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>96.7</title></circle><circle cx="420.0" cy="159.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>50.0</title></circle><circle cx="490.0" cy="257.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>3.3</title></circle><circle cx="630.0" cy="264.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.0</title></circle><rect x="70" y="327" width="14" height="14" rx="3" fill="#e0663a"/><text x="90.0" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">4 px module</text><rect x="199.1" y="327" width="14" height="14" rx="3" fill="#009dc0"/><text x="219.1" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">6 px module</text></svg></div><figcaption><strong>Figure 1.</strong> Reading breaks down abruptly once the motion trail passes one module.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Trail (modules)</th><th scope="col">4 px module</th><th scope="col">6 px module</th></tr></thead><tbody><tr><td>0</td><td>90%</td><td>100%</td></tr><tr><td>0.5</td><td>83%</td><td>97%</td></tr><tr><td>1</td><td>65%</td><td>97%</td></tr><tr><td>1.25</td><td>8%</td><td>50%</td></tr><tr><td>1.5</td><td>0%</td><td>3%</td></tr></tbody></table></div>
+<p>It does not fade, it falls off a cliff. A system that works just below one module in the lab stops when the belt runs a little faster. Aim for <strong>half a module</strong>.</p>
+<p>With 4-pixel modules, 10% were unreadable even without blur. Resolution has to be sufficient first.</p>
+<p>A worked example: 0.8 mm modules, belt at 1 m/s. The upper limit is 0.8 ms and the target <strong>0.4 ms</strong>. So short a time leaves little light; make up for it with a stronger or strobed light, not with gain. Gain amplifies noise too.</p>
+<h2>Position: not the delay, but its variation</h2>
+<p>The sensor saw the product and the camera fired 20 ms later. If the delay is 20 ms every time there is no problem: the product has always moved by the same amount, and you shift the camera or the sensor.</p>
+<p>If the delay is sometimes 5 and sometimes 45 ms, the product wanders around the frame. No fixed correction removes that.</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>Δ</mi></mrow><mrow><mi>x</mi></mrow><mrow><mo>=</mo></mrow><mrow><mi>v</mi></mrow><mrow><mo>·</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><msub><mrow><mi>t</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>a</mi></mrow><mrow><mi>x</mi></mrow></mrow></msub><mrow><mo>−</mo></mrow><msub><mrow><mi>t</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>i</mi></mrow><mrow><mi>n</mi></mrow></mrow></msub><mrow><mo stretchy="false">)</mo></mrow></mrow></math></div>
+<h2>Experiment 2: how much does software polling vary?</h2>
+<p>A common setup: the program reads the state of the sensor in a loop and asks for a photo when it changes. A separate process raised a "sensor" mark at random moments and a second one polled for it. I measured the time in between, 250 times per row.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Polling interval</th><th scope="col">Other work in the program</th><th scope="col">Median</th><th scope="col">p99</th><th scope="col">Spread (p1–p99)</th><th scope="col">At 1 m/s</th></tr></thead><tbody><tr><td>1 ms</td><td>none</td><td>0.5 ms</td><td>1.1 ms</td><td>1.0 ms</td><td>1 mm</td></tr><tr><td>10 ms</td><td>none</td><td>5.3 ms</td><td>10.0 ms</td><td>9.9 ms</td><td>10 mm</td></tr><tr><td>10 ms</td><td>1 thread</td><td>7.5 ms</td><td>14.9 ms</td><td>14.5 ms</td><td>15 mm</td></tr><tr><td>10 ms</td><td>3 threads</td><td>13.6 ms</td><td>43.5 ms</td><td>43.2 ms</td><td>43 mm</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-label="Polling spread" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="176" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">1 ms, idle</text><path d="M200 24h4.3q4 0 4 4v12q0 4 -4 4h-4.3z" fill="#009dc0"><title>1 ms, idle</title></path><text x="216.3" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1.0 ms</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">10 ms, idle</text><path d="M200 62h75.1q4 0 4 4v12q0 4 -4 4h-75.1z" fill="#009dc0"><title>10 ms, idle</title></path><text x="287.1" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">9.9 ms</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">10 ms, 1 thread</text><path d="M200 100h112.2q4 0 4 4v12q0 4 -4 4h-112.2z" fill="#e0663a"><title>10 ms, 1 thread</title></path><text x="324.2" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">14.5 ms</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">10 ms, 3 threads</text><path d="M200 138h341.3q4 0 4 4v12q0 4 -4 4h-341.3z" fill="#e0663a"><title>10 ms, 3 threads</title></path><text x="553.3" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">43.2 ms</text></svg></div><figcaption><strong>Figure 2.</strong> Spread of the polling delay. It grows as the program gets busier.</figcaption></figure>
+<p>The last two rows are what the field looks like. When threads in the same program process images, Python gives the polling loop its turn late. This machine had 32 threads; expect worse on a small edge device.</p>
+<p>The measurement covers only noticing the signal. Sending a command to the camera and network delay come on top.</p>
+<h2>The remedy: wire the signal to the camera</h2>
+<p>Industrial cameras have a trigger input. The sensor output goes straight to the camera, the camera starts the exposure itself, and the program only receives the frame. On GenICam cameras the setting names are similar:</p>
+<pre tabindex="0"><code>TriggerSelector   = FrameStart
+TriggerMode       = On
+TriggerSource     = Line0
+TriggerActivation = RisingEdge
+TriggerDelay      = 0          (use this if a fixed shift is needed)
+ExposureAuto      = Off
+ExposureTime      = 400        (microseconds)</code></pre>
+<p>Three points on the hardware side:</p>
+<ol><li><strong>Read the voltage in the manual.</strong> The voltage an isolated input accepts and the series resistor depend on the model. In my setup I used 1 kΩ on a 12 V line; yours may differ.</li><li><strong>Connect the ground.</strong> Wiring only the signal pin is the most common mistake.</li><li><strong>A mechanical button bounces.</strong> One press produces several edges. Turn on the input filter of the camera (<code>LineDebouncerTime</code> on many models).</li></ol>
+<p>When you move to hardware triggering, <strong>remove the software trigger command from the code.</strong> If the program still sends one while the camera waits for Line0, the call fails; that is where I got stuck on my first try.</p>
+<h2>The calculator</h2>
+<pre tabindex="0"><code>def max_exposure_ms(speed_mm_s, detail_mm, blur_in_details=0.5):
+    &quot;&quot;&quot;Exposure that leaves a trail of at most half the smallest detail.&quot;&quot;&quot;
+    return blur_in_details * detail_mm / speed_mm_s * 1000
+
+def position_spread_mm(speed_mm_s, jitter_ms):
+    return speed_mm_s * jitter_ms / 1000
+
+def needs_hardware_trigger(speed_mm_s, jitter_ms, allowed_mm):
+    return position_spread_mm(speed_mm_s, jitter_ms) &gt; allowed_mm</code></pre>
+<p><code>max_exposure_ms(1000, 0.8)</code> gives 0.4. <code>position_spread_mm(1000, 43)</code> gives 43.</p>
+<h2>Which one is your problem?</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Cause</th><th scope="col">Remedy</th></tr></thead><tbody><tr><td>Image stretched along the motion</td><td>Exposure too long</td><td>Shorten it, add light</td></tr><tr><td>Sharp, but the product is somewhere else each time</td><td>Trigger varies</td><td>Hardware trigger</td></tr><tr><td>Sharp, always shifted by the same amount</td><td>Fixed delay</td><td><code>TriggerDelay</code>, or move the sensor</td></tr><tr><td>Vertical lines are slanted</td><td>Sensor reads row by row</td><td>Global shutter camera</td></tr></tbody></table></div>
+<h2>Limits</h2>
+<ul><li>The QR codes are synthetic and the reader is OpenCV's. Industrial readers are more robust; the cliff moves.</li><li>I did not measure the camera's own trigger delay. The manual of your model states it.</li><li>The polling measurement comes from a single machine.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://www.emva.org/standards-technology/genicam/" target="_blank" rel="noopener">EMVA, GenICam Standard Features Naming Convention</a></li><li><a href="https://docs.opencv.org/4.x/de/dc3/classcv_1_1QRCodeDetector.html" target="_blank" rel="noopener">OpenCV, QRCodeDetector</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/tetik_sim.py">tetik_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · Makine Görüsü · Tetikleme</p>
+                <h1>Hareketli hatta kamera tetikleme: Pozlama, bulanıklık ve gecikme hesabı</h1>
+                <p class="article__lead">Banttaki ürünün fotoğrafı neden bir bulanık, bir kaymış çıkar? İki ayrı sebebin hesabı, karekod okuma deneyi ve yazılımla yoklamanın ölçülmüş gecikmesi.</p>
+                <img class="article__cover" src="../img/articles/camera-trigger-motion-blur.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Hareketli hatta iki ayrı hata karışır: pozlama süresi görüntüyü bulanıklaştırır, tetikleme gecikmesinin değişkenliği ise ürünü karede gezdirir. İlkini gerçek bir karekod okuyucuyla ölçtüm: iz bir modülü geçince okuma oranı %97'den %50'ye, bir buçuk modülde %3'e düştü. İkincisi için ayrı bir süreçten gelen sinyali Python'da yoklayarak ölçtüm. 10 ms'lik yoklama boşta 10 ms, aynı programda üç iş parçacığı daha çalışırken 43 ms oynadı. Saniyede 1 metre giden bantta bu 43 milimetredir.</p></div>
+<dl class="article__kpi"><div><dt>okumanın dayandığı en uzun iz</dt><dd>1 modül</dd></div><div><dt>yoğun programda yoklama gecikmesinin yayılımı</dt><dd>43 ms</dd></div><div><dt>örnek hatta en uzun pozlama</dt><dd>0,8 ms</dd></div></dl>
+<p>Bant duruyorken her şey okunur. Bant çalışınca bazı kareler bulanık, bazılarında ürün karenin dışında. İkisine birden "kamera yetişmiyor" denir. Oysa sebepleri de çareleri de ayrıdır.</p>
+<h2>Bulanıklık: Pozlama süresi</h2>
+<p>Ürün <code>v</code> hızıyla giderken perde <code>t</code> süre açık kalırsa görüntü şu kadar piksel uzar:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>b</mi></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>v</mi></mrow><mrow><mo>·</mo></mrow><mrow><mi>t</mi></mrow></mrow><mrow><mrow><mi>p</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p><code>p</code>, bir pikselin karşıladığı milimetredir. Bant 1 m/s, piksel 0,2 mm ise 5 ms'lik pozlama 25 piksellik iz demektir.</p>
+<p>Kaç piksel fazla? Bunu nesne değil, <strong>okumak istediğiniz en küçük ayrıntı</strong> belirler. Karekodda bu, bir modüldür (en küçük kare).</p>
+<h2>Deney 1: Karekod ne kadar bulanığa dayanır?</h2>
+<p>Rastgele parti numaralı karekodlar ürettim, yatay hareket izi ve gürültü ekledim, OpenCV'nin karekod okuyucusuna verdim. Nokta başına 60 kod.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 352" role="img" aria-label="Bulanıklık ve okuma" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="352" rx="8" fill="#160033"/><path d="M70 264.0H630" stroke="#3b2c57"/><text x="62.0" y="269.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 211.5H630" stroke="#3b2c57"/><text x="62.0" y="216.5" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 159.0H630" stroke="#3b2c57"/><text x="62.0" y="164.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 106.5H630" stroke="#3b2c57"/><text x="62.0" y="111.5" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H630" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="70.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0</text><text x="350.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><text x="630.0" y="285.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><text x="350.0" y="308.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Hareket izi (modül)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Okunan kod (%)</text><path d="M70.0 75.0L140.0 106.5L210.0 89.0L280.0 113.5L350.0 127.5L420.0 246.5L490.0 264.0L630.0 264.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="75.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>90,0</title></circle><circle cx="140.0" cy="106.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>75,0</title></circle><circle cx="210.0" cy="89.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>83,3</title></circle><circle cx="280.0" cy="113.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>71,7</title></circle><circle cx="350.0" cy="127.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>65,0</title></circle><circle cx="420.0" cy="246.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>8,3</title></circle><circle cx="490.0" cy="264.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,0</title></circle><circle cx="630.0" cy="264.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,0</title></circle><path d="M70.0 54.0L140.0 61.0L210.0 61.0L280.0 71.5L350.0 61.0L420.0 159.0L490.0 257.0L630.0 264.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="54.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100,0</title></circle><circle cx="140.0" cy="61.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>96,7</title></circle><circle cx="210.0" cy="61.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>96,7</title></circle><circle cx="280.0" cy="71.5" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>91,7</title></circle><circle cx="350.0" cy="61.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>96,7</title></circle><circle cx="420.0" cy="159.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>50,0</title></circle><circle cx="490.0" cy="257.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>3,3</title></circle><circle cx="630.0" cy="264.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,0</title></circle><rect x="70" y="327" width="14" height="14" rx="3" fill="#e0663a"/><text x="90.0" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">Modül 4 px</text><rect x="191.0" y="327" width="14" height="14" rx="3" fill="#009dc0"/><text x="211.0" y="339.0" font-size="15" text-anchor="start" fill="#c4bfd2">Modül 6 px</text></svg></div><figcaption><strong>Şekil 1.</strong> Hareket izi bir modülü geçince okuma aniden bozuluyor.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">İz (modül)</th><th scope="col">Modül 4 px</th><th scope="col">Modül 6 px</th></tr></thead><tbody><tr><td>0</td><td>%90</td><td>%100</td></tr><tr><td>0,5</td><td>%83</td><td>%97</td></tr><tr><td>1</td><td>%65</td><td>%97</td></tr><tr><td>1,25</td><td>%8</td><td>%50</td></tr><tr><td>1,5</td><td>%0</td><td>%3</td></tr></tbody></table></div>
+<p>Bozulma yavaş değil, uçurum gibi. Laboratuvarda bir modülün hemen altında çalışan sistem, bant biraz hızlanınca durur. Hedefi <strong>yarım modül</strong> seçin.</p>
+<p>4 piksellik modülde kod bulanık değilken bile %10 okunamadı. Önce çözünürlük yetmeli.</p>
+<p>Örnek hesap: modül 0,8 mm, bant 1 m/s. Üst sınır 0,8 ms, hedef <strong>0,4 ms</strong>. Bu kadar kısa sürede ışık azalır; eksiği kazançla değil, güçlü ya da çakan ışıkla kapatın. Kazanç gürültüyü de büyütür.</p>
+<h2>Konum: Gecikme değil, gecikmenin oynaması</h2>
+<p>Sensör ürünü gördü, kamera 20 ms sonra çekti. Gecikme her seferinde 20 ms ise sorun yok: ürün hep aynı miktar ilerlemiştir, kamerayı ya da sensörü kaydırırsınız.</p>
+<p>Gecikme bazen 5, bazen 45 ms ise ürün karede gezer. Bunu hiçbir sabit düzeltme kapatmaz.</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>Δ</mi></mrow><mrow><mi>x</mi></mrow><mrow><mo>=</mo></mrow><mrow><mi>v</mi></mrow><mrow><mo>·</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><msub><mrow><mi>t</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>a</mi></mrow><mrow><mi>x</mi></mrow></mrow></msub><mrow><mo>−</mo></mrow><msub><mrow><mi>t</mi></mrow><mrow><mrow><mi>m</mi></mrow><mrow><mi>i</mi></mrow><mrow><mi>n</mi></mrow></mrow></msub><mrow><mo stretchy="false">)</mo></mrow></mrow></math></div>
+<h2>Deney 2: Yazılımla yoklama ne kadar oynar?</h2>
+<p>Sık görülen kurulum: Program bir döngüde sensörün durumunu okur, değişince fotoğraf ister. Ayrı bir süreç rastgele anlarda "sensör" işareti verdi, ikinci süreç bunu yoklayarak gördü. Aradaki süreyi 250'şer kez ölçtüm.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Yoklama aralığı</th><th scope="col">Programda başka iş</th><th scope="col">Ortanca</th><th scope="col">p99</th><th scope="col">Yayılım (p1–p99)</th><th scope="col">1 m/s'de</th></tr></thead><tbody><tr><td>1 ms</td><td>yok</td><td>0,5 ms</td><td>1,1 ms</td><td>1,0 ms</td><td>1 mm</td></tr><tr><td>10 ms</td><td>yok</td><td>5,3 ms</td><td>10,0 ms</td><td>9,9 ms</td><td>10 mm</td></tr><tr><td>10 ms</td><td>1 iş parçacığı</td><td>7,5 ms</td><td>14,9 ms</td><td>14,5 ms</td><td>15 mm</td></tr><tr><td>10 ms</td><td>3 iş parçacığı</td><td>13,6 ms</td><td>43,5 ms</td><td>43,2 ms</td><td>43 mm</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-label="Yoklama yayılımı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="176" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">1 ms, boşta</text><path d="M200 24h4.3q4 0 4 4v12q0 4 -4 4h-4.3z" fill="#009dc0"><title>1 ms, boşta</title></path><text x="216.3" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1,0 ms</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">10 ms, boşta</text><path d="M200 62h75.1q4 0 4 4v12q0 4 -4 4h-75.1z" fill="#009dc0"><title>10 ms, boşta</title></path><text x="287.1" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">9,9 ms</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">10 ms, 1 iş parçacığı</text><path d="M200 100h112.2q4 0 4 4v12q0 4 -4 4h-112.2z" fill="#e0663a"><title>10 ms, 1 iş parçacığı</title></path><text x="324.2" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">14,5 ms</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">10 ms, 3 iş parçacığı</text><path d="M200 138h341.3q4 0 4 4v12q0 4 -4 4h-341.3z" fill="#e0663a"><title>10 ms, 3 iş parçacığı</title></path><text x="553.3" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">43,2 ms</text></svg></div><figcaption><strong>Şekil 2.</strong> Yoklama gecikmesinin yayılımı. Program meşgul oldukça büyüyor.</figcaption></figure>
+<p>Son iki satır saha koşuludur. Aynı programda görüntü işleyen iş parçacıkları varken Python yoklama döngüsüne sırasını geç verir. Bu makinede 32 işlemci iş parçacığı vardı; küçük bir uç cihazda daha kötüsünü bekleyin.</p>
+<p>Bu ölçüm yalnızca sinyalin fark edilmesini kapsıyor. Kameraya komut gönderme ve ağ gecikmesi üstüne eklenir.</p>
+<h2>Çare: Sinyali kameraya bağlamak</h2>
+<p>Endüstriyel kameraların tetik girişi vardır. Sensörün çıkışı doğrudan kameraya gider, pozlamayı kameranın kendisi başlatır, program yalnızca gelen kareyi alır. GenICam uyumlu kameralarda ayar adları benzerdir:</p>
+<pre tabindex="0"><code>TriggerSelector   = FrameStart
+TriggerMode       = On
+TriggerSource     = Line0
+TriggerActivation = RisingEdge
+TriggerDelay      = 0          (sabit kaydırma gerekiyorsa buradan)
+ExposureAuto      = Off
+ExposureTime      = 400        (mikrosaniye)</code></pre>
+<p>Donanım tarafında üç nokta:</p>
+<ol><li><strong>Gerilimi kılavuzdan okuyun.</strong> Yalıtımlı girişin kabul ettiği gerilim ve seri direnç modele göre değişir. Benim kurulumumda 12 V hatta 1 kΩ kullandım; sizinki farklı olabilir.</li><li><strong>Toprağı bağlayın.</strong> Yalnız sinyal ucunu bağlamak en sık yapılan hatadır.</li><li><strong>Mekanik düğme titrer.</strong> Bir basış birkaç kenar üretir. Kameranın giriş süzgecini açın (çoğu modelde <code>LineDebouncerTime</code>).</li></ol>
+<p>Donanım tetiklemesine geçince koddaki <strong>yazılım tetiği komutunu kaldırın.</strong> Kamera Line0'ı beklerken program hâlâ yazılım tetiği yolluyorsa çağrı hata verir; ben de ilk denememde bu yüzden takıldım.</p>
+<h2>Hesap makinesi</h2>
+<pre tabindex="0"><code>def max_exposure_ms(speed_mm_s, detail_mm, blur_in_details=0.5):
+    &quot;&quot;&quot;En küçük ayrıntının yarısından fazla iz bırakmayan pozlama.&quot;&quot;&quot;
+    return blur_in_details * detail_mm / speed_mm_s * 1000
+
+def position_spread_mm(speed_mm_s, jitter_ms):
+    return speed_mm_s * jitter_ms / 1000
+
+def needs_hardware_trigger(speed_mm_s, jitter_ms, allowed_mm):
+    return position_spread_mm(speed_mm_s, jitter_ms) &gt; allowed_mm</code></pre>
+<p><code>max_exposure_ms(1000, 0.8)</code> 0,4 verir. <code>position_spread_mm(1000, 43)</code> 43 verir.</p>
+<h2>Hangisi sizin sorununuz?</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Belirti</th><th scope="col">Sebep</th><th scope="col">Çare</th></tr></thead><tbody><tr><td>Görüntü hareket yönünde uzamış</td><td>Pozlama uzun</td><td>Süreyi kısaltın, ışığı artırın</td></tr><tr><td>Net ama ürün her karede başka yerde</td><td>Tetikleme oynuyor</td><td>Donanım tetiği</td></tr><tr><td>Net, hep aynı miktar kaymış</td><td>Sabit gecikme</td><td><code>TriggerDelay</code> ya da sensörü taşımak</td></tr><tr><td>Dik çizgiler eğik</td><td>Satır satır okuyan sensör</td><td>Global shutter kamera</td></tr></tbody></table></div>
+<h2>Sınırlar</h2>
+<ul><li>Karekodlar sentetik ve okuyucu OpenCV'ninki. Endüstriyel okuyucular daha dayanıklıdır; uçurumun yeri değişir.</li><li>Kameranın kendi tetik gecikmesini ölçmedim. Değeri modelinizin kılavuzunda yazar.</li><li>Yoklama ölçümü tek bir makineye ait.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://www.emva.org/standards-technology/genicam/" target="_blank" rel="noopener">EMVA, GenICam Standard Features Naming Convention</a></li><li><a href="https://docs.opencv.org/4.x/de/dc3/classcv_1_1QRCodeDetector.html" target="_blank" rel="noopener">OpenCV, QRCodeDetector</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/tetik_sim.py">tetik_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="aruco-exposure.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">ArUco detection and exposure: the marker is found, so why has its corner moved?</span><span class="l-tr " lang="tr">ArUco tespitinde pozlama süresi: İşaret bulunuyor, ama köşesi neden kayıyor?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Is an mAP of 0.78 good? We work out where that number comes from with a ten-row table, then look at four mistakes people make when reading it.">
+    <title data-en="Precision, recall and mAP: working it out by hand with ten predictions — Muhammed Talha Yayla" data-tr="Precision, recall ve mAP: On tahminle elle hesap — Muhammed Talha Yayla">Precision, recall and mAP: working it out by hand with ten predictions — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/precision-recall-map.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/precision-recall-map.html">
+    <meta property="og:title" content="Precision, recall and mAP: working it out by hand with ten predictions">
+    <meta property="og:description" content="Is an mAP of 0.78 good? We work out where that number comes from with a ten-row table, then look at four mistakes people make when reading it.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/precision-recall-map.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Precision, recall and mAP: working it out by hand with ten predictions", "alternativeHeadline": "Precision, recall ve mAP: On tahminle elle hesap", "description": "Is an mAP of 0.78 good? We work out where that number comes from with a ten-row table, then look at four mistakes people make when reading it.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/precision-recall-map.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/precision-recall-map.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 4 min read · Machine Learning · Metrics</p>
+                <h1>Precision, recall and mAP: working it out by hand with ten predictions</h1>
+                <p class="article__lead">Is an mAP of 0.78 good? We work out where that number comes from with a ten-row table, then look at four mistakes people make when reading it.</p>
+                <img class="article__cover" src="../img/articles/precision-recall-map.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> You will calculate the score of a detection model on paper. By the end you will see how "mAP went up but it got worse on site" can be true.</p></div>
+<h2>Two questions first</h2>
+<p>The images contain 8 helmets. The model drew 10 boxes.</p>
+<ul><li><strong>Precision:</strong> how many of its boxes are really helmets?</li><li><strong>Recall:</strong> how many of the helmets did it find?</li></ul>
+<p>They measure different costs. Low precision is an alarm that rings for nothing; low recall is a missed defect. Your job decides which one matters, not the model.</p>
+<h2>When does a box count as correct?</h2>
+<p>The overlap between the model's box and the true box is called IoU: the area of the intersection divided by the area of the union. Usually 0.5 or more counts as correct.</p>
+<p>For small objects this is strict. When a box is off by only 2 pixels horizontally and 2 vertically:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Box size</th><th scope="col">IoU</th></tr></thead><tbody><tr><td>10 px</td><td>0.47</td></tr><tr><td>20 px</td><td>0.68</td></tr><tr><td>50 px</td><td>0.86</td></tr><tr><td>100 px</td><td>0.92</td></tr></tbody></table></div>
+<p>On a 10-pixel object, a two-pixel shift turns a correct detection into a wrong one.</p>
+<h2>By hand</h2>
+<p>Sort the predictions by confidence, highest first. In each row, count the correct ones so far.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Row</th><th scope="col">Confidence</th><th scope="col">Correct?</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead><tbody><tr><td>1</td><td>0.95</td><td>yes</td><td>1/1 = 1.00</td><td>1/8 = 0.13</td></tr><tr><td>2</td><td>0.91</td><td>yes</td><td>2/2 = 1.00</td><td>2/8 = 0.25</td></tr><tr><td>3</td><td>0.88</td><td>no</td><td>2/3 = 0.67</td><td>0.25</td></tr><tr><td>4</td><td>0.80</td><td>yes</td><td>3/4 = 0.75</td><td>0.38</td></tr><tr><td>5</td><td>0.74</td><td>yes</td><td>4/5 = 0.80</td><td>0.50</td></tr><tr><td>6</td><td>0.66</td><td>no</td><td>4/6 = 0.67</td><td>0.50</td></tr><tr><td>7</td><td>0.60</td><td>no</td><td>4/7 = 0.57</td><td>0.50</td></tr><tr><td>8</td><td>0.52</td><td>yes</td><td>5/8 = 0.63</td><td>0.63</td></tr><tr><td>9</td><td>0.41</td><td>no</td><td>5/9 = 0.56</td><td>0.63</td></tr><tr><td>10</td><td>0.30</td><td>no</td><td>5/10 = 0.50</td><td>0.63</td></tr></tbody></table></div>
+<p>With a threshold of 0.70 the first five rows remain: precision 0.80, recall 0.50. Lower it to 0.50 and you get precision 0.63, recall 0.63. <strong>Choosing a threshold means choosing a row in this table.</strong></p>
+<h2>AP: the area under the curve</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 322" role="img" aria-label="Precision-recall" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="322" rx="8" fill="#160033"/><text x="350.0" y="306.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Recall</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Precision</text><path d="M70.0 262.0V63.9H210.0V103.5H350.0V138.2H420.0V262.0Z" fill="#009dc0" fill-opacity=".28" stroke="#009dc0" stroke-width="2"/><text x="70.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.00</text><text x="210.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.25</text><text x="350.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.50</text><text x="490.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.75</text><text x="630.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1.00</text><text x="62.0" y="267.0" font-size="14" text-anchor="end" fill="#c4bfd2">0.0</text><text x="62.0" y="168.0" font-size="14" text-anchor="end" fill="#c4bfd2">0.5</text><text x="62.0" y="68.9" font-size="14" text-anchor="end" fill="#c4bfd2">1.0</text><path d="M70 163.0H630" stroke="#3b2c57"/><path d="M70 63.9H630" stroke="#3b2c57"/><text x="462.0" y="202.6" font-size="20" text-anchor="start" fill="#ffffff" font-weight="700">AP = 0.528</text><path d="M140.0 63.9L210.0 63.9L210.0 129.9L280.0 113.4L350.0 103.5L350.0 129.9L350.0 148.9L420.0 138.2L420.0 151.9L420.0 163.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="140.0" cy="63.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1.00</title></circle><circle cx="210.0" cy="63.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1.00</title></circle><circle cx="210.0" cy="129.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.67</title></circle><circle cx="280.0" cy="113.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.75</title></circle><circle cx="350.0" cy="103.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.80</title></circle><circle cx="350.0" cy="129.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.67</title></circle><circle cx="350.0" cy="148.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.57</title></circle><circle cx="420.0" cy="138.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.62</title></circle><circle cx="420.0" cy="151.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.56</title></circle><circle cx="420.0" cy="163.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.50</title></circle></svg></div><figcaption><strong>Figure 1.</strong> The points are the rows of the table. The shaded area is AP.</figcaption></figure>
+<p>At each level of recall, take the highest precision reached from that point on. This flattens the zigzags. Then add up the area:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>A</mi></mrow><mrow><mi>P</mi></mrow><mrow><mo>=</mo></mrow><mrow><mn>0.25</mn></mrow><mrow><mo>·</mo></mrow><mrow><mn>1.00</mn></mrow><mrow><mo>+</mo></mrow><mrow><mn>0.25</mn></mrow><mrow><mo>·</mo></mrow><mrow><mn>0.80</mn></mrow><mrow><mo>+</mo></mrow><mrow><mn>0.125</mn></mrow><mrow><mo>·</mo></mrow><mrow><mn>0.625</mn></mrow><mrow><mo>≈</mo></mrow><mrow><mn>0.53</mn></mrow></mrow></math></div>
+<p>The first two correct ones sit at 1.00, the next two at 0.80 and the last at 0.625. The three helmets never found add nothing.</p>
+<p><strong>mAP</strong> is the average of this value over the classes. mAP50 uses only IoU 0.5. mAP50-95 averages ten thresholds from 0.50 to 0.95, so it always comes out lower. Do not compare one with the other.</p>
+<h2>Code</h2>
+<pre tabindex="0"><code>import numpy as np
+
+def average_precision(scores, correct, n_truth):
+    &quot;&quot;&quot;correct: 1/0 per prediction. n_truth: number of real objects.&quot;&quot;&quot;
+    order = np.argsort(-np.asarray(scores), kind=&quot;stable&quot;)
+    tp = np.cumsum(np.asarray(correct)[order])
+    recall = tp / n_truth
+    precision = tp / np.arange(1, len(tp) + 1)
+    envelope = np.maximum.accumulate(precision[::-1])[::-1]
+    return float(np.sum(np.diff(np.r_[0.0, recall]) * envelope))
+
+scores = [.95, .91, .88, .80, .74, .66, .60, .52, .41, .30]
+correct = [1, 1, 0, 1, 1, 0, 0, 1, 0, 0]
+print(round(average_precision(scores, correct, 8), 3))   # 0.528</code></pre>
+<p>Common tools sample the curve at 101 points and give a slightly different number; here 0.530.</p>
+<h2>Four mistakes when reading it</h2>
+<p><strong>1. The average hides the bad class.</strong> Say four classes have an AP of 0.93, 0.91, 0.90 and 0.38. The mAP is 0.78 and looks fair. If the last class is "crack", the system is not doing its job. Always ask for the table per class.</p>
+<p><strong>2. mAP has no threshold, the site does.</strong> mAP summarises all thresholds. You run with one. The model with the higher mAP can be worse at yours. Decide by precision and recall at your operating point.</p>
+<p><strong>3. A small test set.</strong> With a true recall of 0.90, the value you measure falls in this range 95% of the time:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Objects in the test</th><th scope="col">Range</th></tr></thead><tbody><tr><td>20</td><td>0.75 – 1.00</td></tr><tr><td>100</td><td>0.84 – 0.95</td></tr><tr><td>500</td><td>0.87 – 0.93</td></tr><tr><td>2,000</td><td>0.89 – 0.91</td></tr></tbody></table></div>
+<p>With 100 objects, going from 0.90 to 0.92 may be noise rather than progress.</p>
+<p><strong>4. Leakage.</strong> If the test frames come from the training video, the whole number is misleading. Details are in the <a href="../articles/video-data-leakage.html">data leakage article</a>.</p>
+<h2>Exercise</h2>
+<p>What would AP be if the wrong prediction in row three were correct? Set the third value in the list to 1, and guess before you run it. (Answer: 0.72.)</p>
+<h2>References</h2>
+<ol><li><a href="https://cocodataset.org/#detection-eval" target="_blank" rel="noopener">COCO, detection evaluation</a></li><li><a href="https://docs.ultralytics.com/guides/yolo-performance-metrics/" target="_blank" rel="noopener">Ultralytics, performance metrics</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · Makine Öğrenmesi · Ölçütler</p>
+                <h1>Precision, recall ve mAP: On tahminle elle hesap</h1>
+                <p class="article__lead">mAP 0,78 iyi mi? Bu sayının nereden geldiğini on satırlık bir tabloyla elle hesaplıyoruz, sonra onu okurken yapılan dört hataya bakıyoruz.</p>
+                <img class="article__cover" src="../img/articles/precision-recall-map.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Bir tespit modelinin puanını kâğıt üstünde hesaplayacaksınız. Sonunda "mAP yükseldi, ama sahada kötüleşti" cümlesinin nasıl doğru olabildiğini göreceksiniz.</p></div>
+<h2>Önce iki soru</h2>
+<p>Görüntülerde 8 baret var. Model 10 kutu çizdi.</p>
+<ul><li><strong>Precision (kesinlik):</strong> Çizdiği kutuların kaçı gerçekten baret?</li><li><strong>Recall (duyarlılık):</strong> Baretlerin kaçını buldu?</li></ul>
+<p>İkisi farklı maliyetleri ölçer. Düşük precision boşuna çalan alarmdır, düşük recall kaçan kusurdur. Hangisinin önemli olduğuna model değil, işiniz karar verir.</p>
+<h2>Kutu ne zaman doğru sayılır?</h2>
+<p>Modelin kutusuyla gerçek kutunun örtüşmesine IoU denir: kesişim alanı bölü birleşim alanı. Çoğunlukla 0,5 ve üstü doğru sayılır.</p>
+<p>Küçük nesnelerde bu ölçü serttir. Kutu yalnızca 2 piksel yatay ve 2 piksel dikey kaydığında:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Kutu boyu</th><th scope="col">IoU</th></tr></thead><tbody><tr><td>10 px</td><td>0,47</td></tr><tr><td>20 px</td><td>0,68</td></tr><tr><td>50 px</td><td>0,86</td></tr><tr><td>100 px</td><td>0,92</td></tr></tbody></table></div>
+<p>10 piksellik nesnede iki piksellik kayma, doğru tespiti yanlışa çevirir.</p>
+<h2>Elle hesap</h2>
+<p>Tahminleri güvene göre büyükten küçüğe dizin. Her satırda o ana kadarki doğruları sayın.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Sıra</th><th scope="col">Güven</th><th scope="col">Doğru mu?</th><th scope="col">Precision</th><th scope="col">Recall</th></tr></thead><tbody><tr><td>1</td><td>0,95</td><td>evet</td><td>1/1 = 1,00</td><td>1/8 = 0,13</td></tr><tr><td>2</td><td>0,91</td><td>evet</td><td>2/2 = 1,00</td><td>2/8 = 0,25</td></tr><tr><td>3</td><td>0,88</td><td>hayır</td><td>2/3 = 0,67</td><td>0,25</td></tr><tr><td>4</td><td>0,80</td><td>evet</td><td>3/4 = 0,75</td><td>0,38</td></tr><tr><td>5</td><td>0,74</td><td>evet</td><td>4/5 = 0,80</td><td>0,50</td></tr><tr><td>6</td><td>0,66</td><td>hayır</td><td>4/6 = 0,67</td><td>0,50</td></tr><tr><td>7</td><td>0,60</td><td>hayır</td><td>4/7 = 0,57</td><td>0,50</td></tr><tr><td>8</td><td>0,52</td><td>evet</td><td>5/8 = 0,63</td><td>0,63</td></tr><tr><td>9</td><td>0,41</td><td>hayır</td><td>5/9 = 0,56</td><td>0,63</td></tr><tr><td>10</td><td>0,30</td><td>hayır</td><td>5/10 = 0,50</td><td>0,63</td></tr></tbody></table></div>
+<p>Eşiği 0,70'e koyarsanız ilk beş satır kalır: precision 0,80, recall 0,50. 0,50'ye indirirseniz precision 0,63, recall 0,63. <strong>Eşik seçmek, bu tabloda bir satır seçmektir.</strong></p>
+<h2>AP: Eğrinin altındaki alan</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 322" role="img" aria-label="Precision-recall" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="322" rx="8" fill="#160033"/><text x="350.0" y="306.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Recall</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Precision</text><path d="M70.0 262.0V63.9H210.0V103.5H350.0V138.2H420.0V262.0Z" fill="#009dc0" fill-opacity=".28" stroke="#009dc0" stroke-width="2"/><text x="70.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,00</text><text x="210.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,25</text><text x="350.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,50</text><text x="490.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,75</text><text x="630.0" y="283.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1,00</text><text x="62.0" y="267.0" font-size="14" text-anchor="end" fill="#c4bfd2">0,0</text><text x="62.0" y="168.0" font-size="14" text-anchor="end" fill="#c4bfd2">0,5</text><text x="62.0" y="68.9" font-size="14" text-anchor="end" fill="#c4bfd2">1,0</text><path d="M70 163.0H630" stroke="#3b2c57"/><path d="M70 63.9H630" stroke="#3b2c57"/><text x="462.0" y="202.6" font-size="20" text-anchor="start" fill="#ffffff" font-weight="700">AP = 0,528</text><path d="M140.0 63.9L210.0 63.9L210.0 129.9L280.0 113.4L350.0 103.5L350.0 129.9L350.0 148.9L420.0 138.2L420.0 151.9L420.0 163.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="140.0" cy="63.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1,00</title></circle><circle cx="210.0" cy="63.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1,00</title></circle><circle cx="210.0" cy="129.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,67</title></circle><circle cx="280.0" cy="113.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,75</title></circle><circle cx="350.0" cy="103.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,80</title></circle><circle cx="350.0" cy="129.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,67</title></circle><circle cx="350.0" cy="148.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,57</title></circle><circle cx="420.0" cy="138.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,62</title></circle><circle cx="420.0" cy="151.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,56</title></circle><circle cx="420.0" cy="163.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,50</title></circle></svg></div><figcaption><strong>Şekil 1.</strong> Noktalar tablodaki satırlar. Taralı alan AP'dir.</figcaption></figure>
+<p>Her recall düzeyinde, o noktadan sonra ulaşılan en yüksek precision alınır. Zikzaklar böylece düzleşir. Sonra alan toplanır:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>A</mi></mrow><mrow><mi>P</mi></mrow><mrow><mo>=</mo></mrow><mrow><mn>0,25</mn></mrow><mrow><mo>·</mo></mrow><mrow><mn>1,00</mn></mrow><mrow><mo>+</mo></mrow><mrow><mn>0,25</mn></mrow><mrow><mo>·</mo></mrow><mrow><mn>0,80</mn></mrow><mrow><mo>+</mo></mrow><mrow><mn>0,125</mn></mrow><mrow><mo>·</mo></mrow><mrow><mn>0,625</mn></mrow><mrow><mo>≈</mo></mrow><mrow><mn>0,53</mn></mrow></mrow></math></div>
+<p>İlk iki doğru 1,00 düzeyinde, sonraki ikisi 0,80, sonuncusu 0,625. Bulunamayan üç baret sıfır katkı yapar.</p>
+<p><strong>mAP</strong>, bu değerin sınıflar üzerinden ortalamasıdır. mAP50 yalnızca IoU 0,5'i kullanır. mAP50-95 ise 0,50'den 0,95'e on eşiğin ortalamasıdır, bu yüzden her zaman daha düşük çıkar. İkisini birbiriyle karşılaştırmayın.</p>
+<h2>Kod</h2>
+<pre tabindex="0"><code>import numpy as np
+
+def average_precision(scores, correct, n_truth):
+    &quot;&quot;&quot;correct: her tahmin için 1/0. n_truth: gerçek nesne sayısı.&quot;&quot;&quot;
+    order = np.argsort(-np.asarray(scores), kind=&quot;stable&quot;)
+    tp = np.cumsum(np.asarray(correct)[order])
+    recall = tp / n_truth
+    precision = tp / np.arange(1, len(tp) + 1)
+    envelope = np.maximum.accumulate(precision[::-1])[::-1]
+    return float(np.sum(np.diff(np.r_[0.0, recall]) * envelope))
+
+scores = [.95, .91, .88, .80, .74, .66, .60, .52, .41, .30]
+correct = [1, 1, 0, 1, 1, 0, 0, 1, 0, 0]
+print(round(average_precision(scores, correct, 8), 3))   # 0.528</code></pre>
+<p>Yaygın araçlar eğriyi 101 noktada örnekler ve biraz farklı bir sayı verir; burada 0,530.</p>
+<h2>Okurken yapılan dört hata</h2>
+<p><strong>1. Ortalama, kötü sınıfı gizler.</strong> Dört sınıfın AP'si 0,93, 0,91, 0,90 ve 0,38 olsun. mAP 0,78'dir ve fena görünmez. Son sınıf "çatlak" ise sistem işini yapmıyor demektir. Sınıf bazlı tabloyu her zaman isteyin.</p>
+<p><strong>2. mAP'nin eşiği yoktur, sahanın vardır.</strong> mAP bütün eşiklerin özetidir. Siz tek bir eşikle çalışırsınız. mAP'si yüksek olan model, sizin eşiğinizde daha kötü olabilir. Kararı çalışma noktanızdaki precision ve recall ile verin.</p>
+<p><strong>3. Küçük test kümesi.</strong> Gerçek recall 0,90 iken ölçtüğünüz değerin %95 olasılıkla düştüğü aralık:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Testteki nesne</th><th scope="col">Aralık</th></tr></thead><tbody><tr><td>20</td><td>0,75 – 1,00</td></tr><tr><td>100</td><td>0,84 – 0,95</td></tr><tr><td>500</td><td>0,87 – 0,93</td></tr><tr><td>2 000</td><td>0,89 – 0,91</td></tr></tbody></table></div>
+<p>100 nesneyle 0,90'dan 0,92'ye çıkmak bir gelişme değil, gürültü olabilir.</p>
+<p><strong>4. Sızıntı.</strong> Test kareleri eğitim videosundan geliyorsa sayının tamamı yanıltıcıdır. Ayrıntısı <a href="../articles/video-data-leakage.html">veri sızıntısı yazısında</a>.</p>
+<h2>Alıştırma</h2>
+<p>Üçüncü satırdaki yanlış tahmin doğru olsaydı AP kaç olurdu? Koddaki listede üçüncü değeri 1 yapın ve çalıştırmadan önce tahmin edin. (Yanıt: 0,72.)</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://cocodataset.org/#detection-eval" target="_blank" rel="noopener">COCO, tespit değerlendirmesi</a></li><li><a href="https://docs.ultralytics.com/guides/yolo-performance-metrics/" target="_blank" rel="noopener">Ultralytics, performans ölçüleri</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="gstreamer-first-steps.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">Getting started with GStreamer: how pipelines think, in eight commands</span><span class="l-tr " lang="tr">GStreamer'a giriş: Sekiz komutla boru hattı mantığı</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

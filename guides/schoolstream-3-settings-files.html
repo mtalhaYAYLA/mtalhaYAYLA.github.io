@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Your first DeepStream pipeline without code. What each line does, what each error message points to, and three settings that ruin the result without any error.">
+    <title data-en="SchoolStream 3: Two settings files and the silent mistakes — Muhammed Talha Yayla" data-tr="SchoolStream 3: İki ayar dosyası ve sessiz hatalar — Muhammed Talha Yayla">SchoolStream 3: Two settings files and the silent mistakes — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-3-settings-files.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-3-settings-files.html">
+    <meta property="og:title" content="SchoolStream 3: Two settings files and the silent mistakes">
+    <meta property="og:description" content="Your first DeepStream pipeline without code. What each line does, what each error message points to, and three settings that ruin the result without any error.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-3-settings-files.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 3: Two settings files and the silent mistakes", "alternativeHeadline": "SchoolStream 3: İki ayar dosyası ve sessiz hatalar", "description": "Your first DeepStream pipeline without code. What each line does, what each error message points to, and three settings that ruin the result without any error.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-3-settings-files.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-3-settings-files.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · SchoolStream 3/5</p>
+                <h1>SchoolStream 3: Two settings files and the silent mistakes</h1>
+                <p class="article__lead">Your first DeepStream pipeline without code. What each line does, what each error message points to, and three settings that ruin the result without any error.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-3-settings-files.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this lesson.</strong> We run a model on a video without writing a line of code. Then I break the settings on purpose. Some mistakes stop the program and are easy to find. The dangerous ones do not stop it.</p></div>
+<h2>Building the pipeline from a settings file</h2>
+<p><code>deepstream-app</code> is NVIDIA's ready program. It reads two files. The first describes the <strong>pipeline</strong>; save it as <code>schoolstream_app.txt</code>:</p>
+<pre tabindex="0"><code>[source0]
+enable=1
+type=3
+uri=file:///opt/nvidia/deepstream/deepstream/samples/streams/sample_1080p_h264.mp4
+num-sources=1
+gpu-id=0
+
+[streammux]
+gpu-id=0
+batch-size=1
+width=1920
+height=1080
+live-source=0
+batched-push-timeout=40000
+
+[primary-gie]
+enable=1
+gpu-id=0
+gie-unique-id=1
+batch-size=1
+config-file=schoolstream_infer.txt
+
+[osd]
+enable=1
+border-width=3
+text-size=15
+text-color=1;1;1;1;
+text-bg-color=0.3;0.3;0.3;1
+font=Serif
+
+[sink0]
+enable=1
+type=1
+sync=0</code></pre>
+<p>Each bracket is a station: source, batching, model, drawing, output. <code>type=1</code> throws the output away instead of showing it, which suits tests on a server. To write a file use <code>type=3</code> and <code>output-file=output.mp4</code>.</p>
+<p>The second file describes the <strong>model</strong>, <code>schoolstream_infer.txt</code>:</p>
+<pre tabindex="0"><code>[property]
+gpu-id=0
+gie-unique-id=1
+onnx-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx
+model-engine-file=/ders/model_b1.engine
+labelfile-path=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/labels.txt
+num-detected-classes=4
+batch-size=1
+net-scale-factor=0.00392156862745098
+model-color-format=0
+network-mode=2
+process-mode=1
+interval=0
+cluster-mode=2
+
+[class-attrs-all]
+pre-cluster-threshold=0.4
+nms-iou-threshold=0.5
+topk=20</code></pre>
+<ul><li><code>onnx-file</code>: the model you trained.</li><li><code>model-engine-file</code>: the version TensorRT compiles for your card. It is created on the first run; that took 5 seconds for me, and later runs read the ready file.</li><li><code>num-detected-classes</code>: number of classes in the label file.</li><li><code>net-scale-factor</code>: 1/255. Brings pixel values from 0–255 to 0–1.</li><li><code>model-color-format</code>: 0 RGB, 1 BGR.</li><li><code>network-mode</code>: 0 FP32, 1 INT8, 2 FP16.</li><li><code>interval</code>: how many frames the model skips. 0 means every frame.</li></ul>
+<p>Run it:</p>
+<pre tabindex="0"><code>deepstream-app -c schoolstream_app.txt</code></pre>
+<p>The last line should be <code>App run successful</code>.</p>
+<h2>Loud mistakes</h2>
+<p>I broke the files one at a time and noted what the program said:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Symptom</th><th scope="col">Reason</th><th scope="col">Where to look</th></tr></thead><tbody><tr><td><code>Configuration file parsing failed</code></td><td>Model settings file not found</td><td><code>config-file</code> in <code>[primary-gie]</code></td></tr><tr><td><code>NVDSINFER_CONFIG_FAILED</code></td><td>The <code>.onnx</code> file is missing</td><td>The <code>onnx-file</code> path</td></tr><tr><td><code>No such file</code></td><td>The video is missing</td><td><code>uri</code>, and its three slashes</td></tr><tr><td><code>Deserialize engine failed ... open error</code></td><td>No engine yet</td><td>Normal on the first run, wait</td></tr><tr><td>No message, <code>Segmentation fault</code></td><td>No <code>font</code> in <code>[osd]</code></td><td>Add <code>font=Serif</code></td></tr></tbody></table></div>
+<p>The last row is there because it happened to me. Setting a text size without a font crashed DeepStream 9.0 without a word of explanation. I found it by setting sections to <code>enable=0</code> one by one. This method always works: go down to the smallest version that runs, then add the parts back.</p>
+<p>When the card, driver or DeepStream version changes, delete the old <code>.engine</code> file and a new one is created. Models such as YOLO also need an extra library that reads the boxes (<code>custom-lib-path</code>); if the <code>.so</code> does not load, rebuild it inside the same container.</p>
+<h2>Silent mistakes</h2>
+<p>All the settings below end with <code>App run successful</code>. I ran the same video through each and counted detections:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-label="Number of detections" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="176" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Right settings</text><path d="M190 24h153.3q4 0 4 4v12q0 4 -4 4h-153.3z" fill="#009dc0"><title>Right settings</title></path><text x="355.3" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">25,242</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Wrong scale</text><path d="M190 62h366.0q4 0 4 4v12q0 4 -4 4h-366.0z" fill="#e0663a"><title>Wrong scale</title></path><text x="568.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">59,368</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">Wrong colour order</text><path d="M190 100h102.3q4 0 4 4v12q0 4 -4 4h-102.3z" fill="#e0663a"><title>Wrong colour order</title></path><text x="304.3" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">17,049</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">interval=4</text><path d="M190 138h126.5q4 0 4 4v12q0 4 -4 4h-126.5z" fill="#a07fe0"><title>interval=4</title></path><text x="328.5" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">20,942</text></svg></div><figcaption><strong>Figure 1.</strong> Same video, same model. Only one line changed and none gave an error.</figcaption></figure>
+<ul><li><strong>Wrong scale</strong> (<code>net-scale-factor=1</code>): detections more than doubled, most of them false. Bicycles, seen 20 times with the right setting, were "found" 8,620 times.</li><li><strong>Wrong colour order</strong> (<code>model-color-format=1</code>): a third of the detections disappeared. This is sneakier: boxes still appear, so you think "the model is a bit weak".</li><li><strong><code>interval=4</code>:</strong> this is a deliberate choice, not a mistake. The model runs on one frame in five and tracking predicts the boxes in between. Detections fell by 17%.</li></ul>
+<p>The preprocessing here must match the one used in training. The test is simple: <strong>pass the same picture through your training code and through DeepStream, then compare the boxes.</strong> If the boxes are shifted, the reason is usually the aspect ratio, which I explain in <a href="../articles/letterbox-coordinates.html">the letterbox article</a>.</p>
+<h2>Exercise</h2>
+<p>Lower <code>pre-cluster-threshold</code> from 0.4 to 0.2. For me detections rose from 25,242 to 31,448 and bicycles from 20 to 606. Which of the new boxes are real? Counting cannot tell you; you need labelled data: <a href="../guides/precision-recall-map.html">precision, recall and mAP</a>.</p>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_ref_app_deepstream.html" target="_blank" rel="noopener">NVIDIA, deepstream-app settings</a></li><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvinfer.html" target="_blank" rel="noopener">NVIDIA, Gst-nvinfer settings</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/schoolstream_app.txt">schoolstream_app.txt</a>, <a href="../articles/code/schoolstream_infer.txt">schoolstream_infer.txt</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 3/5</p>
+                <h1>SchoolStream 3: İki ayar dosyası ve sessiz hatalar</h1>
+                <p class="article__lead">Kod yazmadan ilk DeepStream hattı. Hangi satır ne yapar, hangi hata mesajı neyi gösterir ve hiç hata vermeden sonucu bozan üç ayar.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-3-settings-files.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu derste.</strong> Tek satır kod yazmadan bir modeli video üzerinde çalıştıracağız. Sonra ayarları bilerek bozacağım. Bazı hatalar programı durdurur, onları bulmak kolaydır. Asıl tehlikeli olanlar programı durdurmaz.</p></div>
+<h2>Hattı ayar dosyasıyla kurmak</h2>
+<p><code>deepstream-app</code>, NVIDIA'nın hazır programıdır. İki dosya okur. İlki <strong>hattı</strong> anlatır; <code>schoolstream_app.txt</code> adıyla kaydedin:</p>
+<pre tabindex="0"><code>[source0]
+enable=1
+type=3
+uri=file:///opt/nvidia/deepstream/deepstream/samples/streams/sample_1080p_h264.mp4
+num-sources=1
+gpu-id=0
+
+[streammux]
+gpu-id=0
+batch-size=1
+width=1920
+height=1080
+live-source=0
+batched-push-timeout=40000
+
+[primary-gie]
+enable=1
+gpu-id=0
+gie-unique-id=1
+batch-size=1
+config-file=schoolstream_infer.txt
+
+[osd]
+enable=1
+border-width=3
+text-size=15
+text-color=1;1;1;1;
+text-bg-color=0.3;0.3;0.3;1
+font=Serif
+
+[sink0]
+enable=1
+type=1
+sync=0</code></pre>
+<p>Her köşeli parantez bir istasyondur: kaynak, gruplama, model, çizim, çıkış. <code>type=1</code> çıkışı ekrana vermez, atar; sunucuda deneme için uygundur. Dosyaya yazmak için <code>type=3</code> ve <code>output-file=cikti.mp4</code> kullanın.</p>
+<p>İkinci dosya <strong>modeli</strong> anlatır, <code>schoolstream_infer.txt</code>:</p>
+<pre tabindex="0"><code>[property]
+gpu-id=0
+gie-unique-id=1
+onnx-file=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/resnet18_trafficcamnet_pruned.onnx
+model-engine-file=/ders/model_b1.engine
+labelfile-path=/opt/nvidia/deepstream/deepstream/samples/models/Primary_Detector/labels.txt
+num-detected-classes=4
+batch-size=1
+net-scale-factor=0.00392156862745098
+model-color-format=0
+network-mode=2
+process-mode=1
+interval=0
+cluster-mode=2
+
+[class-attrs-all]
+pre-cluster-threshold=0.4
+nms-iou-threshold=0.5
+topk=20</code></pre>
+<ul><li><code>onnx-file</code>: eğittiğiniz model.</li><li><code>model-engine-file</code>: TensorRT'nin sizin kartınız için derlediği hâli. İlk çalıştırmada üretilir; bende 5 saniye sürdü, sonrakilerde hazır dosya okundu.</li><li><code>num-detected-classes</code>: etiket dosyasındaki sınıf sayısı.</li><li><code>net-scale-factor</code>: 1/255. Piksel değerlerini 0–255'ten 0–1'e indirir.</li><li><code>model-color-format</code>: 0 RGB, 1 BGR.</li><li><code>network-mode</code>: 0 FP32, 1 INT8, 2 FP16.</li><li><code>interval</code>: modelin kaç kare atlayacağı. 0 her kare demektir.</li></ul>
+<p>Çalıştırın:</p>
+<pre tabindex="0"><code>deepstream-app -c schoolstream_app.txt</code></pre>
+<p>Son satır <code>App run successful</code> olmalı.</p>
+<h2>Gürültülü hatalar</h2>
+<p>Dosyaları tek tek bozdum ve ne dediğine baktım:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Belirti</th><th scope="col">Neden</th><th scope="col">Nereye bakmalı</th></tr></thead><tbody><tr><td><code>Configuration file parsing failed</code></td><td>Model ayar dosyası bulunamadı</td><td><code>[primary-gie]</code> içindeki <code>config-file</code></td></tr><tr><td><code>NVDSINFER_CONFIG_FAILED</code></td><td><code>.onnx</code> dosyası yok</td><td><code>onnx-file</code> yolu</td></tr><tr><td><code>No such file</code></td><td>Video yok</td><td><code>uri</code>, başındaki üç eğik çizgi</td></tr><tr><td><code>Deserialize engine failed ... open error</code></td><td>Engine henüz yok</td><td>İlk çalıştırmada olağan, bekleyin</td></tr><tr><td>Mesaj yok, <code>Segmentation fault</code></td><td><code>[osd]</code> içinde <code>font</code> yok</td><td><code>font=Serif</code> ekleyin</td></tr></tbody></table></div>
+<p>Son satırı kendi başıma geldiği için ekledim. Yazı boyutu verip yazı tipini unutmak, DeepStream 9.0'da programı tek kelime açıklama yapmadan çökertti. Bölümleri tek tek <code>enable=0</code> yaparak buldum. Bu yöntem her zaman işler: çalışan en küçük hâle inin, sonra parça parça geri ekleyin.</p>
+<p>Kart, sürücü ya da DeepStream sürümü değiştiğinde eski <code>.engine</code> dosyasını silin, yenisi üretilir. YOLO gibi modellerde bir de kutuları okuyan ek kitaplık (<code>custom-lib-path</code>) vardır; <code>.so</code> yüklenemezse onu aynı konteynerin içinde yeniden derleyin.</p>
+<h2>Sessiz hatalar</h2>
+<p>Aşağıdaki ayarların hepsi <code>App run successful</code> ile biter. Aynı videoyu her birinden geçirip tespitleri saydım:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-label="Tespit sayısı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="176" rx="8" fill="#160033"/><text x="24.0" y="39.0" font-size="15" text-anchor="start" fill="#ffffff">Doğru ayar</text><path d="M190 24h153.3q4 0 4 4v12q0 4 -4 4h-153.3z" fill="#009dc0"><title>Doğru ayar</title></path><text x="355.3" y="39.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">25.242</text><text x="24.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff">Ölçek yanlış</text><path d="M190 62h366.0q4 0 4 4v12q0 4 -4 4h-366.0z" fill="#e0663a"><title>Ölçek yanlış</title></path><text x="568.0" y="77.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">59.368</text><text x="24.0" y="115.0" font-size="15" text-anchor="start" fill="#ffffff">Renk sırası ters</text><path d="M190 100h102.3q4 0 4 4v12q0 4 -4 4h-102.3z" fill="#e0663a"><title>Renk sırası ters</title></path><text x="304.3" y="115.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">17.049</text><text x="24.0" y="153.0" font-size="15" text-anchor="start" fill="#ffffff">interval=4</text><path d="M190 138h126.5q4 0 4 4v12q0 4 -4 4h-126.5z" fill="#a07fe0"><title>interval=4</title></path><text x="328.5" y="153.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">20.942</text></svg></div><figcaption><strong>Şekil 1.</strong> Aynı video, aynı model. Yalnızca bir satır değişti, hiçbiri hata vermedi.</figcaption></figure>
+<ul><li><strong>Ölçek yanlış</strong> (<code>net-scale-factor=1</code>): Tespit iki katından fazlasına çıktı, çoğu sahte. Videoda doğru ayarla 20 kez görülen bisiklet 8.620 kez "bulundu".</li><li><strong>Renk sırası ters</strong> (<code>model-color-format=1</code>): Tespitlerin üçte biri kayboldu. Bu daha sinsidir: kutular çıkmaya devam ettiği için "model biraz zayıf" sanırsınız.</li><li><strong><code>interval=4</code>:</strong> Bu bir hata değil, bilinçli bir tercihtir. Model beş karede bir çalışır, aradaki kutuları takip tahmin eder. Tespit %17 azaldı.</li></ul>
+<p>Eğitimde kullandığınız ön işleme ile buradaki aynı olmalı. Sınamanın yolu basittir: <strong>aynı resmi eğitim kodundan ve DeepStream'den geçirin, kutuları karşılaştırın.</strong> Kutular kaymışsa neden çoğunlukla en-boy oranıdır; onu <a href="../articles/letterbox-coordinates.html">letterbox yazısında</a> anlattım.</p>
+<h2>Alıştırma</h2>
+<p><code>pre-cluster-threshold</code> değerini 0.4'ten 0.2'ye indirin. Bende tespit 25.242'den 31.448'e, bisiklet 20'den 606'ya çıktı. Yeni kutuların hangisi gerçek? Yanıtlamak için saymak yetmez, etiketli veri gerekir: <a href="../guides/precision-recall-map.html">precision, recall ve mAP</a>.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_ref_app_deepstream.html" target="_blank" rel="noopener">NVIDIA, deepstream-app ayarları</a></li><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_plugin_gst-nvinfer.html" target="_blank" rel="noopener">NVIDIA, Gst-nvinfer ayarları</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/schoolstream_app.txt">schoolstream_app.txt</a>, <a href="../articles/code/schoolstream_infer.txt">schoolstream_infer.txt</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-4-first-python-code.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 4: Your first Python code, count and turn into events</span><span class="l-tr " lang="tr">SchoolStream 4: İlk Python kodunuz, say ve olaya çevir</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

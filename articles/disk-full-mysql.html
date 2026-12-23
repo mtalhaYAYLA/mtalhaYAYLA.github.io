@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A full disk rarely introduces itself as one. Two incidents from the field, and a repeatable experiment that shows the space ext4 keeps for root.">
+    <title data-en="A full disk on a Docker server: why MySQL looks corrupted — Muhammed Talha Yayla" data-tr="Docker sunucusunda dolan disk: MySQL neden bozulmuş gibi görünür? — Muhammed Talha Yayla">A full disk on a Docker server: why MySQL looks corrupted — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/disk-full-mysql.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/disk-full-mysql.html">
+    <meta property="og:title" content="A full disk on a Docker server: why MySQL looks corrupted">
+    <meta property="og:description" content="A full disk rarely introduces itself as one. Two incidents from the field, and a repeatable experiment that shows the space ext4 keeps for root.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/disk-full-mysql.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "A full disk on a Docker server: why MySQL looks corrupted", "alternativeHeadline": "Docker sunucusunda dolan disk: MySQL neden bozulmuş gibi görünür?", "description": "A full disk rarely introduces itself as one. Two incidents from the field, and a repeatable experiment that shows the space ext4 keeps for root.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/disk-full-mysql.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/disk-full-mysql.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · Linux · Docker</p>
+                <h1>A full disk on a Docker server: why MySQL looks corrupted</h1>
+                <p class="article__lead">A full disk rarely introduces itself as one. Two incidents from the field, and a repeatable experiment that shows the space ext4 keeps for root.</p>
+                <img class="article__cover" src="../img/articles/disk-full-mysql.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> On two separate machines, a missing login screen and a "corrupted" MySQL had the same cause: a full disk. ext4 reserves 5% of the space for root, so services could not write even though <code>df</code> showed gigabytes of difference. I reproduced it on a 4 GB disk image: while a normal user could no longer write, root wrote another 50 MB to the same disk.</p></div>
+<dl class="article__kpi"><div><dt>space ext4 reserves for root</dt><dd>5%</dd></div><div><dt>what a normal user could write</dt><dd>0 bytes</dd></div><div><dt>what root could write to the same disk</dt><dd>50 MB</dd></div></dl>
+<p>A full disk shows up as a broken database, a screen that will not start, or a container that exits for no reason. We fell into the same trap twice. I am writing both down, with an experiment, so you can get out faster.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-label="Different symptoms, one cause" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="260" rx="8" fill="#160033"/><rect x="24" y="24" width="210" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="129.0" y="51.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">GDM</text><text x="129.0" y="71.0" font-size="14" text-anchor="middle" fill="#c4bfd2">No login screen</text><path d="M234 54L330 130" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="330,130 325.6,121.0 320.2,127.8" fill="#e0663a"/><rect x="24" y="100" width="210" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="129.0" y="127.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">MySQL</text><text x="129.0" y="147.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Redo log error</text><path d="M234 130L330 130" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="330,130 321.0,125.7 321.0,134.3" fill="#e0663a"/><rect x="24" y="176" width="210" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="129.0" y="203.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Container</text><text x="129.0" y="223.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Exits for no reason</text><path d="M234 206L330 130" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="330,130 320.2,132.2 325.6,139.0" fill="#e0663a"/><rect x="334" y="98" width="140" height="64" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="404.0" y="127.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">write()</text><text x="404.0" y="147.0" font-size="14" text-anchor="middle" fill="#c4bfd2">ENOSPC</text><path d="M474 130L528 130" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="528,130 519.0,125.7 519.0,134.3" fill="#c4bfd2"/><rect x="532" y="98" width="124" height="64" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="594.0" y="127.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">df -h</text><text x="594.0" y="147.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Avail 0</text></svg></div><figcaption><strong>Figure 1.</strong> Different symptoms, same cause: the file system rejects the write with ENOSPC.</figcaption></figure>
+<h2>Incident one: No login screen</h2>
+<p>A computer on site booted, but the login screen never appeared. The symptom pointed to the display manager (GDM), so we started there: we stopped the service and tried to install LightDM instead. The real clue came during that installation: there was no disk space.</p>
+<p>The disk itself looked odd. The partition was 468 GB and 455 GB was used. That leaves 13 GB, yet the system reported zero available and 100% usage.</p>
+<h2>Incident two: MySQL is "corrupted"</h2>
+<p>On another machine the MySQL container would not start:</p>
+<pre tabindex="0"><code>Cannot resize redo log file
+Failed to initialize DD Storage Engine
+Data Dictionary initialization failed
+Aborting</code></pre>
+<p>Reading these lines, a corrupted database comes to mind. The worst thing you can do at that point is delete the data directory and start over. After the first incident, the next command was obvious:</p>
+<pre tabindex="0"><code>$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  915G  871G     0 100% /</code></pre>
+<p>MySQL was healthy. It gave up because it could not write a file during startup. Once we freed some space, <code>ready for connections</code> appeared without any repair.</p>
+<h2>Where did the gigabytes go?</h2>
+<p>With 871 of 915 GB used, where are the other 44 GB? By default ext4 reserves 5% of the space for root [1], so that system services can keep running when the disk fills up. That is about 46 GB on 915 GB and about 23 GB on 468 GB. The "missing" space on both machines falls within that share.</p>
+<p>The "Avail" column in <code>df</code> shows what normal users can write. Most services, databases included, do not run as root. For them the disk is already full while you still see a few gigabytes of room.</p>
+<h2>Experiment: The same situation in 4 GB</h2>
+<p>You do not want to try this on a live machine. An ext4 file system inside a file is enough:</p>
+<pre tabindex="0"><code>truncate -s 4G d.img &amp;&amp; mkfs.ext4 -q d.img
+sudo mount -o loop d.img m
+# 1) a normal user fills the disk
+# 2) root tries to write to the same disk
+# 3) the reserved share is lowered
+sudo tune2fs -m 1 /dev/loopN</code></pre>
+<div class="article__table"><table><thead><tr><th scope="col">Step</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Fresh file system</td><td>52,428 blocks reserved (about 205 MB with 4 KB blocks, exactly 5%)</td></tr><tr><td>Normal user writes</td><td><code>No space left on device</code> after 3,730 MB</td></tr><tr><td><code>df</code></td><td>3.7 of 3.9 GB used, 100%</td></tr><tr><td>Root writes 50 MB</td><td>Succeeds</td></tr><tr><td><code>tune2fs -m 1</code></td><td>Avail rises to 165 MB, usage 96%</td></tr><tr><td>Normal user writes 50 MB</td><td>Succeeds</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 242" role="img" aria-label="ext4 space breakdown" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="242" rx="8" fill="#160033"/><rect x="24" y="25" width="14" height="14" rx="3" fill="#009dc0"/><text x="44.0" y="37.0" font-size="15" text-anchor="start" fill="#c4bfd2">Used</text><rect x="96.4" y="25" width="14" height="14" rx="3" fill="#a07fe0"/><text x="116.4" y="37.0" font-size="15" text-anchor="start" fill="#c4bfd2">Available to users</text><rect x="282.2" y="25" width="14" height="14" rx="3" fill="#e0663a"/><text x="302.2" y="37.0" font-size="15" text-anchor="start" fill="#c4bfd2">Reserved / other</text><text x="24.0" y="76.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">A normal user filled the disk</text><rect x="24.0" y="88" width="594.7" height="24" fill="#009dc0"><title>3,731 MiB</title></rect><rect x="620.8" y="88" width="33.2" height="24" fill="#e0663a"><title>220 MiB</title></rect><text x="24.0" y="132.0" font-size="15" text-anchor="start" fill="#c4bfd2">Used 3,731 MiB · Avail 1 MiB · Other 220 MiB</text><text x="24.0" y="168.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">After tune2fs -m 1</text><rect x="24.0" y="180" width="594.7" height="24" fill="#009dc0"><title>3,731 MiB</title></rect><rect x="620.7" y="180" width="24.4" height="24" fill="#a07fe0"><title>165 MiB</title></rect><rect x="647.0" y="180" width="7.0" height="24" fill="#e0663a"><title>56 MiB</title></rect><text x="24.0" y="224.0" font-size="15" text-anchor="start" fill="#c4bfd2">Used 3,731 MiB · Avail 165 MiB · Other 56 MiB</text></svg></div><figcaption><strong>Figure 2.</strong> Space on the test disk. No file was deleted; only the share reserved for root became smaller.</figcaption></figure>
+<p>Rows three and four are the trap itself. Because you investigate with <code>sudo</code>, <strong>your test write succeeds while the service's write fails.</strong> Run the test as the service's user.</p>
+<h2>A safe cleanup order</h2>
+<p>First find out what is using the space:</p>
+<pre tabindex="0"><code>df -h /          # space
+df -i /          # inodes; can run out while space remains
+sudo du -xhd1 /var | sort -h
+docker system df</code></pre>
+<p>Then start with steps that do not touch data:</p>
+<pre tabindex="0"><code>sudo apt clean
+sudo journalctl --vacuum-size=500M
+docker builder prune -af   # build cache only
+docker image prune -f      # untagged images only</code></pre>
+<p>On the second machine, cleaning up and lowering the reserved share brought usage down to 77%; available space went from zero to 216 GB. Nobody had thought of the build cache and old images piling up for months.</p>
+<p><code>tune2fs -m 1</code> buys time in an emergency, but it is not a permanent fix. That space is a safety margin; put it back once the problem is solved.</p>
+<h3>Think twice before running these</h3>
+<pre tabindex="0"><code>docker system prune -a --volumes
+docker volume prune -a</code></pre>
+<p>These commands delete unused volumes; which ones are in scope depends on the Docker version [2]. <code>system prune</code> removes stopped containers first. If your database container is stopped at that moment, its data can become "unused" as well. When you are fighting a database that will not start, that is exactly where you are.</p>
+<h2>Keeping it from happening again</h2>
+<p>Docker's <code>json-file</code> log driver sets no upper limit by default [3]. To see the difference, I had two containers write the same 200,000 lines:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Setting</th><th scope="col">Log left on disk</th></tr></thead><tbody><tr><td>Default</td><td>18.7 MB</td></tr><tr><td><code>max-size=1m</code>, <code>max-file=3</code></td><td>1.5 MB</td></tr></tbody></table></div>
+<p>The first grows for as long as the container lives, the second never exceeds 3 MB. The permanent setting goes into <code>/etc/docker/daemon.json</code>:</p>
+<pre tabindex="0"><code>{
+  &quot;log-driver&quot;: &quot;json-file&quot;,
+  &quot;log-opts&quot;: { &quot;max-size&quot;: &quot;50m&quot;, &quot;max-file&quot;: &quot;3&quot; }
+}</code></pre>
+<p>It applies only to containers created afterwards. After restarting Docker you also need to recreate the existing ones. And set up a simple check that alerts you when usage passes 80%.</p>
+<h2>Limits</h2>
+<ul><li>The experiment covers ext4. XFS and Btrfs manage space differently.</li><li>The reserved share may have been changed when the disk was created. Check yours with <code>tune2fs -l</code>.</li><li>Field numbers come from the <code>df</code> output of that day, experiment numbers from a clean image.</li></ul>
+<p>When a service refuses to start for no apparent reason, I now type <code>df -h</code> first. It takes five seconds.</p>
+<h2>References</h2>
+<ol><li><a href="https://man7.org/linux/man-pages/man8/tune2fs.8.html" target="_blank" rel="noopener">tune2fs(8), Linux manual page</a></li><li><a href="https://docs.docker.com/reference/cli/docker/volume/prune/" target="_blank" rel="noopener">Docker, docker volume prune</a></li><li><a href="https://docs.docker.com/engine/logging/drivers/json-file/" target="_blank" rel="noopener">Docker, JSON File logging driver</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · Linux · Docker</p>
+                <h1>Docker sunucusunda dolan disk: MySQL neden bozulmuş gibi görünür?</h1>
+                <p class="article__lead">Dolu bir disk kendini nadiren "disk dolu" diye tanıtır. Sahadaki iki olayı ve ext4'ün ayırdığı alanı gösteren tekrarlanabilir bir deneyi anlatıyorum.</p>
+                <img class="article__cover" src="../img/articles/disk-full-mysql.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> İki ayrı makinede açılmayan bir giriş ekranı ve "bozuk" görünen bir MySQL aynı nedene çıktı: dolu disk. ext4 alanın %5'ini root'a ayırdığı için <code>df</code> çıktısında gigabaytlarca fark varken servisler yazamıyordu. Durumu 4 GB'lık bir disk imajında yeniden ürettim: normal kullanıcı yazamazken root aynı diske 50 MB daha yazabildi.</p></div>
+<dl class="article__kpi"><div><dt>ext4'ün root'a ayırdığı alan</dt><dd>%5</dd></div><div><dt>normal kullanıcının yazabildiği</dt><dd>0 bayt</dd></div><div><dt>root'un aynı diske yazabildiği</dt><dd>50 MB</dd></div></dl>
+<p>Dolu bir disk karşınıza bozuk bir veritabanı, açılmayan bir ekran ya da nedensiz kapanan bir container olarak çıkar. Aynı tuzağa iki kez düştük. İkisini de deneyle birlikte yazıyorum ki siz daha kısa sürede çıkın.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-label="Farklı belirtiler, tek neden" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="260" rx="8" fill="#160033"/><rect x="24" y="24" width="210" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="129.0" y="51.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">GDM</text><text x="129.0" y="71.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Giriş ekranı yok</text><path d="M234 54L330 130" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="330,130 325.6,121.0 320.2,127.8" fill="#e0663a"/><rect x="24" y="100" width="210" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="129.0" y="127.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">MySQL</text><text x="129.0" y="147.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Redo log hatası</text><path d="M234 130L330 130" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="330,130 321.0,125.7 321.0,134.3" fill="#e0663a"/><rect x="24" y="176" width="210" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="129.0" y="203.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Container</text><text x="129.0" y="223.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Nedensiz kapanma</text><path d="M234 206L330 130" stroke="#e0663a" stroke-width="2" fill="none"/><polygon points="330,130 320.2,132.2 325.6,139.0" fill="#e0663a"/><rect x="334" y="98" width="140" height="64" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="404.0" y="127.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">write()</text><text x="404.0" y="147.0" font-size="14" text-anchor="middle" fill="#c4bfd2">ENOSPC</text><path d="M474 130L528 130" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="528,130 519.0,125.7 519.0,134.3" fill="#c4bfd2"/><rect x="532" y="98" width="124" height="64" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="594.0" y="127.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">df -h</text><text x="594.0" y="147.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Avail 0</text></svg></div><figcaption><strong>Şekil 1.</strong> Belirtiler farklı, neden aynı: dosya sistemi yazma isteğini ENOSPC hatasıyla geri çeviriyor.</figcaption></figure>
+<h2>Birinci olay: Giriş ekranı gelmiyor</h2>
+<p>Sahadaki bir bilgisayar açılıyor, ama giriş ekranı gelmiyordu. Belirti ekran yöneticisini (GDM) gösterdiği için oradan başladık: servisi kapattık, yerine LightDM kurmayı denedik. Asıl ipucu kurulum sırasında geldi: disk alanı yoktu.</p>
+<p>Diske baktığımızda tuhaf bir tablo vardı. Bölüm 468 GB, kullanılan 455 GB'dı. Arada 13 GB görünüyordu, ama sistem boş alanı sıfır, doluluğu %100 olarak veriyordu.</p>
+<h2>İkinci olay: MySQL "bozuldu"</h2>
+<p>Başka bir makinede MySQL container'ı açılmıyordu:</p>
+<pre tabindex="0"><code>Cannot resize redo log file
+Failed to initialize DD Storage Engine
+Data Dictionary initialization failed
+Aborting</code></pre>
+<p>Bu satırları okuyunca akla bozulmuş bir veritabanı geliyor. O noktada yapılabilecek en kötü şey, veri klasörünü silip yeniden kurmak. Oysa ilk olayı yaşamış biri için sıradaki komut belli:</p>
+<pre tabindex="0"><code>$ df -h /
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p2  915G  871G     0 100% /</code></pre>
+<p>MySQL sağlamdı. Açılışta dosya yazamadığı için vazgeçiyordu. Yer açtıktan sonra hiçbir onarım yapmadan <code>ready for connections</code> satırını gördük.</p>
+<h2>Kayıp gigabaytlar nerede?</h2>
+<p>915 GB'ın 871'i doluyken kalan 44 GB nereye gitti? ext4, varsayılan olarak alanın %5'ini root'a ayırır [1]. Amaç, disk dolduğunda sistem servislerinin çalışmaya devam edebilmesi. 915 GB'ta bu yaklaşık 46 GB, 468 GB'ta yaklaşık 23 GB eder. İki makinedeki "kayıp" alan da bu payın içinde kalıyor.</p>
+<p><code>df</code> çıktısındaki "Avail" sütunu normal kullanıcıların yazabileceği alanı gösterir. Veritabanı gibi servislerin çoğu root olarak çalışmadığı için onlar için disk, siz birkaç GB boşluk görürken çoktan dolmuştur.</p>
+<h2>Deney: Aynı durumu 4 GB'ta üretmek</h2>
+<p>Bunu canlı bir makinede denemek istemezsiniz. Bir dosyanın içine ext4 kurmak yeterli:</p>
+<pre tabindex="0"><code>truncate -s 4G d.img &amp;&amp; mkfs.ext4 -q d.img
+sudo mount -o loop d.img m
+# 1) normal kullanıcı diski doldurur
+# 2) root aynı diske yazmayı dener
+# 3) ayrılan alan düşürülür
+sudo tune2fs -m 1 /dev/loopN</code></pre>
+<div class="article__table"><table><thead><tr><th scope="col">Adım</th><th scope="col">Sonuç</th></tr></thead><tbody><tr><td>Yeni dosya sistemi</td><td>52 428 blok ayrılmış (4 KB'lık bloklarla yaklaşık 205 MB, tam %5)</td></tr><tr><td>Normal kullanıcı yazar</td><td>3730 MB sonra <code>No space left on device</code></td></tr><tr><td><code>df</code></td><td>3,9 GB'ın 3,7'si dolu, doluluk %100</td></tr><tr><td>Root 50 MB yazar</td><td>Başarılı</td></tr><tr><td><code>tune2fs -m 1</code></td><td>Avail 165 MB'a çıkar, doluluk %96</td></tr><tr><td>Normal kullanıcı 50 MB yazar</td><td>Başarılı</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 242" role="img" aria-label="ext4 alan dağılımı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="242" rx="8" fill="#160033"/><rect x="24" y="25" width="14" height="14" rx="3" fill="#009dc0"/><text x="44.0" y="37.0" font-size="15" text-anchor="start" fill="#c4bfd2">Dolu</text><rect x="96.4" y="25" width="14" height="14" rx="3" fill="#a07fe0"/><text x="116.4" y="37.0" font-size="15" text-anchor="start" fill="#c4bfd2">Kullanıcıya açık</text><rect x="266.0" y="25" width="14" height="14" rx="3" fill="#e0663a"/><text x="286.0" y="37.0" font-size="15" text-anchor="start" fill="#c4bfd2">Ayrılmış / diğer</text><text x="24.0" y="76.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Normal kullanıcı diski doldurdu</text><rect x="24.0" y="88" width="594.7" height="24" fill="#009dc0"><title>3.731 MiB</title></rect><rect x="620.8" y="88" width="33.2" height="24" fill="#e0663a"><title>220 MiB</title></rect><text x="24.0" y="132.0" font-size="15" text-anchor="start" fill="#c4bfd2">Dolu 3.731 MiB · Avail 1 MiB · Kalan 220 MiB</text><text x="24.0" y="168.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">tune2fs -m 1 sonrası</text><rect x="24.0" y="180" width="594.7" height="24" fill="#009dc0"><title>3.731 MiB</title></rect><rect x="620.7" y="180" width="24.4" height="24" fill="#a07fe0"><title>165 MiB</title></rect><rect x="647.0" y="180" width="7.0" height="24" fill="#e0663a"><title>56 MiB</title></rect><text x="24.0" y="224.0" font-size="15" text-anchor="start" fill="#c4bfd2">Dolu 3.731 MiB · Avail 165 MiB · Kalan 56 MiB</text></svg></div><figcaption><strong>Şekil 2.</strong> Deney diskinin dağılımı. Hiçbir dosya silinmedi; yalnızca root'a ayrılan pay küçüldü.</figcaption></figure>
+<p>Üçüncü ve dördüncü satır tuzağın kendisi. Sorunu araştırırken komutları <code>sudo</code> ile çalıştırdığınız için <strong>sizin yazma denemeniz başarılı olur, servisinki olmaz.</strong> Denemeyi servisin kullanıcısıyla yapın.</p>
+<h2>Güvenli temizlik sırası</h2>
+<p>Önce alanı neyin kapladığına bakın:</p>
+<pre tabindex="0"><code>df -h /          # alan
+df -i /          # inode; alan varken de bitebilir
+sudo du -xhd1 /var | sort -h
+docker system df</code></pre>
+<p>Sonra veriye dokunmayan adımlarla başlayın:</p>
+<pre tabindex="0"><code>sudo apt clean
+sudo journalctl --vacuum-size=500M
+docker builder prune -af   # yalnızca build önbelleği
+docker image prune -f      # yalnızca etiketsiz imajlar</code></pre>
+<p>İkinci makinede temizlik ve ayrılan alanı düşürmek doluluğu %77'ye indirdi; kullanılabilir alan sıfırdan 216 GB'a çıktı. Aylardır biriken build önbelleği ve eski imajlar kimsenin aklına gelmemişti.</p>
+<p><code>tune2fs -m 1</code> acil durumda zaman kazandırır, ama kalıcı bir çözüm değil. O alan bir emniyet payı; sorun bitince eski değerine döndürün.</p>
+<h3>Çalıştırmadan önce iki kez düşünün</h3>
+<pre tabindex="0"><code>docker system prune -a --volumes
+docker volume prune -a</code></pre>
+<p>Bu komutlar kullanılmayan volume'leri siler; hangilerinin kapsama girdiği Docker sürümüne göre değişir [2]. <code>system prune</code> önce durmuş container'ları kaldırır. Veritabanı container'ı o sırada kapalıysa verisi de "kullanılmayan" durumuna düşebilir. Açılmayan bir veritabanıyla uğraşırken tam olarak bu durumdasınız.</p>
+<h2>Bir daha yaşamamak için</h2>
+<p>Docker'ın <code>json-file</code> log sürücüsü varsayılan olarak bir üst sınır koymaz [3]. Farkı görmek için aynı 200 000 satırı iki container'a yazdırdım:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Ayar</th><th scope="col">Diskte kalan log</th></tr></thead><tbody><tr><td>Varsayılan</td><td>18,7 MB</td></tr><tr><td><code>max-size=1m</code>, <code>max-file=3</code></td><td>1,5 MB</td></tr></tbody></table></div>
+<p>Birincisi container yaşadıkça büyür, ikincisi 3 MB'ı geçmez. Kalıcı ayar <code>/etc/docker/daemon.json</code> dosyasında:</p>
+<pre tabindex="0"><code>{
+  &quot;log-driver&quot;: &quot;json-file&quot;,
+  &quot;log-opts&quot;: { &quot;max-size&quot;: &quot;50m&quot;, &quot;max-file&quot;: &quot;3&quot; }
+}</code></pre>
+<p>Ayar yalnızca sonradan oluşturulan container'lar için geçerlidir. Docker'ı yeniden başlattıktan sonra mevcut container'ları da yeniden oluşturmanız gerekir. Bir de doluluk %80'i geçtiğinde haber veren basit bir kontrol kurun.</p>
+<h2>Sınırlar</h2>
+<ul><li>Deney ext4 içindir. XFS ve Btrfs alanı farklı yönetir.</li><li>Ayrılan pay, disk oluşturulurken değiştirilmiş olabilir. Kendi makinenizde <code>tune2fs -l</code> ile bakın.</li><li>Saha rakamları o günkü <code>df</code> çıktılarından, deney rakamları temiz bir imajdan geliyor.</li></ul>
+<p>Bir servis durduk yere açılmıyorsa artık önce <code>df -h</code> yazıyorum. Beş saniye sürüyor.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://man7.org/linux/man-pages/man8/tune2fs.8.html" target="_blank" rel="noopener">tune2fs(8), Linux manual page</a></li><li><a href="https://docs.docker.com/reference/cli/docker/volume/prune/" target="_blank" rel="noopener">Docker, docker volume prune</a></li><li><a href="https://docs.docker.com/engine/logging/drivers/json-file/" target="_blank" rel="noopener">Docker, JSON File logging driver</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="soak-test-memory-leak.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Soak testing a vision system: how many hours does it take to see a memory leak?</span><span class="l-tr " lang="tr">Dayanıklılık testi: Bellek sızıntısını görmek için sistemi kaç saat çalıştırmalı?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

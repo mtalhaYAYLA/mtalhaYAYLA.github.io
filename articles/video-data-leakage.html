@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Splitting video frames at random means testing a model on frames it has memorised. I measured the size of the leak on a real video and in a controlled experiment.">
+    <title data-en="Data leakage in video datasets: why random frame splits inflate accuracy — Muhammed Talha Yayla" data-tr="Video veri setinde sızıntı: Kareleri rastgele bölmek doğruluğu neden şişirir? — Muhammed Talha Yayla">Data leakage in video datasets: why random frame splits inflate accuracy — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/video-data-leakage.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/video-data-leakage.html">
+    <meta property="og:title" content="Data leakage in video datasets: why random frame splits inflate accuracy">
+    <meta property="og:description" content="Splitting video frames at random means testing a model on frames it has memorised. I measured the size of the leak on a real video and in a controlled experiment.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/video-data-leakage.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Data leakage in video datasets: why random frame splits inflate accuracy", "alternativeHeadline": "Video veri setinde sızıntı: Kareleri rastgele bölmek doğruluğu neden şişirir?", "description": "Splitting video frames at random means testing a model on frames it has memorised. I measured the size of the leak on a real video and in a controlled experiment.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/video-data-leakage.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/video-data-leakage.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 6 min read · Machine Learning · Data</p>
+                <h1>Data leakage in video datasets: why random frame splits inflate accuracy</h1>
+                <p class="article__lead">Splitting video frames at random means testing a model on frames it has memorised. I measured the size of the leak on a real video and in a controlled experiment.</p>
+                <img class="article__cover" src="../img/articles/video-data-leakage.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> When I split the frames of a video into training and validation at random, 97% of the validation frames had a near-duplicate in training. With a fixed camera, splitting by time did not help either: 98%. In a controlled classification experiment the random split reported 100% accuracy in every setting, while the same method scored between 91% and 52% on people it had never seen.</p></div>
+<dl class="article__kpi"><div><dt>validation frames with a near-duplicate</dt><dd>97%</dd></div><div><dt>accuracy the random split reports</dt><dd>100%</dd></div><div><dt>accuracy on new people, hardest setting</dt><dd>52%</dd></div></dl>
+<p>You trained a model and validation says 99%. You install it on site and errors start on day one. The usual suspects are lighting, camera angle or "different data". Often, though, performance has not dropped in the field at all. <strong>That 99% was never real.</strong></p>
+<h2>The problem: frames are not independent</h2>
+<p>A validation set exists to represent data the model has not seen. In image classification, shuffling the images and keeping 20% aside mostly works, because every image is a separate example.</p>
+<p>Video is different. At 30 FPS two consecutive frames are 33 milliseconds apart. A random split sends one frame to training and its neighbour to validation. The model does not need to generalise to recognise the second one; remembering the first is enough.</p>
+<h2>Measurement 1: near-duplicates in a real video</h2>
+<p>I used the 720p sample video that ships with NVIDIA DeepStream: 1,442 frames. For each frame I computed a 64-bit dHash, which shrinks the image to 9×8 pixels and records which of two neighbouring pixels is brighter. If two hashes differed by at most 5 bits, I counted the frames as near-duplicates.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 312" role="img" aria-label="Near-duplicate rate" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="312" rx="8" fill="#160033"/><rect x="24" y="23" width="14" height="14" rx="3" fill="#e0663a"/><text x="44.0" y="35.0" font-size="15" text-anchor="start" fill="#c4bfd2">Random split</text><rect x="161.2" y="23" width="14" height="14" rx="3" fill="#009dc0"/><text x="181.2" y="35.0" font-size="15" text-anchor="start" fill="#c4bfd2">Time-based split</text><text x="24.0" y="85.0" font-size="15" text-anchor="start" fill="#c4bfd2">every frame</text><path d="M140 58h412.3q4 0 4 4v12q0 4 -4 4h-412.3z" fill="#e0663a"><title></title></path><text x="564.3" y="74.0" font-size="15" text-anchor="start" fill="#ffffff">97%</text><path d="M140 80h415.6q4 0 4 4v12q0 4 -4 4h-415.6z" fill="#009dc0"><title></title></path><text x="567.6" y="96.0" font-size="15" text-anchor="start" fill="#ffffff">98%</text><text x="24.0" y="143.0" font-size="15" text-anchor="start" fill="#c4bfd2">1 in 5 frames</text><path d="M140 116h344.9q4 0 4 4v12q0 4 -4 4h-344.9z" fill="#e0663a"><title></title></path><text x="496.9" y="132.0" font-size="15" text-anchor="start" fill="#ffffff">81%</text><path d="M140 138h388.9q4 0 4 4v12q0 4 -4 4h-388.9z" fill="#009dc0"><title></title></path><text x="540.9" y="154.0" font-size="15" text-anchor="start" fill="#ffffff">91%</text><text x="24.0" y="201.0" font-size="15" text-anchor="start" fill="#c4bfd2">1 in 15 frames</text><path d="M140 174h272.1q4 0 4 4v12q0 4 -4 4h-272.1z" fill="#e0663a"><title></title></path><text x="424.1" y="190.0" font-size="15" text-anchor="start" fill="#ffffff">64%</text><path d="M140 196h361.5q4 0 4 4v12q0 4 -4 4h-361.5z" fill="#009dc0"><title></title></path><text x="513.5" y="212.0" font-size="15" text-anchor="start" fill="#ffffff">85%</text><text x="24.0" y="259.0" font-size="15" text-anchor="start" fill="#c4bfd2">1 in 30 frames</text><path d="M140 232h256.4q4 0 4 4v12q0 4 -4 4h-256.4z" fill="#e0663a"><title></title></path><text x="408.4" y="248.0" font-size="15" text-anchor="start" fill="#ffffff">61%</text><path d="M140 254h297.0q4 0 4 4v12q0 4 -4 4h-297.0z" fill="#009dc0"><title></title></path><text x="449.0" y="270.0" font-size="15" text-anchor="start" fill="#ffffff">70%</text><text x="24.0" y="300.0" font-size="14" text-anchor="start" fill="#c4bfd2">Validation frames with a near-duplicate in training</text></svg></div><figcaption><strong>Figure 1.</strong> What share of the validation frames has a near-duplicate in training?</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Sampling</th><th scope="col">Random split</th><th scope="col">Time-based split (first 80% / last 20%)</th></tr></thead><tbody><tr><td>Every frame</td><td>97%</td><td>98%</td></tr><tr><td>1 in 5 frames</td><td>81%</td><td>91%</td></tr><tr><td>1 in 15 frames</td><td>64%</td><td>85%</td></tr><tr><td>1 in 30 frames</td><td>61%</td><td>70%</td></tr></tbody></table></div>
+<p>I expected the random split to do badly. <strong>I did not expect the time-based split to be just as bad.</strong> The reason is the fixed camera: the background never changes, so the end of the video looks a lot like its beginning.</p>
+<p>Grouping the near-duplicates made it clear. Of 1,442 frames, <strong>1,325 fell into a single group</strong>. Grouping is transitive: if A resembles B and B resembles C, all three end up together. No honest validation set can come out of this video. The problem is not the splitting method but having only one scene.</p>
+<h2>Measurement 2: how much does leakage inflate the score?</h2>
+<p>The number of near-duplicates does not tell you accuracy. To see the effect I generated a dataset where I know the truth:</p>
+<ul><li>20 people, 3 activities, 60 consecutive frames per person and activity, 51 features.</li><li>Three components in each frame: the real signal of the activity, a constant appearance specific to that person's recording of that activity ("person-specific appearance" below), and noise that changes slowly over time.</li><li>Classifier: random forest. The same model; only the split changes.</li><li>"New people": 40 people never present in training. This stands for field performance.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 362" role="img" aria-label="Leakage" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="362" rx="8" fill="#160033"/><path d="M70 274.0H500" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 219.0H500" stroke="#3b2c57"/><text x="62.0" y="224.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 164.0H500" stroke="#3b2c57"/><text x="62.0" y="169.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 109.0H500" stroke="#3b2c57"/><text x="62.0" y="114.0" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H500" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="285.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Strength of person-specific appearance (0 = none)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Accuracy (%)</text><text x="70.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.0</text><text x="177.5" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.3</text><text x="285.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.6</text><text x="392.5" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.9</text><text x="500.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1.2</text><path d="M70.0 54.1L177.5 54.1L285.0 54.0L392.5 54.0L500.0 54.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="54.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0%</title></circle><circle cx="177.5" cy="54.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0%</title></circle><circle cx="285.0" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0%</title></circle><circle cx="392.5" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0%</title></circle><circle cx="500.0" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100.0%</title></circle><path d="M70.0 72.8L177.5 80.1L285.0 113.8L392.5 149.6L500.0 177.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="72.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>91.5%</title></circle><circle cx="177.5" cy="80.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>88.1%</title></circle><circle cx="285.0" cy="113.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>72.8%</title></circle><circle cx="392.5" cy="149.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>56.6%</title></circle><circle cx="500.0" cy="177.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>44.1%</title></circle><path d="M70.0 73.9L177.5 87.3L285.0 116.4L392.5 143.5L500.0 159.9" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="73.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>90.9%</title></circle><circle cx="177.5" cy="87.3" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>84.9%</title></circle><circle cx="285.0" cy="116.4" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>71.6%</title></circle><circle cx="392.5" cy="143.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>59.3%</title></circle><circle cx="500.0" cy="159.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>51.8%</title></circle><rect x="70" y="335" width="14" height="14" rx="3" fill="#e0663a"/><text x="90.0" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Random split</text><rect x="207.2" y="335" width="14" height="14" rx="3" fill="#009dc0"/><text x="227.2" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Split by person</text><rect x="368.7" y="335" width="14" height="14" rx="3" fill="#a07fe0"/><text x="388.7" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">New people</text></svg></div><figcaption><strong>Figure 2.</strong> As person-specific appearance grows stronger, real performance falls. The random split never shows it.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Person-specific appearance</th><th scope="col">Random split</th><th scope="col">Split by person</th><th scope="col">New people</th></tr></thead><tbody><tr><td>0 (none)</td><td>100%</td><td>91%</td><td>91%</td></tr><tr><td>0.3</td><td>100%</td><td>88%</td><td>85%</td></tr><tr><td>0.6</td><td>100%</td><td>73%</td><td>72%</td></tr><tr><td>0.9</td><td>100%</td><td>57%</td><td>59%</td></tr><tr><td>1.2</td><td>100%</td><td>44%</td><td>52%</td></tr></tbody></table></div>
+<p>With three classes, guessing gives 33%. Two things stand out. First, the orange line is flat: the random split cannot tell a good model from a bad one. Second, even with no person-specific appearance there is a gap between 100% and 91%. Noise that is spread over time is enough to create leakage on its own.</p>
+<p>The split by person shows the truth roughly. Not exactly: with four people in validation, the result depends on which four were picked. An honest but noisy measure is better than a wrong one that looks precise.</p>
+<h2>The right split: group first, then assign</h2>
+<p>The rule is simple: <strong>frames that are expected to look alike must land in the same set.</strong> What defines the group?</p>
+<div class="article__table"><table><thead><tr><th scope="col">Data</th><th scope="col">Group</th></tr></thead><tbody><tr><td>Human activity</td><td>Person, and shift if possible</td></tr><tr><td>Fixed camera</td><td>Camera and day</td></tr><tr><td>Production line</td><td>Batch or product number</td></tr><tr><td>Archive of unknown origin</td><td>Near-duplicate groups (dHash)</td></tr></tbody></table></div>
+<p>scikit-learn has this built in [1]:</p>
+<pre tabindex="0"><code>from sklearn.model_selection import GroupShuffleSplit
+
+split = GroupShuffleSplit(n_splits=5, test_size=0.2, random_state=0)
+for train_idx, val_idx in split.split(X, y, groups=person_ids):
+    assert not set(person_ids[train_idx]) &amp; set(person_ids[val_idx])</code></pre>
+<p>Do not delete the <code>assert</code>. Splitting code changes over time, and this line catches a leak before training starts.</p>
+<p>The same rule applies to sliding windows. If you slide 12-frame windows one frame at a time, two neighbouring windows share 11 frames. Split by person first, then cut the windows.</p>
+<h2>Building it into the tool</h2>
+<p>I made this mistake in my own tool too. <a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify</a> is the open-source workshop I wrote for object detection datasets. Older versions shuffled frames at random when exporting a dataset. I changed that in version 4.0: the tool groups near-duplicates with dHash, assigns whole groups, and checks the two sets against each other before training starts.</p>
+<p>When I checked the change on real consecutive frames, the old path split 3 of 4 scenes across the two sets and the new one split none (<a href="https://github.com/mtalhaYAYLA/Boxify/commit/8555825" target="_blank" rel="noopener">commit</a>). A test now guards this behaviour: if the splitting code breaks, it fails.</p>
+<p>Building a habit into the tool is safer than relying on people to remember it.</p>
+<h2>Before you trust your score</h2>
+<ol><li>Was the split made per frame or per group?</li><li>How many validation frames have a near-duplicate in training?</li><li>Does the same person, camera or day appear in both sets?</li><li>How much does the score move with different random seeds?</li><li>Is there a small test set from a completely separate day or camera?</li></ol>
+<p>The fifth is the most valuable. A hundred frames that are truly unseen say more than tens of thousands that leak.</p>
+<h2>Limits</h2>
+<ul><li>The first measurement covers a single video. I would expect lower rates from a moving camera. Sparse sampling also shrinks the validation set: in the 1-in-30 row the time-based split rests on only 10 frames.</li><li>The 5-bit threshold is a choice. dHash cannot see changes in small objects; in a fixed scene it may call two frames duplicates while the people in them differ.</li><li>The second experiment is synthetic. The numbers do not transfer to your data; the trend does.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://scikit-learn.org/stable/modules/cross_validation.html" target="_blank" rel="noopener">scikit-learn, Cross-validation iterators for grouped data</a></li><li><a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify, source code</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/sizinti_sim.py">sizinti_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 5 dk okuma · Makine Öğrenmesi · Veri</p>
+                <h1>Video veri setinde sızıntı: Kareleri rastgele bölmek doğruluğu neden şişirir?</h1>
+                <p class="article__lead">Video karelerini rastgele bölmek, modeli ezberlediği karelerle sınamak demektir. Gerçek bir videoda ve kontrollü bir deneyde sızıntının boyutunu ölçtüm.</p>
+                <img class="article__cover" src="../img/articles/video-data-leakage.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Bir videodan alınan kareleri rastgele eğitim ve doğrulama kümelerine ayırınca doğrulama karelerinin %97'sinin eğitimde yakın kopyası çıktı. Sabit kamerada zamana göre bölmek de sorunu çözmedi: %98. Kontrollü bir sınıflandırma deneyinde rastgele bölme her ayarda %100 doğruluk gösterdi; aynı yöntemin hiç görmediği kişilerdeki başarısı %91 ile %52 arasındaydı.</p></div>
+<dl class="article__kpi"><div><dt>yakın kopyası olan doğrulama karesi</dt><dd>%97</dd></div><div><dt>rastgele bölmenin gösterdiği doğruluk</dt><dd>%100</dd></div><div><dt>en zor ayarda yeni kişilerdeki doğruluk</dt><dd>%52</dd></div></dl>
+<p>Bir modeli eğittiniz, doğrulama başarısı %99. Sahaya kurdunuz, ilk gün hatalar başladı. İlk şüpheli genelde ışık, kamera açısı ya da "farklı veri" olur. Oysa çoğu zaman saha başarısı düşmemiştir. <strong>O %99 hiç gerçek olmamıştır.</strong></p>
+<h2>Sorun: Kareler birbirinden bağımsız değil</h2>
+<p>Doğrulama kümesi, modelin görmediği veriyi temsil etmek için vardır. Görüntü sınıflandırmada kareleri karıştırıp %20'sini ayırmak çoğunlukla işe yarar, çünkü her görsel ayrı bir örnektir.</p>
+<p>Videoda öyle değil. 30 FPS'te ardışık iki kare arasında 33 milisaniye var. Rastgele bölmede bir kare eğitime, hemen yanındaki doğrulamaya düşer. Model ikinci kareyi tanımak için genelleme yapmaz, ilkini hatırlaması yeter.</p>
+<h2>Ölçüm 1: Gerçek bir videoda yakın kopyalar</h2>
+<p>NVIDIA DeepStream ile gelen 720p örnek videoyu kullandım: 1442 kare. Her kare için 64 bitlik dHash çıkardım. dHash görüntüyü 9×8 piksele küçültüp yan yana piksellerin hangisinin daha parlak olduğunu yazar. İki özet arasında en çok 5 bit fark varsa kareleri yakın kopya saydım.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 312" role="img" aria-label="Yakın kopya oranı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="312" rx="8" fill="#160033"/><rect x="24" y="23" width="14" height="14" rx="3" fill="#e0663a"/><text x="44.0" y="35.0" font-size="15" text-anchor="start" fill="#c4bfd2">Rastgele bölme</text><rect x="177.39999999999998" y="23" width="14" height="14" rx="3" fill="#009dc0"/><text x="197.4" y="35.0" font-size="15" text-anchor="start" fill="#c4bfd2">Zamana göre bölme</text><text x="24.0" y="85.0" font-size="15" text-anchor="start" fill="#c4bfd2">her kare</text><path d="M140 58h412.3q4 0 4 4v12q0 4 -4 4h-412.3z" fill="#e0663a"><title></title></path><text x="564.3" y="74.0" font-size="15" text-anchor="start" fill="#ffffff">%97</text><path d="M140 80h415.6q4 0 4 4v12q0 4 -4 4h-415.6z" fill="#009dc0"><title></title></path><text x="567.6" y="96.0" font-size="15" text-anchor="start" fill="#ffffff">%98</text><text x="24.0" y="143.0" font-size="15" text-anchor="start" fill="#c4bfd2">5 karede bir</text><path d="M140 116h344.9q4 0 4 4v12q0 4 -4 4h-344.9z" fill="#e0663a"><title></title></path><text x="496.9" y="132.0" font-size="15" text-anchor="start" fill="#ffffff">%81</text><path d="M140 138h388.9q4 0 4 4v12q0 4 -4 4h-388.9z" fill="#009dc0"><title></title></path><text x="540.9" y="154.0" font-size="15" text-anchor="start" fill="#ffffff">%91</text><text x="24.0" y="201.0" font-size="15" text-anchor="start" fill="#c4bfd2">15 karede bir</text><path d="M140 174h272.1q4 0 4 4v12q0 4 -4 4h-272.1z" fill="#e0663a"><title></title></path><text x="424.1" y="190.0" font-size="15" text-anchor="start" fill="#ffffff">%64</text><path d="M140 196h361.5q4 0 4 4v12q0 4 -4 4h-361.5z" fill="#009dc0"><title></title></path><text x="513.5" y="212.0" font-size="15" text-anchor="start" fill="#ffffff">%85</text><text x="24.0" y="259.0" font-size="15" text-anchor="start" fill="#c4bfd2">30 karede bir</text><path d="M140 232h256.4q4 0 4 4v12q0 4 -4 4h-256.4z" fill="#e0663a"><title></title></path><text x="408.4" y="248.0" font-size="15" text-anchor="start" fill="#ffffff">%61</text><path d="M140 254h297.0q4 0 4 4v12q0 4 -4 4h-297.0z" fill="#009dc0"><title></title></path><text x="449.0" y="270.0" font-size="15" text-anchor="start" fill="#ffffff">%70</text><text x="24.0" y="300.0" font-size="14" text-anchor="start" fill="#c4bfd2">Eğitimde yakın kopyası bulunan doğrulama kareleri</text></svg></div><figcaption><strong>Şekil 1.</strong> Doğrulamaya düşen karelerin ne kadarının eğitimde yakın kopyası var?</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Örnekleme</th><th scope="col">Rastgele bölme</th><th scope="col">Zamana göre bölme (ilk %80 / son %20)</th></tr></thead><tbody><tr><td>Her kare</td><td>%97</td><td>%98</td></tr><tr><td>5 karede bir</td><td>%81</td><td>%91</td></tr><tr><td>15 karede bir</td><td>%64</td><td>%85</td></tr><tr><td>30 karede bir</td><td>%61</td><td>%70</td></tr></tbody></table></div>
+<p>Rastgele bölmenin kötü çıkmasını bekliyordum. <strong>Zamana göre bölmenin de aynı derecede kötü çıkmasını beklemiyordum.</strong> Sebebi kameranın sabit olması: arka plan hiç değişmediği için videonun sonu başına çok benziyor.</p>
+<p>Yakın kopyaları gruplayınca durum netleşti. 1442 karenin <strong>1325'i tek bir gruba</strong> düştü. Gruplama zincirlemedir: A, B'ye, B de C'ye benziyorsa üçü aynı gruba girer. Yani bu videodan dürüst bir doğrulama kümesi çıkmıyor. Sorun bölme yönteminde değil, elde tek bir sahne olmasında.</p>
+<h2>Ölçüm 2: Sızıntı skoru ne kadar şişirir?</h2>
+<p>Yakın kopya sayısı tek başına başarıyı söylemez. Etkisini görmek için gerçeği bildiğim bir veri kümesi ürettim:</p>
+<ul><li>20 kişi, 3 aktivite, kişi ve aktivite başına 60 ardışık kare, 51 özellik.</li><li>Her karede üç bileşen: aktivitenin gerçek işareti, o kişinin o aktivitedeki çekimine özgü sabit görünüm (aşağıda "kişiye özgü görünüm"), zaman içinde yavaş değişen gürültü.</li><li>Sınıflandırıcı: rastgele orman. Aynı model, yalnızca bölme değişiyor.</li><li>"Yeni kişiler": eğitimde hiç olmayan 40 kişi. Sahadaki başarının karşılığı.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 362" role="img" aria-label="Sızıntı" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="362" rx="8" fill="#160033"/><path d="M70 274.0H500" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 219.0H500" stroke="#3b2c57"/><text x="62.0" y="224.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 164.0H500" stroke="#3b2c57"/><text x="62.0" y="169.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 109.0H500" stroke="#3b2c57"/><text x="62.0" y="114.0" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H500" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="285.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Kişiye özgü görünümün gücü (0 = yok)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Doğruluk (%)</text><text x="70.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,0</text><text x="177.5" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,3</text><text x="285.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,6</text><text x="392.5" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,9</text><text x="500.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1,2</text><path d="M70.0 54.1L177.5 54.1L285.0 54.0L392.5 54.0L500.0 54.0" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="54.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0%</title></circle><circle cx="177.5" cy="54.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0%</title></circle><circle cx="285.0" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0%</title></circle><circle cx="392.5" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0%</title></circle><circle cx="500.0" cy="54.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>100,0%</title></circle><path d="M70.0 72.8L177.5 80.1L285.0 113.8L392.5 149.6L500.0 177.0" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="72.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>91,5%</title></circle><circle cx="177.5" cy="80.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>88,1%</title></circle><circle cx="285.0" cy="113.8" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>72,8%</title></circle><circle cx="392.5" cy="149.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>56,6%</title></circle><circle cx="500.0" cy="177.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>44,1%</title></circle><path d="M70.0 73.9L177.5 87.3L285.0 116.4L392.5 143.5L500.0 159.9" stroke="#a07fe0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="73.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>90,9%</title></circle><circle cx="177.5" cy="87.3" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>84,9%</title></circle><circle cx="285.0" cy="116.4" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>71,6%</title></circle><circle cx="392.5" cy="143.5" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>59,3%</title></circle><circle cx="500.0" cy="159.9" r="5" fill="#a07fe0" stroke="#160033" stroke-width="2"><title>51,8%</title></circle><rect x="70" y="335" width="14" height="14" rx="3" fill="#e0663a"/><text x="90.0" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Rastgele bölme</text><rect x="223.39999999999998" y="335" width="14" height="14" rx="3" fill="#009dc0"/><text x="243.4" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Kişi bazlı bölme</text><rect x="393.0" y="335" width="14" height="14" rx="3" fill="#a07fe0"/><text x="413.0" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Yeni kişiler</text></svg></div><figcaption><strong>Şekil 2.</strong> Kişiye özgü görünüm güçlendikçe gerçek başarı düşüyor. Rastgele bölme bunu hiç göstermiyor.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Kişiye özgü görünüm</th><th scope="col">Rastgele bölme</th><th scope="col">Kişi bazlı bölme</th><th scope="col">Yeni kişiler</th></tr></thead><tbody><tr><td>0 (yok)</td><td>%100</td><td>%91</td><td>%91</td></tr><tr><td>0,3</td><td>%100</td><td>%88</td><td>%85</td></tr><tr><td>0,6</td><td>%100</td><td>%73</td><td>%72</td></tr><tr><td>0,9</td><td>%100</td><td>%57</td><td>%59</td></tr><tr><td>1,2</td><td>%100</td><td>%44</td><td>%52</td></tr></tbody></table></div>
+<p>Üç sınıfta rastgele tahmin %33 eder. İki şey dikkat çekici. Birincisi, turuncu çizgi dümdüz: rastgele bölme, iyi modelle kötü modeli birbirinden ayıramıyor. İkincisi, kişiye özgü görünüm sıfırken bile %100 ile %91 arasında fark var. Zamana yayılan gürültü tek başına sızıntı yaratmaya yetiyor.</p>
+<p>Kişi bazlı bölme ise gerçeği kabaca doğru gösteriyor. Tam değil: 4 kişilik doğrulama kümesinin sonucu, hangi dört kişinin seçildiğine göre oynuyor. Dürüst ama gürültülü bir ölçü, kesin görünen yanlış bir ölçüden iyidir.</p>
+<h2>Doğru bölme: Önce grup, sonra küme</h2>
+<p>Kural basit: <strong>birbirine benzemesi beklenen kareler aynı kümeye düşmeli.</strong> Grubu ne belirler?</p>
+<div class="article__table"><table><thead><tr><th scope="col">Veri</th><th scope="col">Grup</th></tr></thead><tbody><tr><td>Kişi aktivitesi</td><td>Kişi, mümkünse ayrıca vardiya</td></tr><tr><td>Sabit kamera</td><td>Kamera ve gün</td></tr><tr><td>Üretim hattı</td><td>Parti ya da ürün numarası</td></tr><tr><td>Kaynağı belirsiz arşiv</td><td>Yakın kopya grupları (dHash)</td></tr></tbody></table></div>
+<p>scikit-learn bunu hazır sunuyor [1]:</p>
+<pre tabindex="0"><code>from sklearn.model_selection import GroupShuffleSplit
+
+split = GroupShuffleSplit(n_splits=5, test_size=0.2, random_state=0)
+for train_idx, val_idx in split.split(X, y, groups=person_ids):
+    assert not set(person_ids[train_idx]) &amp; set(person_ids[val_idx])</code></pre>
+<p><code>assert</code> satırını silmeyin. Bölme kodu zamanla değişir, bu satır sızıntıyı eğitimden önce yakalar.</p>
+<p>Aynı kural kayan pencereler için de geçerli. 12 karelik pencereleri birer kare kaydırarak üretirseniz ardışık iki pencere 11 kareyi paylaşır. Önce kişiye göre bölün, pencereyi sonra çıkarın.</p>
+<h2>Bunu araca koymak</h2>
+<p>Bu hatayı kendi aracımda da yaptım. <a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify</a>, nesne tespiti veri setleri için yazdığım açık kaynaklı atölye. Eski sürümlerinde veri setini dışa aktarırken kareleri rastgele karıştırıyordu. 4.0 sürümünde bunu değiştirdim: araç yakın kopyaları dHash ile grupluyor, grupları bölmeden dağıtıyor ve eğitim başlamadan iki kümeyi birbirine karşı denetliyor.</p>
+<p>Değişikliği gerçek ardışık karelerle sınadığımda eski yol 4 sahnenin 3'ünü iki kümeye bölüyordu, yeni yol hiçbirini (<a href="https://github.com/mtalhaYAYLA/Boxify/commit/8555825" target="_blank" rel="noopener">commit</a>). Davranış artık bir testle korunuyor: bölme kodu bozulursa test düşüyor.</p>
+<p>Bir alışkanlığı hatırlamaya bırakmak yerine aracın içine koymak daha güvenli.</p>
+<h2>Skorunuza güvenmeden önce</h2>
+<ol><li>Bölme kare düzeyinde mi, grup düzeyinde mi yapılmış?</li><li>Doğrulama karelerinin kaçının eğitimde yakın kopyası var?</li><li>Aynı kişi, kamera ya da gün iki kümede birden geçiyor mu?</li><li>Farklı rastgele tohumlarla skor ne kadar oynuyor?</li><li>Tamamen ayrı bir gün ya da kameradan küçük bir test kümesi var mı?</li></ol>
+<p>Beşinci madde en değerlisi. Yüz karelik, gerçekten görülmemiş bir küme, on binlerce karelik sızıntılı bir kümeden daha çok şey söyler.</p>
+<h2>Sınırlar</h2>
+<ul><li>İlk ölçüm tek bir videoya ait. Hareketli kamerada oranların daha düşük çıkmasını beklerim. Seyrek örneklemede doğrulama kümesi küçülüyor: 30 karede bir satırında zamana göre bölme yalnızca 10 kareye dayanıyor.</li><li>5 bitlik eşik bir tercih. dHash küçük nesnelerdeki değişimi göremez; sabit sahnede iki kareyi kopya sayarken içindeki insanlar farklı olabilir.</li><li>İkinci deney sentetik. Oranlar kendi verinize taşınmaz, taşınan şey eğilimdir.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://scikit-learn.org/stable/modules/cross_validation.html" target="_blank" rel="noopener">scikit-learn, Cross-validation iterators for grouped data</a></li><li><a href="https://github.com/mtalhaYAYLA/Boxify" target="_blank" rel="noopener">Boxify, kaynak kod</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/sizinti_sim.py">sizinti_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="tiled-inference-overlap.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Tiled object detection on large images: how much overlap do you need?</span><span class="l-tr " lang="tr">Büyük görüntüyü parçalara bölerek nesne tespiti: Örtüşme ne kadar olmalı?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

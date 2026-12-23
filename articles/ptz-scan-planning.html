@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Treating angles as ordinary numbers breaks half of all scan directions. Circular arithmetic, steps sized to the field of view, and a plan that cuts one tour from 22.8 to 7.5 minutes.">
+    <title data-en="PTZ camera scan planning: circular angles and a tour three times shorter — Muhammed Talha Yayla" data-tr="PTZ kamerada tarama planı: Dairesel açılar ve üç kat kısa bir tur — Muhammed Talha Yayla">PTZ camera scan planning: circular angles and a tour three times shorter — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/ptz-scan-planning.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/ptz-scan-planning.html">
+    <meta property="og:title" content="PTZ camera scan planning: circular angles and a tour three times shorter">
+    <meta property="og:description" content="Treating angles as ordinary numbers breaks half of all scan directions. Circular arithmetic, steps sized to the field of view, and a plan that cuts one tour from 22.8 to 7.5 minutes.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/ptz-scan-planning.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "PTZ camera scan planning: circular angles and a tour three times shorter", "alternativeHeadline": "PTZ kamerada tarama planı: Dairesel açılar ve üç kat kısa bir tur", "description": "Treating angles as ordinary numbers breaks half of all scan directions. Circular arithmetic, steps sized to the field of view, and a plan that cuts one tour from 22.8 to 7.5 minutes.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/ptz-scan-planning.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/ptz-scan-planning.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 6 min read · PTZ · Thermal</p>
+                <h1>PTZ camera scan planning: circular angles and a tour three times shorter</h1>
+                <p class="article__lead">Treating angles as ordinary numbers breaks half of all scan directions. Circular arithmetic, steps sized to the field of view, and a plan that cuts one tour from 22.8 to 7.5 minutes.</p>
+                <img class="article__cover" src="../img/articles/ptz-scan-planning.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> The first version of my scan code for moving (PTZ) thermal cameras took its angle limits with <code>min</code> and <code>max</code>. Trying every start-end pair shows that it scans the wrong arc in 50% of them. Defining the arc with modular arithmetic removes the error. Choosing the step from the field of view and the camera's tilt then covers the same area with 50 stops instead of 152, without gaps in simulation.</p></div>
+<dl class="article__kpi"><div><dt>directions scanned wrongly with min/max</dt><dd>50%</dd></div><div><dt>number of stops</dt><dd>152 → 50</dd></div><div><dt>duration of one tour</dt><dd>22.8 → 7.5 min</dd></div></dl>
+<p>A moving thermal camera watches a large area piece by piece: it turns to an angle, stops, measures and moves on. The scanning part looks simple. A start angle, an end angle, a step. Two <code>for</code> loops.</p>
+<p>In one installation the camera had to start at 338°, cross 0° and arrive at 49°. It headed the opposite way, into the 289-degree arc we did not want.</p>
+<h2>The bug: angles do not live on a number line</h2>
+<p>The first code took its limits like this:</p>
+<pre tabindex="0"><code>pan_min = min(start, end)   # 49
+pan_max = max(start, end)   # 338</code></pre>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 272" role="img" aria-label="Scan from 338 to 49 degrees" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="272" rx="8" fill="#160033"/><circle cx="180" cy="160" r="84" fill="none" stroke="#3b2c57" stroke-width="10"/><path d="M243.4 104.9A84 84 0 1 1 148.5 82.1" fill="none" stroke="#e0663a" stroke-width="10"/><text x="180.0" y="32.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">min / max</text><text x="180.0" y="155.0" font-size="24" text-anchor="middle" fill="#ffffff" font-weight="700">289°</text><text x="180.0" y="178.0" font-size="14" text-anchor="middle" fill="#c4bfd2">wrong arc</text><text x="138.0" y="61.2" font-size="14" text-anchor="middle" fill="#ffffff">338°</text><text x="264.5" y="91.5" font-size="14" text-anchor="middle" fill="#ffffff">49°</text><circle cx="500" cy="160" r="84" fill="none" stroke="#3b2c57" stroke-width="10"/><path d="M468.5 82.1A84 84 0 0 1 563.4 104.9" fill="none" stroke="#009dc0" stroke-width="10"/><text x="500.0" y="32.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">(end − start) mod 360</text><text x="500.0" y="155.0" font-size="24" text-anchor="middle" fill="#ffffff" font-weight="700">71°</text><text x="500.0" y="178.0" font-size="14" text-anchor="middle" fill="#c4bfd2">intended arc</text><text x="458.0" y="61.2" font-size="14" text-anchor="middle" fill="#ffffff">338°</text><text x="584.5" y="91.5" font-size="14" text-anchor="middle" fill="#ffffff">49°</text></svg></div><figcaption><strong>Figure 1.</strong> The same two numbers, two different arcs. min/max forgets which one was the start.</figcaption></figure>
+<p><code>min</code> and <code>max</code> erase the order. Going from 338 to 49 becomes the same as going from 49 to 338. I counted this over all integer pairs: for <strong>50%</strong> of the distinct pairs between 0 and 359, the scanned arc is the complement of the intended one. That is also how the bug can reach the field: in a test such as 54 to 212 everything works.</p>
+<p>The same trap exists in averaging. The arithmetic mean of 350° and 10° is 180°, the exact opposite direction. For a circular mean you convert the angles to unit vectors and add them.</p>
+<h2>The first fix and the rough edge it left</h2>
+<p>My first fix split the case in two: if the start is larger than the end, go up to 360 first, then continue from 0. The direction became correct. But look closely at the list:</p>
+<pre tabindex="0"><code>338, 348, 358, 0, 10, 20, 30, 40</code></pre>
+<p>The step from 358 to 0 is 2 degrees, not 10. The last point is 40, not 49. Over many different arcs this method produced at least one uneven step in 47% of the routes, and it could stop up to 9 degrees short of the end. It worked, but it was not clean.</p>
+<h2>A clean definition: describe the arc by its length</h2>
+<p>All the special cases disappear with one line. Compute the arc length modulo 360, divide it into equal parts and take the remainder at the very end:</p>
+<pre tabindex="0"><code>import numpy as np
+
+def pan_stops(start, end, max_step):
+    &quot;&quot;&quot;Evenly spaced stops from start to end, increasing, ends included.&quot;&quot;&quot;
+    span = (end - start) % 360
+    n = int(np.ceil(span / max_step))
+    return (start + np.linspace(0, span, n + 1)) % 360
+
+pan_stops(338, 49, 10)
+# 338.0 346.9 355.8 4.6 13.5 22.4 31.2 40.1 49.0</code></pre>
+<p>The step is now "at most 10" instead of "exactly 10". The ends are always included and crossing zero is no longer a special case. One exception remains: <code>start == end</code> means a fixed point in this definition. If you want a full turn, state it separately.</p>
+<h2>How many degrees should a step be?</h2>
+<p>Ten degrees was a number chosen out of habit. The right question is how much the camera sees at one stop. With horizontal field of view <code>HFOV</code> and overlap ratio <code>b</code>:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>step</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mtext>HFOV</mtext></mrow><mrow><mo>·</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>b</mi></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow></math></div>
+<p>There is one more detail. As the camera looks further up or down, the same field of view covers a wider pan range, the way meridians converge towards the pole. At tilt <code>|tilt|</code> the narrowest row is the edge closer to the horizon:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>e</mi></mrow><mrow><mo>=</mo></mrow><mrow><mi>max</mi><mspace width=".15em"/></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>0</mn></mrow><mrow><mo>,</mo></mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mtext>tilt</mtext></mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mo>−</mo></mrow><mrow><mtext>VFOV</mtext></mrow><mrow><mo>/</mo></mrow><mrow><mn>2</mn></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow></math><math display="block"><mrow><mrow><mtext>step</mtext></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mtext>tilt</mtext></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mtext>HFOV</mtext></mrow><mrow><mo>·</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>b</mi></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow><mrow><mrow><mi>cos</mi><mspace width=".15em"/></mrow><mrow><mi>e</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<h2>Result: how long does one tour take?</h2>
+<p>I compared plans for 180° of pan and 5°–75° of tilt. The field of view is 24° × 18° with 15% overlap. Moving and settling take 9 seconds per stop.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 194" role="img" aria-label="Tour duration" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="194" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Duration of one tour (minutes)</text><text x="24.0" y="74.0" font-size="15" text-anchor="start" fill="#c4bfd2">Fixed 10° × 10°</text><path d="M190 58h392.5q4 0 4 4v12q0 4 -4 4h-392.5z" fill="#e0663a"><title></title></path><text x="596.5" y="74.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">22.8</text><text x="24.0" y="116.0" font-size="15" text-anchor="start" fill="#c4bfd2">Sized to field of view</text><path d="M190 100h152.5q4 0 4 4v12q0 4 -4 4h-152.5z" fill="#009dc0"><title></title></path><text x="356.5" y="116.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">9.0</text><text x="24.0" y="158.0" font-size="15" text-anchor="start" fill="#c4bfd2">+ tilt correction</text><path d="M190 142h126.4q4 0 4 4v12q0 4 -4 4h-126.4z" fill="#009dc0"><title></title></path><text x="330.4" y="158.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">7.5</text></svg></div><figcaption><strong>Figure 2.</strong> The same area, three scan plans. All three cover the whole area in simulation.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Plan</th><th scope="col">Stops</th><th scope="col">Tour time</th><th scope="col">Coverage</th></tr></thead><tbody><tr><td>Fixed 10° × 10°</td><td>152</td><td>22.8 min</td><td>100%</td></tr><tr><td>Sized to field of view</td><td>60</td><td>9.0 min</td><td>100%</td></tr><tr><td>Field of view + tilt correction</td><td>50</td><td>7.5 min</td><td>100%</td></tr></tbody></table></div>
+<p>I did not take coverage from the formula. I divided the area into a half-degree grid, projected every point into the image plane of the camera at every stop, and checked that it falls inside at least one frame.</p>
+<p>This difference is not about convenience. With a single camera, tour time is <strong>how long something can heat up unseen in the worst case.</strong> The gap between 22.8 and 7.5 minutes can be the gap between an early warning and a late one.</p>
+<h2>A second bug without an error: tilt almost always reads 90°</h2>
+<p>Fixing the scan does not help if you misread where the camera is. In the same project the tilt value showed 90° wherever the camera was looking. The one exception was the very end of the range, and there the value was the opposite one. The line responsible looks reasonable:</p>
+<pre tabindex="0"><code>np.interp(y, [1.0, -1.0], [-5, 90])     # wrong: first list decreases
+np.interp(y, [-1.0, 1.0], [90, -5])     # right: first list increases</code></pre>
+<p>The NumPy documentation requires the first list of <code>np.interp</code> to be increasing, but a call that breaks the rule raises no error [2]. The result:</p>
+<div class="article__table"><table><thead><tr><th scope="col">ONVIF y</th><th scope="col">With the decreasing list</th><th scope="col">Correct value</th></tr></thead><tbody><tr><td>−1</td><td>−5°</td><td>90°</td></tr><tr><td>−0.5</td><td>90°</td><td>66.25°</td></tr><tr><td>0</td><td>90°</td><td>42.5°</td></tr><tr><td>0.5</td><td>90°</td><td>18.75°</td></tr><tr><td>1</td><td>90°</td><td>−5°</td></tr></tbody></table></div>
+<p>Because 90° is a valid tilt, nobody gets suspicious. What catches it is a round-trip test: command an angle, read the position back, expect the same number. I fixed it in <a href="https://github.com/mtalhaYAYLA/ptz-telemetry-standardizer/commit/49552ad" target="_blank" rel="noopener">this commit</a>, together with a 180° mounting offset that had been forgotten when reading.</p>
+<h2>Things not to forget in the field</h2>
+<ul><li><strong>Read the position, do not assume it.</strong> Sending a command does not mean the camera has arrived. Confirm the position with ONVIF <code>GetStatus</code>, then measure [1].</li><li><strong>Test unit conversion both ways.</strong> Most cameras report ONVIF position between −1 and 1. Converting to degrees and back must return the same number.</li><li><strong>Keep the mounting offset in one place.</strong> If the 180° added when reading is forgotten when writing, the camera looks the opposite way.</li><li><strong>Take angle differences correctly.</strong> To check "has it arrived?", use <code>abs((a - b + 180) % 360 - 180)</code> instead of <code>abs(a - b)</code>. Otherwise 359.8° and 0.1° appear 359.7 degrees apart.</li><li><strong>Check the cable.</strong> Some cameras cannot rotate continuously. If the mechanical stop lies inside your arc, the plan has to be split around it.</li></ul>
+<h2>Limits</h2>
+<ul><li>The timing assumes a constant 9 seconds per stop. In reality long turns take longer.</li><li>The field of view is from an example lens. Use the values of your own camera.</li><li>Coverage is geometric. How many pixels a small distant target occupies has to be calculated separately.</li></ul>
+<p>The open-source version of the scan code is <a href="https://github.com/mtalhaYAYLA/ptz-telemetry-standardizer" target="_blank" rel="noopener">on GitHub</a>. The modular stop calculation and the tilt correction in this article are improvements I propose on top of that version.</p>
+<h2>References</h2>
+<ol><li><a href="https://www.onvif.org/specs/srv/ptz/ONVIF-PTZ-Service-Spec.pdf" target="_blank" rel="noopener">ONVIF, PTZ Service Specification</a></li><li><a href="https://numpy.org/doc/stable/reference/generated/numpy.interp.html" target="_blank" rel="noopener">NumPy, numpy.interp</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/ptz_sim.py">ptz_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 5 dk okuma · PTZ · Termal</p>
+                <h1>PTZ kamerada tarama planı: Dairesel açılar ve üç kat kısa bir tur</h1>
+                <p class="article__lead">Açıları sıradan sayı gibi işlemek, tarama yönlerinin yarısını bozar. Dairesel aritmetik, görüş alanına göre adım ve bir turu 22,8 dakikadan 7,5 dakikaya indiren plan.</p>
+                <img class="article__cover" src="../img/articles/ptz-scan-planning.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Hareketli (PTZ) termal kameralar için yazdığım tarama kodunun ilk sürümünde açı sınırlarını <code>min</code> ve <code>max</code> ile alıyordum. Bütün başlangıç-bitiş çiftlerini denediğimde bunun %50'sinde yanlış yayı taradığı görülüyor. Yayı modüler aritmetikle tanımlamak hatayı kaldırıyor. Adımı görüş alanına ve kameranın eğimine göre seçmek ise aynı alanı 152 yerine 50 durakla, benzetimde boşluk bırakmadan kapatıyor.</p></div>
+<dl class="article__kpi"><div><dt>min/max ile yanlış taranan yönler</dt><dd>%50</dd></div><div><dt>durak sayısı</dt><dd>152 → 50</dd></div><div><dt>bir turun süresi</dt><dd>22,8 → 7,5 dk</dd></div></dl>
+<p>Hareketli bir termal kamera geniş bir alanı parça parça izler: bir açıya döner, durur, ölçer, sonrakine geçer. İşin tarama kısmı basit görünür. Başlangıç açısı, bitiş açısı, adım. İki <code>for</code> döngüsü.</p>
+<p>Bir kurulumda kameranın 338°'den başlayıp 0°'yi geçerek 49°'ye gitmesi gerekiyordu. Kamera ters yöne döndü ve istemediğimiz 289 derecelik yayı taramaya başladı.</p>
+<h2>Hata: Açı, sayı doğrusunda yaşamaz</h2>
+<p>İlk kod sınırları şöyle alıyordu:</p>
+<pre tabindex="0"><code>pan_min = min(start, end)   # 49
+pan_max = max(start, end)   # 338</code></pre>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 272" role="img" aria-label="338 dereceden 49 dereceye tarama" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="272" rx="8" fill="#160033"/><circle cx="180" cy="160" r="84" fill="none" stroke="#3b2c57" stroke-width="10"/><path d="M243.4 104.9A84 84 0 1 1 148.5 82.1" fill="none" stroke="#e0663a" stroke-width="10"/><text x="180.0" y="32.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">min / max</text><text x="180.0" y="155.0" font-size="24" text-anchor="middle" fill="#ffffff" font-weight="700">289°</text><text x="180.0" y="178.0" font-size="14" text-anchor="middle" fill="#c4bfd2">yanlış yay</text><text x="138.0" y="61.2" font-size="14" text-anchor="middle" fill="#ffffff">338°</text><text x="264.5" y="91.5" font-size="14" text-anchor="middle" fill="#ffffff">49°</text><circle cx="500" cy="160" r="84" fill="none" stroke="#3b2c57" stroke-width="10"/><path d="M468.5 82.1A84 84 0 0 1 563.4 104.9" fill="none" stroke="#009dc0" stroke-width="10"/><text x="500.0" y="32.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">(end − start) mod 360</text><text x="500.0" y="155.0" font-size="24" text-anchor="middle" fill="#ffffff" font-weight="700">71°</text><text x="500.0" y="178.0" font-size="14" text-anchor="middle" fill="#c4bfd2">istenen yay</text><text x="458.0" y="61.2" font-size="14" text-anchor="middle" fill="#ffffff">338°</text><text x="584.5" y="91.5" font-size="14" text-anchor="middle" fill="#ffffff">49°</text></svg></div><figcaption><strong>Şekil 1.</strong> Aynı iki sayı, iki farklı yay. min/max başlangıç ile bitişin hangisi olduğunu unutur.</figcaption></figure>
+<p><code>min</code> ve <code>max</code> sıralama bilgisini siler. 338'den 49'a gitmek ile 49'dan 338'e gitmek aynı şeye dönüşür. Bunu bütün tam sayı çiftleri için saydım: 0–359 arasındaki farklı çiftlerin <strong>%50'sinde</strong> taranan yay, istenen yayın tümleyeni oluyor. Hatanın sahaya kadar gelebilmesinin nedeni de bu: 54'ten 212'ye gibi bir testte her şey doğru çalışır.</p>
+<p>Aynı tuzak ortalama alırken de var. 350° ile 10°'nin aritmetik ortalaması 180° eder, yani tam ters yön. Dairesel ortalama için açıları birim vektöre çevirip toplamak gerekir.</p>
+<h2>İlk düzeltme ve bıraktığı pürüz</h2>
+<p>İlk düzeltmem durumu ikiye ayırıyordu: başlangıç bitişten büyükse önce 360'a kadar git, sonra 0'dan devam et. Yön doğru oldu. Ama listeye yakından bakınca:</p>
+<pre tabindex="0"><code>338, 348, 358, 0, 10, 20, 30, 40</code></pre>
+<p>358'den 0'a adım 10 değil 2 derece. Son nokta da 49 değil 40. Farklı yayları taradığımda, bu yöntemin rotaların %47'sinde en az bir eşit olmayan adım ürettiğini, bitişe de 9 dereceye kadar eksik kalabildiğini gördüm. Çalışan bir çözümdü, ama temiz değildi.</p>
+<h2>Temiz tanım: Yayı uzunluğuyla ifade et</h2>
+<p>Özel durumların hepsi tek bir satırla kayboluyor. Yayın uzunluğunu modüler olarak hesaplayın, eşit parçalara bölün, en son 360'a göre kalanını alın:</p>
+<pre tabindex="0"><code>import numpy as np
+
+def pan_stops(start, end, max_step):
+    &quot;&quot;&quot;start&#x27;tan end&#x27;e artan yönde, uçlar dahil, eşit aralıklı duraklar.&quot;&quot;&quot;
+    span = (end - start) % 360
+    n = int(np.ceil(span / max_step))
+    return (start + np.linspace(0, span, n + 1)) % 360
+
+pan_stops(338, 49, 10)
+# 338.0 346.9 355.8 4.6 13.5 22.4 31.2 40.1 49.0</code></pre>
+<p>Adım artık "tam 10" değil, "en fazla 10". Uçlar her zaman dahil, sıfır geçişi özel bir durum değil. Tek bir istisna kalıyor: <code>start == end</code> bu tanımda sabit nokta demek. Tam tur istiyorsanız onu ayrıca belirtin.</p>
+<h2>Adım kaç derece olmalı?</h2>
+<p>10 derece alışkanlıkla seçilmiş bir sayıydı. Doğru soru, kameranın bir durakta ne kadar yer gördüğü. Yatay görüş açısı <code>HFOV</code>, istenen bindirme oranı <code>b</code> ise:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>adım</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mtext>HFOV</mtext></mrow><mrow><mo>·</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>b</mi></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow></math></div>
+<p>Bir ayrıntı daha var. Kamera yukarı ya da aşağı baktıkça aynı görüş alanı daha geniş bir pan aralığını kapsar; meridyenlerin kutba doğru yaklaşması gibi. <code>|tilt|</code> eğiminde en dar satır ufka yakın olan kenardır:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mi>e</mi></mrow><mrow><mo>=</mo></mrow><mrow><mi>max</mi><mspace width=".15em"/></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>0</mn></mrow><mrow><mo>,</mo></mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mtext>tilt</mtext></mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mo>−</mo></mrow><mrow><mtext>VFOV</mtext></mrow><mrow><mo>/</mo></mrow><mrow><mn>2</mn></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow></math><math display="block"><mrow><mrow><mtext>adım</mtext></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mtext>tilt</mtext></mrow><mrow><mo stretchy="false">)</mo></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mtext>HFOV</mtext></mrow><mrow><mo>·</mo></mrow><mrow><mo stretchy="false">(</mo></mrow><mrow><mn>1</mn></mrow><mrow><mo>−</mo></mrow><mrow><mi>b</mi></mrow><mrow><mo stretchy="false">)</mo></mrow></mrow><mrow><mrow><mi>cos</mi><mspace width=".15em"/></mrow><mrow><mi>e</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<h2>Sonuç: Bir tur ne kadar sürüyor?</h2>
+<p>180° pan ve 5°–75° tilt aralığını karşılaştırdım. Görüş alanı 24° × 18°, bindirme %15. Her durakta hareket ve bekleme toplam 9 saniye.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 194" role="img" aria-label="Tur süresi" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="194" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Bir turun süresi (dakika)</text><text x="24.0" y="74.0" font-size="15" text-anchor="start" fill="#c4bfd2">Sabit 10° × 10°</text><path d="M190 58h392.5q4 0 4 4v12q0 4 -4 4h-392.5z" fill="#e0663a"><title></title></path><text x="596.5" y="74.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">22,8</text><text x="24.0" y="116.0" font-size="15" text-anchor="start" fill="#c4bfd2">Görüş alanına göre</text><path d="M190 100h152.5q4 0 4 4v12q0 4 -4 4h-152.5z" fill="#009dc0"><title></title></path><text x="356.5" y="116.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">9,0</text><text x="24.0" y="158.0" font-size="15" text-anchor="start" fill="#c4bfd2">+ eğim düzeltmesi</text><path d="M190 142h126.4q4 0 4 4v12q0 4 -4 4h-126.4z" fill="#009dc0"><title></title></path><text x="330.4" y="158.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">7,5</text></svg></div><figcaption><strong>Şekil 2.</strong> Aynı alan, üç tarama planı. Üçü de benzetimde alanın tamamını kapatıyor.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Plan</th><th scope="col">Durak</th><th scope="col">Tur süresi</th><th scope="col">Kapsama</th></tr></thead><tbody><tr><td>Sabit 10° × 10°</td><td>152</td><td>22,8 dk</td><td>%100</td></tr><tr><td>Görüş alanına göre</td><td>60</td><td>9,0 dk</td><td>%100</td></tr><tr><td>Görüş alanı + eğim düzeltmesi</td><td>50</td><td>7,5 dk</td><td>%100</td></tr></tbody></table></div>
+<p>Kapsamayı formülden kabul etmedim. Alanı yarım derecelik bir ızgaraya bölüp her noktayı her duraktaki kameranın görüntü düzlemine izdüşürdüm ve en az bir karede yer alıp almadığına baktım.</p>
+<p>Bu fark bir konfor meselesi değil. Tek kameralı bir kurulumda tur süresi, <strong>bir ısınmanın en kötü durumda ne kadar süre görülmeden kalabileceğidir.</strong> 22,8 dakika ile 7,5 dakika arasındaki fark, erken uyarı ile geç uyarı arasındaki fark olabilir.</p>
+<h2>Hata vermeyen ikinci hata: Eğim neredeyse hep 90° okunuyor</h2>
+<p>Tarama düzelse bile kameranın nerede olduğunu yanlış okuyorsanız plan işe yaramaz. Aynı projede eğim değeri kamera nereye bakarsa baksın 90° görünüyordu. Tek istisna aralığın uç noktasıydı, orada da ters değer geliyordu. Sorumlu satır makul görünüyor:</p>
+<pre tabindex="0"><code>np.interp(y, [1.0, -1.0], [-5, 90])     # hatalı: ilk liste azalıyor
+np.interp(y, [-1.0, 1.0], [90, -5])     # doğru: ilk liste artıyor</code></pre>
+<p>NumPy belgeleri <code>np.interp</code> için ilk listenin artan sırada olmasını şart koşar, ama uymayan çağrıda hata vermez [2]. Sonuç şöyle:</p>
+<div class="article__table"><table><thead><tr><th scope="col">ONVIF y</th><th scope="col">Azalan listeyle</th><th scope="col">Doğru değer</th></tr></thead><tbody><tr><td>−1</td><td>−5°</td><td>90°</td></tr><tr><td>−0,5</td><td>90°</td><td>66,25°</td></tr><tr><td>0</td><td>90°</td><td>42,5°</td></tr><tr><td>0,5</td><td>90°</td><td>18,75°</td></tr><tr><td>1</td><td>90°</td><td>−5°</td></tr></tbody></table></div>
+<p>90° geçerli bir eğim olduğu için kimse şüphelenmez. Bunu yakalayan şey gidiş-dönüş testidir: bir açı komutu verin, konumu geri okuyun, aynı sayıyı bekleyin. Düzeltmeyi, okurken unutulan 180° montaj açısıyla birlikte <a href="https://github.com/mtalhaYAYLA/ptz-telemetry-standardizer/commit/49552ad" target="_blank" rel="noopener">bu commit'te</a> yaptım.</p>
+<h2>Sahada unutulmaması gerekenler</h2>
+<ul><li><strong>Konumu varsaymayın, okuyun.</strong> Komut göndermek kameranın oraya vardığı anlamına gelmez. ONVIF <code>GetStatus</code> ile konumu doğrulayıp ölçümü ondan sonra alın [1].</li><li><strong>Birim dönüşümünü iki yönde test edin.</strong> ONVIF konumu çoğu kamerada −1 ile 1 arasında verir. Dereceye çevirip geri çevirdiğinizde aynı sayıya dönmelisiniz.</li><li><strong>Montaj açısını tek yerde tutun.</strong> Okurken eklenen 180°, yazarken unutulursa kamera tam ters yöne bakar.</li><li><strong>Açı farkını doğru alın.</strong> "Vardı mı?" kontrolünde <code>abs(a - b)</code> yerine <code>abs((a - b + 180) % 360 - 180)</code> kullanın. Yoksa 359,8° ile 0,1° arasında 359,7 derecelik fark görürsünüz.</li><li><strong>Kabloyu kontrol edin.</strong> Bazı kameralar sürekli dönemez. Mekanik sınır, istediğiniz yayın içinden geçiyorsa plan ona göre bölünmeli.</li></ul>
+<h2>Sınırlar</h2>
+<ul><li>Süre hesabı her durak için sabit 9 saniye varsayar. Gerçekte uzun dönüşler daha uzun sürer.</li><li>Görüş alanı örnek bir lensten. Kendi kameranızın değerlerini kullanın.</li><li>Kapsama geometriktir. Uzaktaki küçük bir hedefin kaç piksel ettiği ayrıca hesaplanmalı.</li></ul>
+<p>Tarama kodunun açık kaynaklı sürümü <a href="https://github.com/mtalhaYAYLA/ptz-telemetry-standardizer" target="_blank" rel="noopener">GitHub'da</a>. Bu yazıdaki modüler durak hesabı ve eğim düzeltmesi, o sürümün üzerine önerdiğim iyileştirmeler.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://www.onvif.org/specs/srv/ptz/ONVIF-PTZ-Service-Spec.pdf" target="_blank" rel="noopener">ONVIF, PTZ Service Specification</a></li><li><a href="https://numpy.org/doc/stable/reference/generated/numpy.interp.html" target="_blank" rel="noopener">NumPy, numpy.interp</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/ptz_sim.py">ptz_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="frame-saving-queue.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Saving frames without stalling a video pipeline: how long should the queue be?</span><span class="l-tr " lang="tr">Video hattını durdurmadan kare kaydetmek: Kuyruk ne kadar uzun olmalı?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

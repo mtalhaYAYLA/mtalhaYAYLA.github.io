@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="When you type printf … | wc -l, the shell opens two processes and puts a pipe between them. We do the same in 50 lines of C, and cause on purpose the bug that makes a program wait forever.">
+    <title data-en="What does the | in a shell do? fork, pipe and dup2 in C — Muhammed Talha Yayla" data-tr="Kabukta | işareti ne yapar? C ile fork, pipe ve dup2 — Muhammed Talha Yayla">What does the | in a shell do? fork, pipe and dup2 in C — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/fork-pipe-dup2.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/fork-pipe-dup2.html">
+    <meta property="og:title" content="What does the | in a shell do? fork, pipe and dup2 in C">
+    <meta property="og:description" content="When you type printf … | wc -l, the shell opens two processes and puts a pipe between them. We do the same in 50 lines of C, and cause on purpose the bug that makes a program wait forever.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/fork-pipe-dup2.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "What does the | in a shell do? fork, pipe and dup2 in C", "alternativeHeadline": "Kabukta | işareti ne yapar? C ile fork, pipe ve dup2", "description": "When you type printf … | wc -l, the shell opens two processes and puts a pipe between them. We do the same in 50 lines of C, and cause on purpose the bug that makes a program wait forever.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/fork-pipe-dup2.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/fork-pipe-dup2.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · C · Unix</p>
+                <h1>What does the | in a shell do? fork, pipe and dup2 in C</h1>
+                <p class="article__lead">When you type printf … | wc -l, the shell opens two processes and puts a pipe between them. We do the same in 50 lines of C, and cause on purpose the bug that makes a program wait forever.</p>
+                <img class="article__cover" src="../img/articles/fork-pipe-dup2.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> You will build what a shell does for a pipe out of four system calls. Pipes in MiniShell, the shell we wrote as a team at 42, rest on the same four calls.</p></div>
+<h2>Four calls</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Call</th><th scope="col">What it does</th></tr></thead><tbody><tr><td><code>pipe(fd)</code></td><td>Opens a buffer in the kernel. What is written to <code>fd[1]</code> is read from <code>fd[0]</code></td></tr><tr><td><code>fork()</code></td><td>Copies the process. Returns 0 in the child and the child's number in the parent</td></tr><tr><td><code>dup2(a, b)</code></td><td>Makes number <code>b</code> point to where <code>a</code> points</td></tr><tr><td><code>execvp(name, argv)</code></td><td>Turns the process into another program. Does not return on success</td></tr></tbody></table></div>
+<p>In every process 0 is input, 1 is output and 2 is error. Programs do not know where those numbers lead. That is the shell's whole trick: it connects number 0 to the pipe without touching the <code>wc</code> program.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" role="img" aria-label="Pipe and processes" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="230" rx="8" fill="#160033"/><rect x="24" y="110" width="170" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="109.0" y="142.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">printf</text><text x="109.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1 → fd[1]</text><rect x="486" y="110" width="170" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="571.0" y="142.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">wc -l</text><text x="571.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0 ← fd[0]</text><rect x="250" y="122" width="180" height="46" rx="23" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="340.0" y="151.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">pipe · 64 KB</text><path d="M194 145L248 145" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="248,145 239.0,140.7 239.0,149.3" fill="#c4bfd2"/><path d="M430 145L484 145" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="484,145 475.0,140.7 475.0,149.3" fill="#c4bfd2"/><rect x="235" y="14" width="210" height="56" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="340.0" y="47.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">shell (parent)</text><path d="M290 70L270 120M390 70L410 120" stroke="#e0663a" stroke-width="2" stroke-dasharray="6 5"/><text x="340.0" y="206.0" font-size="15" text-anchor="middle" fill="#c4bfd2">if the parent keeps these ends open, wc never ends</text></svg></div><figcaption><strong>Figure 1.</strong> The writer connects its 1 to the pipe, the reader its 0. The parent closes both ends.</figcaption></figure>
+<h2>The program</h2>
+<pre tabindex="0"><code>#include &lt;stdio.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+static pid_t start(char *const argv[], int in, int out, int other)
+{
+    pid_t pid = fork();
+    if (pid == 0) {                             /* child */
+        if (in != 0)  { dup2(in, 0);  close(in); }
+        if (out != 1) { dup2(out, 1); close(out); }
+        if (other &gt;= 0) close(other);           /* the end it does not use */
+        execvp(argv[0], argv);
+        perror(argv[0]);                        /* only reached if exec failed */
+        _exit(127);
+    }
+    return pid;
+}
+
+int main(void)
+{
+    char *left[]  = {&quot;printf&quot;, &quot;b\\na\\nc\\n&quot;, NULL};
+    char *right[] = {&quot;wc&quot;, &quot;-l&quot;, NULL};
+    int fd[2], status;
+
+    if (pipe(fd) &lt; 0) { perror(&quot;pipe&quot;); return 1; }
+    pid_t a = start(left, 0, fd[1], fd[0]);
+    pid_t b = start(right, fd[0], 1, fd[1]);
+    close(fd[0]);
+    close(fd[1]);                               /* without this line wc never ends */
+    waitpid(a, &amp;status, 0);
+    waitpid(b, &amp;status, 0);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}</code></pre>
+<pre tabindex="0"><code>gcc -Wall -Wextra -o pipes pipes.c &amp;&amp; ./pipes</code></pre>
+<p>It prints <code>3</code>, the same as <code>printf &#x27;b\na\nc\n&#x27; | wc -l</code>.</p>
+<h2>Make the mistake on purpose</h2>
+<p>Delete the line <code>close(fd[1])</code> and compile again. The program now <strong>never ends.</strong></p>
+<p><code>wc</code> waits for the end of its input. For a pipe, the "end" does not mean that it is empty; it means that <strong>every writing end is closed.</strong> The parent never writes, but because it keeps the end open the kernel says "it might", and <code>wc</code> waits. The same happens when the writing end stays open in the reading child: <code>wc</code> waits for itself.</p>
+<p>To find the end that was left open, in another terminal:</p>
+<pre tabindex="0"><code>ls -l /proc/$(pgrep -n wc)/fd</code></pre>
+<p>Count the <code>pipe:[...]</code> lines. In <code>wc</code>, only number 0 should lead to a pipe.</p>
+<h2>Two more traps</h2>
+<p><strong>Waiting in between.</strong> If you start the first process, <code>waitpid</code> for it and only then start the second, it works for small output. The pipe buffer on Linux is 64 KB (I measured 65,536 bytes). When the first process writes more than that, the buffer fills up and, with nobody reading, it waits too. Start them all first, then wait.</p>
+<p><strong>The exit code of the shell.</strong> For <code>a | b</code> the shell returns the code of <strong>the last one</strong> by default. <code>wrong_command | wc -l</code> counts as success. That is why scripts contain <code>set -o pipefail</code>.</p>
+<h2>Why does it still matter?</h2>
+<p>The same logic is everywhere today. Run <code>ffmpeg</code> from Python with <code>subprocess</code> and do not read its output, and <code>ffmpeg</code> freezes after 64 KB. A shell process in between is also the reason why a signal does not reach a program in a container; the details are in the <a href="../articles/docker-sigterm-pid1.html">SIGTERM article</a>.</p>
+<h2>Exercise</h2>
+<p>Extend the program to three commands: <code>printf … | sort | head -1</code>. You need two pipes and three children. Count on paper first how many ends the parent must close. (Four.)</p>
+<h2>References</h2>
+<ol><li><a href="https://man7.org/linux/man-pages/man7/pipe.7.html" target="_blank" rel="noopener">Linux man-pages, pipe(7)</a></li><li><a href="https://man7.org/linux/man-pages/man2/dup.2.html" target="_blank" rel="noopener">Linux man-pages, dup2(2)</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · C · Unix</p>
+                <h1>Kabukta | işareti ne yapar? C ile fork, pipe ve dup2</h1>
+                <p class="article__lead">printf … | wc -l yazdığınızda kabuk iki süreç açar ve aralarına bir boru koyar. Aynısını 50 satır C ile yapıyoruz ve programı sonsuza kadar bekleten hatayı bilerek üretiyoruz.</p>
+                <img class="article__cover" src="../img/articles/fork-pipe-dup2.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Bir kabuğun boru işaretini nasıl çalıştırdığını dört sistem çağrısıyla kuracaksınız. 42'de ekip olarak yazdığımız kabuğun (MiniShell) boru desteği de bu dört çağrıya dayanır.</p></div>
+<h2>Dört çağrı</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Çağrı</th><th scope="col">Ne yapar?</th></tr></thead><tbody><tr><td><code>pipe(fd)</code></td><td>Çekirdekte bir tampon açar. <code>fd[1]</code>e yazılan <code>fd[0]</code>dan okunur</td></tr><tr><td><code>fork()</code></td><td>Süreci kopyalar. Çocukta 0, ebeveynde çocuğun numarasını döndürür</td></tr><tr><td><code>dup2(a, b)</code></td><td><code>b</code> numarasını <code>a</code>nın gösterdiği yere bağlar</td></tr><tr><td><code>execvp(ad, argv)</code></td><td>Süreci başka bir programa dönüştürür. Başarılıysa geri dönmez</td></tr></tbody></table></div>
+<p>Her süreçte 0 giriş, 1 çıkış, 2 hatadır. Programlar bu numaraların nereye bağlı olduğunu bilmez. Kabuğun bütün numarası buradadır: <code>wc</code> programına dokunmadan 0 numarasını boruya bağlar.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 230" role="img" aria-label="Boru ve süreçler" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="230" rx="8" fill="#160033"/><rect x="24" y="110" width="170" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="109.0" y="142.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">printf</text><text x="109.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1 → fd[1]</text><rect x="486" y="110" width="170" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="571.0" y="142.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">wc -l</text><text x="571.0" y="162.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0 ← fd[0]</text><rect x="250" y="122" width="180" height="46" rx="23" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="340.0" y="151.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">pipe · 64 KB</text><path d="M194 145L248 145" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="248,145 239.0,140.7 239.0,149.3" fill="#c4bfd2"/><path d="M430 145L484 145" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="484,145 475.0,140.7 475.0,149.3" fill="#c4bfd2"/><rect x="235" y="14" width="210" height="56" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="340.0" y="47.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">kabuk (ebeveyn)</text><path d="M290 70L270 120M390 70L410 120" stroke="#e0663a" stroke-width="2" stroke-dasharray="6 5"/><text x="340.0" y="206.0" font-size="15" text-anchor="middle" fill="#c4bfd2">ebeveyn bu iki ucu kapatmazsa wc hiç bitmez</text></svg></div><figcaption><strong>Şekil 1.</strong> Yazan süreç 1'i, okuyan süreç 0'ı boruya bağlar. Ebeveyn iki ucu da kapatır.</figcaption></figure>
+<h2>Program</h2>
+<pre tabindex="0"><code>#include &lt;stdio.h&gt;
+#include &lt;sys/wait.h&gt;
+#include &lt;unistd.h&gt;
+
+static pid_t start(char *const argv[], int in, int out, int other)
+{
+    pid_t pid = fork();
+    if (pid == 0) {                             /* çocuk */
+        if (in != 0)  { dup2(in, 0);  close(in); }
+        if (out != 1) { dup2(out, 1); close(out); }
+        if (other &gt;= 0) close(other);           /* kullanmadığı uç */
+        execvp(argv[0], argv);
+        perror(argv[0]);                        /* buraya gelindiyse exec başarısız */
+        _exit(127);
+    }
+    return pid;
+}
+
+int main(void)
+{
+    char *left[]  = {&quot;printf&quot;, &quot;b\\na\\nc\\n&quot;, NULL};
+    char *right[] = {&quot;wc&quot;, &quot;-l&quot;, NULL};
+    int fd[2], status;
+
+    if (pipe(fd) &lt; 0) { perror(&quot;pipe&quot;); return 1; }
+    pid_t a = start(left, 0, fd[1], fd[0]);
+    pid_t b = start(right, fd[0], 1, fd[1]);
+    close(fd[0]);
+    close(fd[1]);                               /* bu satır olmazsa wc bitmez */
+    waitpid(a, &amp;status, 0);
+    waitpid(b, &amp;status, 0);
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}</code></pre>
+<pre tabindex="0"><code>gcc -Wall -Wextra -o boru boru.c &amp;&amp; ./boru</code></pre>
+<p>Ekrana <code>3</code> yazar. <code>printf &#x27;b\na\nc\n&#x27; | wc -l</code> ile aynı sonuç.</p>
+<h2>Hatayı bilerek yapın</h2>
+<p><code>close(fd[1])</code> satırını silin ve yeniden derleyin. Program artık <strong>bitmez.</strong></p>
+<p><code>wc</code> girişin sonunu bekler. Boruda "son", boş kalması değildir; <strong>yazan uçların hepsinin kapanmasıdır.</strong> Ebeveyn hiç yazmasa da ucu açık tuttuğu için çekirdek "belki yazar" der ve <code>wc</code> bekler. Aynı şey, okuyan çocukta yazma ucu açık kalırsa da olur: <code>wc</code> kendi kendini bekler.</p>
+<p>Açık kalan ucu bulmak için başka bir terminalde:</p>
+<pre tabindex="0"><code>ls -l /proc/$(pgrep -n wc)/fd</code></pre>
+<p><code>pipe:[...]</code> satırlarını sayın. <code>wc</code>de yalnızca 0 numara boruya bağlı olmalı.</p>
+<h2>İki tuzak daha</h2>
+<p><strong>Beklemeyi araya koymak.</strong> Birinci süreci başlatıp <code>waitpid</code> ile bekler, ikinciyi sonra başlatırsanız küçük çıktıda çalışır. Linux'ta borunun tamponu 64 KB'tır (ölçtüm: 65 536 bayt). Birinci süreç daha fazlasını yazınca tampon dolar ve okuyan olmadığı için o da bekler. Önce hepsini başlatın, sonra bekleyin.</p>
+<p><strong>Kabuğun çıkış kodu.</strong> <code>a | b</code> için kabuk varsayılan olarak <strong>sonuncunun</strong> kodunu döndürür. <code>yanlis_komut | wc -l</code> başarılı sayılır. Betiklerde <code>set -o pipefail</code> bu yüzden yazılır.</p>
+<h2>Neden hâlâ önemli?</h2>
+<p>Aynı mantık bugün de her yerde. Python'da <code>subprocess</code> ile <code>ffmpeg</code> çalıştırıp çıktısını okumazsanız, 64 KB'tan sonra <code>ffmpeg</code> donar. Konteynerde sinyalin programa ulaşmamasının nedeni de araya giren kabuk sürecidir; ayrıntısı <a href="../articles/docker-sigterm-pid1.html">SIGTERM yazısında</a>.</p>
+<h2>Alıştırma</h2>
+<p>Programı üç komutla çalışacak şekilde genişletin: <code>printf … | sort | head -1</code>. İki boru, üç çocuk gerekir. Ebeveynin kaç ucu kapatması gerektiğini önce kâğıtta sayın. (Dört.)</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://man7.org/linux/man-pages/man7/pipe.7.html" target="_blank" rel="noopener">Linux man-pages, pipe(7)</a></li><li><a href="https://man7.org/linux/man-pages/man2/dup.2.html" target="_blank" rel="noopener">Linux man-pages, dup2(2)</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-1-camera-to-event.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 1: From camera to event, what does DeepStream do?</span><span class="l-tr " lang="tr">SchoolStream 1: Kameradan olaya, DeepStream ne yapar?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

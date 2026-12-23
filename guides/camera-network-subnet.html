@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="What /24 means, why two devices on the same cable cannot talk, and how many cameras fit. With a calculator and a sample camera network plan.">
+    <title data-en="IP and subnet maths for a camera network — Muhammed Talha Yayla" data-tr="Kamera ağı kurarken IP ve alt ağ hesabı — Muhammed Talha Yayla">IP and subnet maths for a camera network — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/camera-network-subnet.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/camera-network-subnet.html">
+    <meta property="og:title" content="IP and subnet maths for a camera network">
+    <meta property="og:description" content="What /24 means, why two devices on the same cable cannot talk, and how many cameras fit. With a calculator and a sample camera network plan.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/camera-network-subnet.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "IP and subnet maths for a camera network", "alternativeHeadline": "Kamera ağı kurarken IP ve alt ağ hesabı", "description": "What /24 means, why two devices on the same cable cannot talk, and how many cameras fit. With a calculator and a sample camera network plan.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/camera-network-subnet.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/camera-network-subnet.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 3 min read · Network · CCNA 1</p>
+                <h1>IP and subnet maths for a camera network</h1>
+                <p class="article__lead">What /24 means, why two devices on the same cable cannot talk, and how many cameras fit. With a calculator and a sample camera network plan.</p>
+                <img class="article__cover" src="../img/articles/camera-network-subnet.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this guide.</strong> When a camera does not answer ping, the first place to look is the address maths, not the video software. I learned these basics in Cisco's CCNA 1 course (Introduction to Networks) and in the NetPractice project at 42, and used them while installing cameras.</p></div>
+<h2>An IP address has two parts</h2>
+<p>In <code>192.168.10.77/26</code>, the <code>/26</code> says that the first 26 bits show the <strong>network</strong> and the other 6 bits show the <strong>device</strong>. It is like a postal address: the first part is the street, the second is the door number.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 196" role="img" aria-label="Subnet bits" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="196" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="18" text-anchor="start" fill="#ffffff" font-weight="700">192.168.10.77 /26</text><text x="656.0" y="34.0" font-size="16" text-anchor="end" fill="#c4bfd2">77 = 01001101</text><rect x="24" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2.5"/><text x="60.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="60.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">128</text><rect x="104" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2.5"/><text x="140.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="140.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">64</text><rect x="184" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="220.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="220.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">32</text><rect x="264" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="300.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="300.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">16</text><rect x="344" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="380.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="380.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">8</text><rect x="424" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="460.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="460.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4</text><rect x="504" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="540.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="540.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><rect x="584" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="620.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="620.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><path d="M24 150H176M184 150H656" stroke-width="4" stroke="#c4bfd2"/><path d="M24 150H176" stroke-width="4" stroke="#009dc0"/><path d="M184 150H656" stroke-width="4" stroke="#e0663a"/><text x="100.0" y="178.0" font-size="16" text-anchor="middle" fill="#ffffff">network: 64</text><text x="420.0" y="178.0" font-size="16" text-anchor="middle" fill="#ffffff">device: 13 (8 + 4 + 1)</text></svg></div><figcaption><strong>Figure 1.</strong> The bits of the last octet. The first two belong to the network, six to the device.</figcaption></figure>
+<ul><li>6 bits can write 64 addresses.</li><li>The first is <strong>the network's own address</strong> (<code>.64</code>) and the last is the <strong>broadcast address</strong> that calls everyone (<code>.127</code>).</li><li>62 addresses are left for devices: <code>.65</code> to <code>.126</code>.</li></ul>
+<h2>Try your own address</h2>
+<form class="calc" data-calc="ip" onsubmit="return false"><div class="calc__in"><label>IP address<input type="text" name="a" value="192.168.10.77" autocomplete="off"></label><label>Prefix ( / )<input type="number" min="0" step="any" name="p" value="26" autocomplete="off"></label><label>Device to talk to<input type="text" name="b" value="192.168.10.140" autocomplete="off"></label></div><dl class="calc__out" aria-live="polite"><div><dt>Network</dt><dd data-out="net">–</dd></div><div><dt>First device</dt><dd data-out="first">–</dd></div><div><dt>Last device</dt><dd data-out="last">–</dd></div><div><dt>Broadcast</dt><dd data-out="bc">–</dd></div><div><dt>Devices</dt><dd data-out="n">–</dd></div><div><dt>Mask</dt><dd data-out="mask">–</dd></div></dl><p class="calc__note" data-out="note"></p></form>
+<h2>The golden rule</h2>
+<p>Two devices talk directly <strong>if their network parts are the same</strong>. If not, a router must sit between them. Having plugged in the cable does not change this.</p>
+<p>The case I see most often: a new camera arrives with the factory address <code>192.168.1.x</code> while the computer is on <code>192.168.10.x</code>. The cable is fine, the light is on, there is no ping. The fix is to give the computer a temporary second address and then change the camera's address:</p>
+<pre tabindex="0"><code>sudo ip addr add 192.168.1.10/24 dev eth1</code></pre>
+<p>Write the name of your own network card instead of <code>eth1</code>; <code>ip -br addr</code> lists the names. This address disappears on restart, which is what we want here.</p>
+<h2>The mask must match at both ends</h2>
+<p>If one end is <code>/24</code> and the other <code>/25</code>, the fault looks one-way. A computer at <code>192.168.10.20/24</code> thinks <code>192.168.10.200</code> is on the same network and sends directly. The other side, <code>192.168.10.200/25</code>, sees 20 on a different network and sends its reply to the router. If you say "packets go out and nothing comes back", check the mask at both ends.</p>
+<h2>A plan for 40 cameras</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Network</th><th scope="col">Who</th><th scope="col">Usable</th></tr></thead><tbody><tr><td><code>10.20.1.0/26</code></td><td>Cameras</td><td>62</td></tr><tr><td><code>10.20.1.64/28</code></td><td>Servers, recorder</td><td>14</td></tr><tr><td><code>10.20.1.80/28</code></td><td>PLCs and operator screens</td><td>14</td></tr></tbody></table></div>
+<ul><li>I chose <code>/26</code> for 40 cameras because <code>/27</code> only holds 30 devices.</li><li>Cameras sit on their own network. Video traffic does not burden the PLC and nobody reaches a camera directly from the office.</li><li>Give cameras fixed addresses and write them on the housing. A camera whose address changes by itself looks "disconnected" in the software.</li></ul>
+<div class="article__abstract"><p><strong>Do not open it to the internet.</strong> If you need to see a camera from outside, use a VPN instead of opening a port. A camera on the internet with its factory password is found quickly.</p></div>
+<h2>No ping? In this order</h2>
+<ol><li><code>ip -br link</code>: is the card <code>UP</code>? If not, it is the cable or the switch.</li><li><code>ip -br addr</code>: does the card have an address on the right network?</li><li><code>ping -c 3 CAMERA_IP</code></li><li><code>ip neigh</code>: <code>FAILED</code> means nothing answered at all; <code>REACHABLE</code> without ping means the device may block ping.</li><li>If ping works but there is no video, the network is no longer the problem: check the user name, port or stream address.</li></ol>
+<h2>Exercise</h2>
+<ol><li>Which network is <code>172.16.5.200/27</code> on? What is the last device address?</li><li>Do <code>10.0.0.62/26</code> and <code>10.0.0.65/26</code> talk directly?</li><li>What is the smallest subnet for 100 cameras?</li></ol>
+<p>Answers: 1) <code>172.16.5.192</code>, last device <code>.222</code>. 2) No, 62 is on the first network and 65 on the second. 3) <code>/25</code>, which holds 126 devices.</p>
+<h2>References</h2>
+<ol><li><a href="https://www.rfc-editor.org/rfc/rfc4632" target="_blank" rel="noopener">RFC 4632, classless addressing (CIDR)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918" target="_blank" rel="noopener">RFC 1918, private address ranges</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 2 dk okuma · Ağ · CCNA 1</p>
+                <h1>Kamera ağı kurarken IP ve alt ağ hesabı</h1>
+                <p class="article__lead">/24 ne demek, iki cihaz neden aynı kablodayken konuşamaz, kaç kamera sığar? Hesap makinesi ve kamera ağı planıyla birlikte.</p>
+                <img class="article__cover" src="../img/articles/camera-network-subnet.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu rehberde.</strong> Kameraya ping gitmiyorsa ilk bakılacak yer görüntü yazılımı değil adres hesabıdır. Buradaki temeli Cisco'nun CCNA 1 (Introduction to Networks) eğitiminde ve 42'nin NetPractice projesinde aldım, sahada kamera kurarken kullandım.</p></div>
+<h2>Bir IP adresi iki parçadır</h2>
+<p><code>192.168.10.77/26</code> adresinde <code>/26</code>, baştaki 26 bitin <strong>ağı</strong>, kalan 6 bitin <strong>cihazı</strong> gösterdiğini söyler. Posta adresi gibidir: ilk parça sokak, ikinci parça kapı numarası.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 196" role="img" aria-label="Alt ağ bitleri" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="196" rx="8" fill="#160033"/><text x="24.0" y="34.0" font-size="18" text-anchor="start" fill="#ffffff" font-weight="700">192.168.10.77 /26</text><text x="656.0" y="34.0" font-size="16" text-anchor="end" fill="#c4bfd2">77 = 01001101</text><rect x="24" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2.5"/><text x="60.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="60.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">128</text><rect x="104" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2.5"/><text x="140.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="140.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">64</text><rect x="184" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="220.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="220.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">32</text><rect x="264" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="300.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="300.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">16</text><rect x="344" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="380.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="380.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">8</text><rect x="424" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="460.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="460.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">4</text><rect x="504" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="540.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">0</text><text x="540.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2</text><rect x="584" y="56" width="72" height="60" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2.5"/><text x="620.0" y="95.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1</text><text x="620.0" y="136.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1</text><path d="M24 150H176M184 150H656" stroke-width="4" stroke="#c4bfd2"/><path d="M24 150H176" stroke-width="4" stroke="#009dc0"/><path d="M184 150H656" stroke-width="4" stroke="#e0663a"/><text x="100.0" y="178.0" font-size="16" text-anchor="middle" fill="#ffffff">ağ: 64</text><text x="420.0" y="178.0" font-size="16" text-anchor="middle" fill="#ffffff">cihaz: 13 (8 + 4 + 1)</text></svg></div><figcaption><strong>Şekil 1.</strong> Son sekizlinin bitleri. İlk ikisi ağa, altısı cihaza ait.</figcaption></figure>
+<ul><li>6 bit ile 64 adres yazılır.</li><li>İlki <strong>ağın kendi adresidir</strong> (<code>.64</code>), sonuncusu herkese seslenen <strong>yayın adresidir</strong> (<code>.127</code>).</li><li>Cihazlara 62 adres kalır: <code>.65</code> ile <code>.126</code> arası.</li></ul>
+<h2>Kendi adresinizi deneyin</h2>
+<form class="calc" data-calc="ip" onsubmit="return false"><div class="calc__in"><label>IP adresi<input type="text" name="a" value="192.168.10.77" autocomplete="off"></label><label>Ön ek ( / )<input type="number" min="0" step="any" name="p" value="26" autocomplete="off"></label><label>Konuşacağı cihaz<input type="text" name="b" value="192.168.10.140" autocomplete="off"></label></div><dl class="calc__out" aria-live="polite"><div><dt>Ağ</dt><dd data-out="net">–</dd></div><div><dt>İlk cihaz</dt><dd data-out="first">–</dd></div><div><dt>Son cihaz</dt><dd data-out="last">–</dd></div><div><dt>Yayın adresi</dt><dd data-out="bc">–</dd></div><div><dt>Cihaz sayısı</dt><dd data-out="n">–</dd></div><div><dt>Maske</dt><dd data-out="mask">–</dd></div></dl><p class="calc__note" data-out="note"></p></form>
+<h2>Altın kural</h2>
+<p>İki cihaz, <strong>ağ parçaları aynıysa</strong> doğrudan konuşur. Değilse araya bir yönlendirici (router) girmelidir. Kabloyu takmış olmanız bunu değiştirmez.</p>
+<p>Sahada en sık gördüğüm durum: yeni kamera fabrika ayarıyla <code>192.168.1.x</code> adresinde gelir, bilgisayar <code>192.168.10.x</code> ağındadır. Kablo sağlam, ışık yanıyor, ping yok. Çözüm bilgisayara geçici olarak ikinci bir adres vermek ve kameranın adresini değiştirmektir:</p>
+<pre tabindex="0"><code>sudo ip addr add 192.168.1.10/24 dev eth1</code></pre>
+<p><code>eth1</code> yerine kendi ağ kartınızın adını yazın; adları <code>ip -br addr</code> gösterir. Bu adres bilgisayar yeniden başlayınca silinir, burada istediğimiz de budur.</p>
+<h2>Maske iki uçta aynı olmalı</h2>
+<p>Bir ucu <code>/24</code>, diğerini <code>/25</code> yaparsanız arıza tek yönlü görünür. <code>192.168.10.20/24</code> olan bilgisayar, <code>192.168.10.200</code> adresini aynı ağda sanır ve doğrudan yollar. Karşıdaki <code>192.168.10.200/25</code> ise 20'yi başka ağda görür, yanıtı yönlendiriciye gönderir. "Paket gidiyor, yanıt yok" diyorsanız iki uçtaki maskeye bakın.</p>
+<h2>40 kameralık bir plan</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Ağ</th><th scope="col">Kim</th><th scope="col">Kullanılabilir</th></tr></thead><tbody><tr><td><code>10.20.1.0/26</code></td><td>Kameralar</td><td>62</td></tr><tr><td><code>10.20.1.64/28</code></td><td>Sunucular, kayıt cihazı</td><td>14</td></tr><tr><td><code>10.20.1.80/28</code></td><td>PLC ve operatör ekranları</td><td>14</td></tr></tbody></table></div>
+<ul><li>40 kamera için <code>/26</code> seçtim: <code>/27</code> yalnızca 30 cihaz alır.</li><li>Kameralar ayrı ağda durur. Görüntü trafiği PLC'yi yormaz, ofisten kameraya doğrudan erişilmez.</li><li>Kameralara sabit adres verin ve kutunun üzerine yazın. Adresi kendiliğinden değişen bir kamera, yazılımda "kopmuş" görünür.</li></ul>
+<div class="article__abstract"><p><strong>İnternete açmayın.</strong> Kameraya dışarıdan bakmak gerekiyorsa port açmak yerine VPN kullanın. Fabrika parolasıyla internete açık bir kamera kısa sürede bulunur.</p></div>
+<h2>Ping gitmiyorsa sırayla</h2>
+<ol><li><code>ip -br link</code>: kart <code>UP</code> mı? Değilse kablo ya da switch.</li><li><code>ip -br addr</code>: kartta doğru ağdan bir adres var mı?</li><li><code>ping -c 3 KAMERA_IP</code></li><li><code>ip neigh</code>: <code>FAILED</code> yazıyorsa karşıdan hiç yanıt gelmedi; <code>REACHABLE</code> yazıyor ama ping yoksa cihaz ping'e kapalı olabilir.</li><li>Ping var, görüntü yoksa sorun artık ağda değil: kullanıcı adı, port ya da yayın adresi.</li></ol>
+<h2>Alıştırma</h2>
+<ol><li><code>172.16.5.200/27</code> hangi ağdadır? Son cihaz adresi nedir?</li><li><code>10.0.0.62/26</code> ile <code>10.0.0.65/26</code> doğrudan konuşur mu?</li><li>100 kamera için en küçük alt ağ hangisidir?</li></ol>
+<p>Yanıtlar: 1) <code>172.16.5.192</code>, son cihaz <code>.222</code>. 2) Hayır, 62 birinci, 65 ikinci ağdadır. 3) <code>/25</code>, 126 cihaz alır.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://www.rfc-editor.org/rfc/rfc4632" target="_blank" rel="noopener">RFC 4632, sınıfsız adresleme (CIDR)</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc1918" target="_blank" rel="noopener">RFC 1918, özel adres aralıkları</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="thermal-emissivity.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">Why does a thermal camera show the wrong temperature? Emissivity and reflection</span><span class="l-tr " lang="tr">Termal kamera sıcaklığı neden yanlış okur? Emisivite ve yansıma</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+    <script src="../js/calc.js?v=8f6625e7"></script>
+</body>
+
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="One line that writes a frame to disk during an event can stop all eight cameras. I compared three designs using measured JPEG times.">
+    <title data-en="Saving frames without stalling a video pipeline: how long should the queue be? — Muhammed Talha Yayla" data-tr="Video hattını durdurmadan kare kaydetmek: Kuyruk ne kadar uzun olmalı? — Muhammed Talha Yayla">Saving frames without stalling a video pipeline: how long should the queue be? — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/frame-saving-queue.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/frame-saving-queue.html">
+    <meta property="og:title" content="Saving frames without stalling a video pipeline: how long should the queue be?">
+    <meta property="og:description" content="One line that writes a frame to disk during an event can stop all eight cameras. I compared three designs using measured JPEG times.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/frame-saving-queue.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Saving frames without stalling a video pipeline: how long should the queue be?", "alternativeHeadline": "Video hattını durdurmadan kare kaydetmek: Kuyruk ne kadar uzun olmalı?", "description": "One line that writes a frame to disk during an event can stop all eight cameras. I compared three designs using measured JPEG times.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/frame-saving-queue.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/frame-saving-queue.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · DeepStream · Reliability</p>
+                <h1>Saving frames without stalling a video pipeline: how long should the queue be?</h1>
+                <p class="article__lead">One line that writes a frame to disk during an event can stop all eight cameras. I compared three designs using measured JPEG times.</p>
+                <img class="article__cover" src="../img/articles/frame-saving-queue.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> Saving a frame inside the callback of a video pipeline works fine in tests, because a 1080p JPEG takes about 3 ms to write. When the disk pauses once, the whole pipeline stops. I simulated an eight-camera pipeline with measured write times, with the disk stuck for 2 seconds during an event. Writing in the callback put the pipeline 2 seconds behind, and it took 4.3 seconds to recover. An unbounded queue saved the pipeline but took 3.1 GB of memory. A bounded queue held memory down at the cost of dropped frames.</p></div>
+<dl class="article__kpi"><div><dt>to write a 1080p JPEG, median</dt><dd>3.2 ms</dd></div><div><dt>memory reached by an unbounded queue</dt><dd>3.1 GB</dd></div><div><dt>upper limit of a 50-frame queue</dt><dd>311 MB</dd></div></dl>
+<p>When an alarm fires, someone wants a photo of that moment. The first version of the code is usually <code>cv2.imwrite</code> inside the detection callback. It works. It works for weeks. Then one day a backup starts, the disk slows down and all the cameras freeze at once.</p>
+<h2>Why is waiting in the callback expensive?</h2>
+<p>In GStreamer and DeepStream, a pad probe runs on the thread that carries the data. Until you return, no frame behind it moves. Because the cameras are gathered into one batch, a photo from one camera makes <strong>all of them</strong> wait.</p>
+<p>With eight cameras at 30 FPS you have 33 ms per batch. Saving a frame from each takes <code>8 × 3.2 = 25 ms</code>. It seems to fit, but inference is left with 8 ms.</p>
+<h2>Experiment</h2>
+<p>I measured the JPEG write time 300 times: median 3.2 ms, p99 3.4 ms (quality 90, a fast NVMe disk). Copying the raw frame takes 0.1 ms. I then simulated a 60-second scenario with those times:</p>
+<ul><li>8 cameras at 30 FPS. Normally one frame per second is saved.</li><li>At second 10, an event of 5 seconds: every frame of every camera is requested.</li><li>At second 12, the disk is stuck for 2 seconds.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 316" role="img" aria-label="Writing in the callback" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="316" rx="8" fill="#160033"/><path d="M70 254.0H630" stroke="#3b2c57"/><text x="62.0" y="259.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 174.0H630" stroke="#3b2c57"/><text x="62.0" y="179.0" font-size="14" text-anchor="end" fill="#c4bfd2">1</text><path d="M70 94.0H630" stroke="#3b2c57"/><text x="62.0" y="99.0" font-size="14" text-anchor="end" fill="#c4bfd2">2</text><text x="70.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">8</text><text x="163.3" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="256.7" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">12</text><text x="350.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">14</text><text x="443.3" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">16</text><text x="536.7" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">18</text><text x="630.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20</text><text x="350.0" y="298.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Time (seconds)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Pipeline delay (seconds)</text><rect x="256.7" y="54" width="93.3" height="200" fill="#fff" opacity=".08"/><text x="303.3" y="74.0" font-size="14" text-anchor="middle" fill="#c4bfd2">disk stuck</text><path d="M70.0 253.7L93.3 254.0L116.7 253.7L140.0 254.0L163.3 251.9L186.7 251.9L210.0 252.0L233.3 252.0L256.7 92.0L280.0 101.1L303.3 110.4L326.7 119.6L350.0 128.8L373.3 138.1L396.7 149.1L420.0 189.1L443.3 228.8L466.7 254.0L490.0 253.7L513.3 254.0L536.7 253.7L560.0 254.0L583.3 253.7L606.7 254.0L630.0 253.7" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path></svg></div><figcaption><strong>Figure 1.</strong> Pipeline delay when writing in the callback. The disk stops for 2 seconds; recovery takes longer.</figcaption></figure>
+<p>The pipeline that writes in the callback stayed behind for another 2.3 seconds after the disk recovered. The reason: while the event lasts, 25 of every 33 ms go to writing and only 8 ms are left to pay off the debt.</p>
+<p>Handing frames to another thread through a queue saves the pipeline. The question is how long the queue should be:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Queue limit</th><th scope="col">Longest queue</th><th scope="col">Memory</th><th scope="col">Frames dropped</th><th scope="col">Saved</th></tr></thead><tbody><tr><td>Unbounded</td><td>495 frames</td><td>3,079 MB</td><td>0</td><td>1,255</td></tr><tr><td>200</td><td>200</td><td>1,244 MB</td><td>295</td><td>960</td></tr><tr><td>50</td><td>50</td><td>311 MB</td><td>445</td><td>810</td></tr><tr><td>20</td><td>20</td><td>124 MB</td><td>475</td><td>780</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 206" role="img" aria-label="Queue trade-off" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="206" rx="8" fill="#160033"/><text x="150.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Memory (MB)</text><text x="440.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Frames dropped</text><text x="24.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff">Unbounded</text><path d="M150 44h196.0q4 0 4 4v12q0 4 -4 4h-196.0z" fill="#e0663a"><title></title></path><text x="358.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">3,079</text><path d="M440 44h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="450.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0</text><text x="24.0" y="97.0" font-size="15" text-anchor="start" fill="#ffffff">200</text><path d="M150 82h76.8q4 0 4 4v12q0 4 -4 4h-76.8z" fill="#e0663a"><title></title></path><text x="238.8" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1,244</text><path d="M440 82h89.2q4 0 4 4v12q0 4 -4 4h-89.2z" fill="#009dc0"><title></title></path><text x="541.2" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">295</text><text x="24.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff">50</text><path d="M150 120h16.2q4 0 4 4v12q0 4 -4 4h-16.2z" fill="#e0663a"><title></title></path><text x="178.2" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">311</text><path d="M440 120h136.5q4 0 4 4v12q0 4 -4 4h-136.5z" fill="#009dc0"><title></title></path><text x="588.5" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">445</text><text x="24.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff">20</text><path d="M150 158h4.1q4 0 4 4v12q0 4 -4 4h-4.1z" fill="#e0663a"><title></title></path><text x="166.1" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">124</text><path d="M440 158h146.0q4 0 4 4v12q0 4 -4 4h-146.0z" fill="#009dc0"><title></title></path><text x="598.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">475</text></svg></div><figcaption><strong>Figure 2.</strong> The trade-off between queue limit, memory and dropped frames.</figcaption></figure>
+<p>A raw 1080p frame is 6.2 MB. Had the disk stopped for 20 seconds instead of 2, the unbounded queue would have asked for 30 GB. The operating system kills the program in that situation; you lose the whole system instead of a few photos. <strong>An unbounded queue does not solve the problem. It postpones it and makes it bigger.</strong></p>
+<h2>A better question: why 1,200 frames?</h2>
+<p>The 50-frame queue dropped 445 frames. Instead of enlarging the queue, shrink the demand. Nobody needs 150 frames per camera to describe a five-second event.</p>
+<ul><li><strong>One frame per event.</strong> Pick the one with the highest confidence, or the start of the event.</li><li><strong>A minimum gap per camera.</strong> At least 1 second between two saves.</li><li><strong>If you need motion</strong>, store the compressed stream. H.264 from the camera is already compressed, which is far cheaper than turning raw frames into JPEGs.</li></ul>
+<p>At one frame per second per camera, the same event asks for 40 frames instead of 1,200, and they fit in a queue of 50.</p>
+<h2>Implementation</h2>
+<pre tabindex="0"><code>import queue
+import threading
+import time
+
+class FrameSaver:
+    def __init__(self, write, limit=50, min_gap=1.0):
+        self.write, self.min_gap = write, min_gap
+        self.q = queue.Queue(maxsize=limit)
+        self.last, self.dropped, self.failed = {}, 0, 0
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def offer(self, camera, frame, t):
+        &quot;&quot;&quot;Called from the callback; never waits.&quot;&quot;&quot;
+        if t - self.last.get(camera, float(&quot;-inf&quot;)) &lt; self.min_gap:
+            return False
+        if self.q.full():               # look before copying
+            self.dropped += 1
+            return False
+        self.last[camera] = t
+        try:
+            self.q.put_nowait((camera, frame.copy(), t))
+            return True
+        except queue.Full:
+            self.dropped += 1
+            return False
+
+    def _run(self):
+        while (item := self.q.get()) is not None:
+            try:
+                self.write(*item)
+            except OSError:             # disk full, folder missing: keep the thread alive
+                self.failed += 1
+
+    def close(self, timeout=5.0):
+        &quot;&quot;&quot;Write what is waiting, then stop.&quot;&quot;&quot;
+        end = time.monotonic() + timeout
+        while time.monotonic() &lt; end:
+            try:
+                self.q.put(None, timeout=0.1)
+                break
+            except queue.Full:
+                pass
+        self.thread.join(max(0.0, end - time.monotonic()))</code></pre>
+<p>Four details:</p>
+<ol><li><strong><code>frame.copy()</code> is required.</strong> DeepStream reuses the buffer after the callback returns. Without a copy, the saved photo belongs to another moment. No error is raised.</li><li><strong>Count dropped frames and show the number.</strong> Dropping silently makes the loss invisible.</li><li><strong>Catch write errors.</strong> If the thread dies on a full disk, the queue fills up and no frame is ever saved again.</li><li><strong>Drain the queue on shutdown.</strong> Otherwise the photo of the last event is lost.</li></ol>
+<h2>Calculate the limit</h2>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>limit</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mtext>request rate</mtext></mrow><mrow><mo>·</mo></mrow><mrow><mtext>expected pause</mtext></mrow></mrow></math></div>
+<p>If 8 frames per second are requested and the disk may pause for 5 seconds, 40 frames are enough: 250 MB. If that much memory is not acceptable, lower the request rate rather than the limit, or put the frame in the queue as a JPEG. For this image a JPEG is 0.5 MB, 12 times smaller than the raw frame, at a price of 3 ms in the callback.</p>
+<h2>Limits</h2>
+<ul><li>Write times were measured; the pipeline and the pause were simulated. On a slow disk or a small edge device the numbers grow.</li><li>There is one synthetic test image. JPEG time depends on content.</li><li>Copying the frame from GPU memory to the CPU is not included.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://gstreamer.freedesktop.org/documentation/application-development/advanced/pipeline-manipulation.html" target="_blank" rel="noopener">GStreamer, Pad probes</a></li><li><a href="https://docs.python.org/3/library/queue.html" target="_blank" rel="noopener">Python, the queue module</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/kayit_sim.py">kayit_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · DeepStream · Güvenilirlik</p>
+                <h1>Video hattını durdurmadan kare kaydetmek: Kuyruk ne kadar uzun olmalı?</h1>
+                <p class="article__lead">Olay anında kareyi diske yazan tek bir satır, sekiz kameranın hepsini durdurabilir. Ölçülmüş JPEG süresiyle üç tasarımı karşılaştırdım.</p>
+                <img class="article__cover" src="../img/articles/frame-saving-queue.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Görüntü hattının geri çağrısında kare kaydetmek testte sorunsuz çalışır, çünkü 1080p bir JPEG yaklaşık 3 ms'de yazılır. Disk bir kez duraksadığında ise bütün hat durur. Ölçtüğüm yazma süreleriyle sekiz kameralık bir hattı simüle ettim; olay sırasında disk 2 saniye takıldı. Geri çağrıda yazınca hat 2 saniye geride kaldı ve ancak 4,3 saniyede toparladı. Sınırsız kuyruk hattı kurtardı ama 3,1 GB bellek aldı. Sınırlı kuyruk belleği tuttu, bedeli atılan kareler oldu.</p></div>
+<dl class="article__kpi"><div><dt>1080p JPEG yazma, ortanca</dt><dd>3,2 ms</dd></div><div><dt>sınırsız kuyruğun ulaştığı bellek</dt><dd>3,1 GB</dd></div><div><dt>50 karelik kuyruğun üst sınırı</dt><dd>311 MB</dd></div></dl>
+<p>Alarm verildiğinde o ana ait bir fotoğraf istenir. İlk yazılan kod çoğunlukla şudur: tespit geri çağrısının içinde <code>cv2.imwrite</code>. Çalışır. Haftalarca çalışır. Sonra bir gün yedekleme başlar, disk yavaşlar ve kameraların hepsi birden donar.</p>
+<h2>Geri çağrıda beklemek neden pahalı?</h2>
+<p>GStreamer ve DeepStream'de pad probe, veriyi taşıyan iş parçacığında çalışır. Siz dönene kadar arkadaki hiçbir kare ilerlemez. Kameralar tek batch'te toplandığı için bir kameranın fotoğrafı <strong>hepsini</strong> bekletir.</p>
+<p>Sekiz kamera 30 FPS'te çalışırken bir batch için 33 ms'niz var. Hepsinin karesini kaydederseniz <code>8 × 3,2 = 25 ms</code> gider. Sığıyor gibi görünür, çıkarıma 8 ms kalmıştır.</p>
+<h2>Deney</h2>
+<p>JPEG yazma süresini 300 kez ölçtüm: ortanca 3,2 ms, p99 3,4 ms (kalite 90, hızlı bir NVMe disk). Ham karenin kopyası 0,1 ms. Sonra 60 saniyelik bir senaryoyu bu sürelerle simüle ettim:</p>
+<ul><li>8 kamera, 30 FPS. Olağan durumda saniyede bir kare kaydediliyor.</li><li>10. saniyede 5 saniyelik bir olay: her kameradan her kare isteniyor.</li><li>12. saniyede disk 2 saniye takılıyor.</li></ul>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 316" role="img" aria-label="Geri çağrıda yazma" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="316" rx="8" fill="#160033"/><path d="M70 254.0H630" stroke="#3b2c57"/><text x="62.0" y="259.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 174.0H630" stroke="#3b2c57"/><text x="62.0" y="179.0" font-size="14" text-anchor="end" fill="#c4bfd2">1</text><path d="M70 94.0H630" stroke="#3b2c57"/><text x="62.0" y="99.0" font-size="14" text-anchor="end" fill="#c4bfd2">2</text><text x="70.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">8</text><text x="163.3" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="256.7" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">12</text><text x="350.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">14</text><text x="443.3" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">16</text><text x="536.7" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">18</text><text x="630.0" y="275.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20</text><text x="350.0" y="298.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Süre (saniye)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Hattın gecikmesi (saniye)</text><rect x="256.7" y="54" width="93.3" height="200" fill="#fff" opacity=".08"/><text x="303.3" y="74.0" font-size="14" text-anchor="middle" fill="#c4bfd2">disk duruyor</text><path d="M70.0 253.7L93.3 254.0L116.7 253.7L140.0 254.0L163.3 251.9L186.7 251.9L210.0 252.0L233.3 252.0L256.7 92.0L280.0 101.1L303.3 110.4L326.7 119.6L350.0 128.8L373.3 138.1L396.7 149.1L420.0 189.1L443.3 228.8L466.7 254.0L490.0 253.7L513.3 254.0L536.7 253.7L560.0 254.0L583.3 253.7L606.7 254.0L630.0 253.7" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path></svg></div><figcaption><strong>Şekil 1.</strong> Geri çağrıda yazınca hattın gecikmesi. Disk 2 saniye duruyor, toparlanma daha uzun sürüyor.</figcaption></figure>
+<p>Geri çağrıda yazan hat, disk düzeldikten sonra da 2,3 saniye geriden geldi. Sebep: Olay sürerken her batch'in 33 ms'sinin 25'i yazmaya gidiyor, borcu kapatmaya 8 ms kalıyor.</p>
+<p>Ayrı bir iş parçacığına kuyrukla vermek hattı kurtarıyor. Soru, kuyruğun boyu:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Kuyruk sınırı</th><th scope="col">En uzun kuyruk</th><th scope="col">Bellek</th><th scope="col">Atılan kare</th><th scope="col">Kaydedilen</th></tr></thead><tbody><tr><td>Sınırsız</td><td>495 kare</td><td>3 079 MB</td><td>0</td><td>1 255</td></tr><tr><td>200</td><td>200</td><td>1 244 MB</td><td>295</td><td>960</td></tr><tr><td>50</td><td>50</td><td>311 MB</td><td>445</td><td>810</td></tr><tr><td>20</td><td>20</td><td>124 MB</td><td>475</td><td>780</td></tr></tbody></table></div>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 206" role="img" aria-label="Kuyruk takası" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="206" rx="8" fill="#160033"/><text x="150.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Bellek (MB)</text><text x="440.0" y="26.0" font-size="15" text-anchor="start" fill="#c4bfd2">Atılan kare</text><text x="24.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff">Sınırsız</text><path d="M150 44h196.0q4 0 4 4v12q0 4 -4 4h-196.0z" fill="#e0663a"><title></title></path><text x="358.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">3.079</text><path d="M440 44h1.0q1.0 0 1.0 1.0v18.0q0 1.0 -1.0 1.0h-1.0z" fill="#009dc0"><title></title></path><text x="450.0" y="59.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">0</text><text x="24.0" y="97.0" font-size="15" text-anchor="start" fill="#ffffff">200</text><path d="M150 82h76.8q4 0 4 4v12q0 4 -4 4h-76.8z" fill="#e0663a"><title></title></path><text x="238.8" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">1.244</text><path d="M440 82h89.2q4 0 4 4v12q0 4 -4 4h-89.2z" fill="#009dc0"><title></title></path><text x="541.2" y="97.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">295</text><text x="24.0" y="135.0" font-size="15" text-anchor="start" fill="#ffffff">50</text><path d="M150 120h16.2q4 0 4 4v12q0 4 -4 4h-16.2z" fill="#e0663a"><title></title></path><text x="178.2" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">311</text><path d="M440 120h136.5q4 0 4 4v12q0 4 -4 4h-136.5z" fill="#009dc0"><title></title></path><text x="588.5" y="135.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">445</text><text x="24.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff">20</text><path d="M150 158h4.1q4 0 4 4v12q0 4 -4 4h-4.1z" fill="#e0663a"><title></title></path><text x="166.1" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">124</text><path d="M440 158h146.0q4 0 4 4v12q0 4 -4 4h-146.0z" fill="#009dc0"><title></title></path><text x="598.0" y="173.0" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">475</text></svg></div><figcaption><strong>Şekil 2.</strong> Kuyruk sınırı, bellek ve atılan kare arasındaki takas.</figcaption></figure>
+<p>Ham bir 1080p kare 6,2 MB'tır. Disk 2 saniye yerine 20 saniye dursaydı sınırsız kuyruk 30 GB isterdi. İşletim sistemi böyle bir durumda programı öldürür; kaydedilmeyen birkaç kare yerine bütün sistem gider. <strong>Sınırsız kuyruk, sorunu çözmez, erteler ve büyütür.</strong></p>
+<h2>Daha iyi soru: Neden 1 200 kare?</h2>
+<p>50 karelik kuyruk 445 kareyi attı. Kuyruğu büyütmek yerine isteği küçültün. Beş saniyelik bir olayı anlatmak için her kameradan 150 kare gerekmez.</p>
+<ul><li><strong>Olay başına bir kare.</strong> Güveni en yüksek olanı ya da olay başlangıcını seçin.</li><li><strong>Kamera başına alt süre.</strong> İki kayıt arasında en az 1 saniye.</li><li><strong>Hareketli kayıt gerekiyorsa</strong> sıkıştırılmış akışı saklayın. Kameradan gelen H.264 zaten sıkışık; ham kareyi JPEG'e çevirmekten çok daha ucuzdur.</li></ul>
+<p>Kamera başına saniyede bir kareyle aynı olay 1 200 yerine 40 kare ister ve 50'lik kuyruğa sığar.</p>
+<h2>Uygulama</h2>
+<pre tabindex="0"><code>import queue
+import threading
+import time
+
+class FrameSaver:
+    def __init__(self, write, limit=50, min_gap=1.0):
+        self.write, self.min_gap = write, min_gap
+        self.q = queue.Queue(maxsize=limit)
+        self.last, self.dropped, self.failed = {}, 0, 0
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.thread.start()
+
+    def offer(self, camera, frame, t):
+        &quot;&quot;&quot;Geri çağrıdan çağrılır; hiçbir zaman beklemez.&quot;&quot;&quot;
+        if t - self.last.get(camera, float(&quot;-inf&quot;)) &lt; self.min_gap:
+            return False
+        if self.q.full():               # kopyalamadan önce bak
+            self.dropped += 1
+            return False
+        self.last[camera] = t
+        try:
+            self.q.put_nowait((camera, frame.copy(), t))
+            return True
+        except queue.Full:
+            self.dropped += 1
+            return False
+
+    def _run(self):
+        while (item := self.q.get()) is not None:
+            try:
+                self.write(*item)
+            except OSError:             # disk dolu, dizin yok: iş parçacığı ölmesin
+                self.failed += 1
+
+    def close(self, timeout=5.0):
+        &quot;&quot;&quot;Bekleyenleri yaz, sonra dur.&quot;&quot;&quot;
+        end = time.monotonic() + timeout
+        while time.monotonic() &lt; end:
+            try:
+                self.q.put(None, timeout=0.1)
+                break
+            except queue.Full:
+                pass
+        self.thread.join(max(0.0, end - time.monotonic()))</code></pre>
+<p>Dört ayrıntı:</p>
+<ol><li><strong><code>frame.copy()</code> şart.</strong> DeepStream tamponu geri çağrıdan çıkınca yeniden kullanır. Kopyalamazsanız kaydedilen fotoğraf başka bir ana ait olur. Hata vermez.</li><li><strong>Atılan kareyi sayın ve gösterin.</strong> Sessizce atmak, kaybı görünmez yapar.</li><li><strong>Yazma hatasını yakalayın.</strong> Dolu diskte iş parçacığı ölürse kuyruk dolar ve bir daha hiçbir kare kaydedilmez.</li><li><strong>Kapanışta kuyruğu boşaltın.</strong> Yoksa son olayın fotoğrafı kaybolur.</li></ol>
+<h2>Sınırı hesaplayın</h2>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>sınır</mtext></mrow><mrow><mo>=</mo></mrow><mrow><mtext>istek hızı</mtext></mrow><mrow><mo>·</mo></mrow><mrow><mtext>beklenen duraksama</mtext></mrow></mrow></math></div>
+<p>Saniyede 8 kare isteniyor ve disk 5 saniye duraksayabiliyorsa 40 kare yeter: 250 MB. Çıkan bellek kabul edilmiyorsa sınırı değil, istek hızını düşürün ya da kareyi kuyruğa JPEG olarak koyun. Bu görüntüde JPEG 0,5 MB, ham kareden 12 kat küçük; bedeli geri çağrıda 3 ms.</p>
+<h2>Sınırlar</h2>
+<ul><li>Yazma süreleri ölçüldü, hat ve duraksama simüle edildi. Yavaş bir diskte ya da küçük bir uç cihazda sayılar büyür.</li><li>Test görüntüsü tek ve sentetik. JPEG süresi içeriğe göre değişir.</li><li>Karenin GPU belleğinden işlemciye kopyalanması hesaba katılmadı.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://gstreamer.freedesktop.org/documentation/application-development/advanced/pipeline-manipulation.html" target="_blank" rel="noopener">GStreamer, Pad probes</a></li><li><a href="https://docs.python.org/3/library/queue.html" target="_blank" rel="noopener">Python, queue modülü</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/kayit_sim.py">kayit_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="docker-sigterm-pid1.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">SIGTERM and PID 1 in Docker: why does a container wait 10 seconds and get killed?</span><span class="l-tr " lang="tr">Docker'da SIGTERM ve PID 1: Konteyner neden 10 saniye bekleyip öldürülür?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

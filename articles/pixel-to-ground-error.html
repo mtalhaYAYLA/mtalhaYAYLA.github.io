@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Multi-camera tracking matches people by their position on the floor. The same pixel error is 4 centimetres up close and 1.4 metres far away. The formula, a simulation, and what it means for thresholds.">
+    <title data-en="Position error in multi-camera tracking: how many centimetres is five pixels on the ground? — Muhammed Talha Yayla" data-tr="Çok kameralı takipte konum hatası: Beş piksel zeminde kaç santimetre eder? — Muhammed Talha Yayla">Position error in multi-camera tracking: how many centimetres is five pixels on the ground? — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/pixel-to-ground-error.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/pixel-to-ground-error.html">
+    <meta property="og:title" content="Position error in multi-camera tracking: how many centimetres is five pixels on the ground?">
+    <meta property="og:description" content="Multi-camera tracking matches people by their position on the floor. The same pixel error is 4 centimetres up close and 1.4 metres far away. The formula, a simulation, and what it means for thresholds.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/pixel-to-ground-error.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Position error in multi-camera tracking: how many centimetres is five pixels on the ground?", "alternativeHeadline": "Çok kameralı takipte konum hatası: Beş piksel zeminde kaç santimetre eder?", "description": "Multi-camera tracking matches people by their position on the floor. The same pixel error is 4 centimetres up close and 1.4 metres far away. The formula, a simulation, and what it means for thresholds.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/pixel-to-ground-error.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/pixel-to-ground-error.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 6 min read · Multi-Camera · Geometry</p>
+                <h1>Position error in multi-camera tracking: how many centimetres is five pixels on the ground?</h1>
+                <p class="article__lead">Multi-camera tracking matches people by their position on the floor. The same pixel error is 4 centimetres up close and 1.4 metres far away. The formula, a simulation, and what it means for thresholds.</p>
+                <img class="article__cover" src="../img/articles/pixel-to-ground-error.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> With a calibrated camera we locate a person by projecting their foot point onto the ground. I derived that depth error grows roughly with the square of distance and confirmed it with a 100,000-sample Monte Carlo test: for a camera at 4 metres, a 5-pixel error is 4 cm at 4 metres and 1.4 metres at 30 metres. A single fixed distance threshold between cameras is therefore stuck between missing the same person and confusing them with a neighbour.</p></div>
+<dl class="article__kpi"><div><dt>5-pixel error at 4 metres</dt><dd>4 cm</dd></div><div><dt>the same error at 30 metres</dt><dd>1.4 m</dd></div><div><dt>same person kept with an elliptical gate</dt><dd>95%</dd></div></dl>
+<p>Two cameras see a person. How do you know it is the same one? You can look at appearance, but ten people in work clothes look very much alike. Position is a more reliable clue: if both cameras place the person at the same point on the floor, it is the same person.</p>
+<p>NVIDIA's multi-camera 3D tracking framework, MV3DT, also relies on calibration to bring cameras into one coordinate system [1]. While working with this approach I kept returning to one question: when we say "the same point", how many metres of tolerance are we talking about?</p>
+<h2>Geometry</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" role="img" aria-label="Ray geometry" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="280" rx="8" fill="#160033"/><path d="M40 230H650" stroke="#ffffff" stroke-width="2"/><rect x="24" y="46" width="60" height="34" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="54.0" y="68.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">CAM</text><polygon points="84,64 177.0,230 203.0,230" fill="#009dc0" opacity=".28"/><path d="M177.0 230H203.0" stroke="#009dc0" stroke-width="7"/><polygon points="84,64 462.0,230 578.0,230" fill="#e0663a" opacity=".28"/><path d="M462.0 230H578.0" stroke="#e0663a" stroke-width="7"/><text x="190.0" y="258.0" font-size="15" text-anchor="middle" fill="#ffffff">near: centimetres</text><text x="520.0" y="258.0" font-size="15" text-anchor="middle" fill="#ffffff">far: metres</text><text x="300.0" y="34.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Same pixel error, different ground error</text></svg></div><figcaption><strong>Figure 1.</strong> The further away it lands, the flatter the ray meets the ground. A small angular error spreads over a long stretch of floor.</figcaption></figure>
+<p>Let the camera be at height <code>h</code> and the person at horizontal distance <code>d</code>. If the ray to the foot makes an angle <code>φ</code> with the horizontal, then <code>d = h / tan φ</code>. Differentiating:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mfrac><mrow><mrow><mo>∂</mo></mrow><mrow><mi>d</mi></mrow></mrow><mrow><mrow><mo>∂</mo></mrow><mrow><mi>φ</mi></mrow></mrow></mfrac></mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>h</mi></mrow></mrow><mrow><msup><mrow><mi>sin</mi><mspace width=".15em"/></mrow><mn>2</mn></msup><mrow><mi>φ</mi></mrow></mrow></mfrac></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><msup><mrow><mi>h</mi></mrow><mn>2</mn></msup><mrow><mo>+</mo></mrow><msup><mrow><mi>d</mi></mrow><mn>2</mn></msup></mrow><mrow><mrow><mi>h</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>With pixel error <code>δv</code>, focal length <code>f</code> in pixels and angle <code>α</code> between the ray and the optical axis, <code>δφ ≈ cos²α · δv / f</code>. The result:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>depth error</mtext></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mi>δ</mi></mrow><mrow><mi>d</mi></mrow><mrow><mo>≈</mo></mrow><mrow><mfrac><mrow><msup><mrow><mi>h</mi></mrow><mn>2</mn></msup><mrow><mo>+</mo></mrow><msup><mrow><mi>d</mi></mrow><mn>2</mn></msup></mrow><mrow><mrow><mi>h</mi></mrow></mrow></mfrac></mrow><mrow><mo>·</mo></mrow><msup><mrow><mi>cos</mi><mspace width=".15em"/></mrow><mn>2</mn></msup><mrow><mi>α</mi></mrow><mrow><mo>·</mo></mrow><mrow><mfrac><mrow><mrow><mi>δ</mi></mrow><mrow><mi>v</mi></mrow></mrow><mrow><mrow><mi>f</mi></mrow></mrow></mfrac></mrow></mrow></math><math display="block"><mrow><mrow><mtext>lateral error</mtext></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mi>δ</mi></mrow><mrow><mi>x</mi></mrow><mrow><mo>≈</mo></mrow><mrow><msqrt><mrow><msup><mrow><mi>h</mi></mrow><mn>2</mn></msup><mrow><mo>+</mo></mrow><msup><mrow><mi>d</mi></mrow><mn>2</mn></msup></mrow></msqrt></mrow><mrow><mo>·</mo></mrow><mrow><mi>cos</mi><mspace width=".15em"/></mrow><mrow><mi>α</mi></mrow><mrow><mo>·</mo></mrow><mrow><mfrac><mrow><mrow><mi>δ</mi></mrow><mrow><mi>u</mi></mrow></mrow><mrow><mrow><mi>f</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>Depth error grows with <code>d²</code>, lateral error with <code>d</code>. Camera height is in the denominator, so mounting the camera higher pays off directly at far points.</p>
+<h2>Verification</h2>
+<p>The camera is at 4 m, 1280×960, 80° horizontal field of view (f ≈ 763 pixels), with its axis meeting the ground at 10 m. I added noise with a standard deviation of 5 pixels to the foot point and projected 100,000 samples per distance.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 336" role="img" aria-label="Ground error" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="336" rx="8" fill="#160033"/><path d="M70 274.0H540" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0.0</text><path d="M70 200.7H540" stroke="#3b2c57"/><text x="62.0" y="205.7" font-size="14" text-anchor="end" fill="#c4bfd2">0.5</text><path d="M70 127.3H540" stroke="#3b2c57"/><text x="62.0" y="132.3" font-size="14" text-anchor="end" fill="#c4bfd2">1.0</text><path d="M70 54.0H540" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">1.5</text><text x="88.1" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">5</text><text x="178.5" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="268.8" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">15</text><text x="359.2" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20</text><text x="449.6" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">25</text><text x="540.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">30</text><text x="305.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Horizontal distance from camera (m)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Ground error, 1σ (m)</text><path d="M70.0 267.5L106.2 262.0L142.3 254.9L178.5 246.1L214.6 235.7L268.8 216.9L359.2 177.3L449.6 127.4L540.0 67.1" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="267.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.04 m</title></circle><circle cx="106.2" cy="262.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.08 m</title></circle><circle cx="142.3" cy="254.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.13 m</title></circle><circle cx="178.5" cy="246.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.19 m</title></circle><circle cx="214.6" cy="235.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.26 m</title></circle><circle cx="268.8" cy="216.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.39 m</title></circle><circle cx="359.2" cy="177.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.66 m</title></circle><circle cx="449.6" cy="127.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1.00 m</title></circle><circle cx="540.0" cy="68.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1.40 m</title></circle><path d="M70.0 269.0L106.2 267.2L142.3 265.4L178.5 263.7L214.6 261.9L268.8 259.2L359.2 254.6L449.6 250.1L540.0 245.9" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="269.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.03 m</title></circle><circle cx="106.2" cy="267.2" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.05 m</title></circle><circle cx="142.3" cy="265.4" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.06 m</title></circle><circle cx="178.5" cy="263.7" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.07 m</title></circle><circle cx="214.6" cy="261.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.08 m</title></circle><circle cx="268.8" cy="259.2" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.10 m</title></circle><circle cx="359.2" cy="254.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.13 m</title></circle><circle cx="449.6" cy="250.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.16 m</title></circle><circle cx="540.0" cy="245.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0.19 m</title></circle><text x="554.0" y="72.1" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">Depth</text><text x="554.0" y="250.9" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">Lateral</text></svg></div><figcaption><strong>Figure 2.</strong> The line is the formula, the dots are the simulation (depth). What 5 pixels of noise become on the ground.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Distance</th><th scope="col">Depth (formula)</th><th scope="col">Depth (simulation)</th><th scope="col">Lateral (simulation)</th></tr></thead><tbody><tr><td>4 m</td><td>0.04 m</td><td>0.04 m</td><td>0.03 m</td></tr><tr><td>10 m</td><td>0.19 m</td><td>0.19 m</td><td>0.07 m</td></tr><tr><td>20 m</td><td>0.66 m</td><td>0.66 m</td><td>0.13 m</td></tr><tr><td>30 m</td><td>1.41 m</td><td>1.40 m</td><td>0.19 m</td></tr></tbody></table></div>
+<p>The error is not a circle but a thin ellipse stretching away from the camera. At 30 metres it is seven times longer than it is wide.</p>
+<h2>If the foot is hidden, the error is not random</h2>
+<p>Most systems use the bottom edge of the box as the foot point. If the foot is behind a machine, the box ends early and the person lands <strong>systematically further away</strong>:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Distance</th><th scope="col">Box 10 pixels short</th><th scope="col">20 pixels short</th><th scope="col">40 pixels short</th></tr></thead><tbody><tr><td>6 m</td><td>+0.17 m</td><td>+0.34 m</td><td>+0.71 m</td></tr><tr><td>10 m</td><td>+0.39 m</td><td>+0.81 m</td><td>+1.75 m</td></tr><tr><td>15 m</td><td>+0.82 m</td><td>+1.72 m</td><td>+3.83 m</td></tr></tbody></table></div>
+<p>Averaging does not remove this shift. At 15 metres, 20 pixels of occlusion means 1.7 metres, and it stays there however much you improve the calibration. So the foot point has to be fixed first: take the ankle from a pose model, or do not trust the measurement when the foot is not visible.</p>
+<h2>Why a fixed threshold gets stuck</h2>
+<p>Picture two cameras facing each other, 30 m apart. The person stands in the middle, 15 m from both. If the distance between the two computed positions is below a threshold, we say "same person". A second person stands 1 m away, sideways.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 362" role="img" aria-label="Gate" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="362" rx="8" fill="#160033"/><path d="M70 274.0H500" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 219.0H500" stroke="#3b2c57"/><text x="62.0" y="224.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 164.0H500" stroke="#3b2c57"/><text x="62.0" y="169.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 109.0H500" stroke="#3b2c57"/><text x="62.0" y="114.0" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H500" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="285.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Fixed gate (m)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Pairs passing the gate (%)</text><text x="131.4" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0.5</text><text x="254.3" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1.0</text><text x="377.1" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1.5</text><text x="500.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2.0</text><path d="M70.0 211.9L131.4 139.0L192.9 94.2L254.3 70.0L340.3 57.4L377.1 55.6L500.0 54.1" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Same person</title></path><circle cx="70.0" cy="211.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>28.2%</title></circle><circle cx="131.4" cy="139.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>61.4%</title></circle><circle cx="192.9" cy="94.2" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>81.7%</title></circle><circle cx="254.3" cy="70.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>92.7%</title></circle><circle cx="340.3" cy="57.4" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>98.4%</title></circle><circle cx="377.1" cy="55.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>99.3%</title></circle><circle cx="500.0" cy="54.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100.0%</title></circle><path d="M70.0 274.0L131.4 274.0L192.9 270.7L254.3 214.7L340.3 83.7L377.1 66.4L500.0 54.5" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Person 1 m beside</title></path><circle cx="70.0" cy="274.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.0%</title></circle><circle cx="131.4" cy="274.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0.0%</title></circle><circle cx="192.9" cy="270.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1.5%</title></circle><circle cx="254.3" cy="214.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>27.0%</title></circle><circle cx="340.3" cy="83.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>86.5%</title></circle><circle cx="377.1" cy="66.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>94.4%</title></circle><circle cx="500.0" cy="54.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>99.8%</title></circle><rect x="70" y="335" width="14" height="14" rx="3" fill="#009dc0"/><text x="90.0" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Same person</text><rect x="199.1" y="335" width="14" height="14" rx="3" fill="#e0663a"/><text x="219.1" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">A different person 1 m beside</text></svg></div><figcaption><strong>Figure 3.</strong> As the gate widens, both the share of correct matches and the share of accepted neighbours rise.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Gate</th><th scope="col">Same person passes</th><th scope="col">Person 1 m beside passes</th></tr></thead><tbody><tr><td>0.50 m</td><td>61%</td><td>0%</td></tr><tr><td>0.75 m</td><td>82%</td><td>1.5%</td></tr><tr><td>1.00 m</td><td>93%</td><td>27%</td></tr><tr><td>1.35 m</td><td>98%</td><td>87%</td></tr></tbody></table></div>
+<p>No row is good. The gate is a circle while the error is an ellipse. Once it is large enough for the depth error, it leaves far too much room sideways.</p>
+<h2>The fix: shape the gate like the error</h2>
+<p>The formula above gives the covariance of every measurement. So we can measure distance in units of expected error instead of metres. That is the Mahalanobis distance [2]:</p>
+<pre tabindex="0"><code>import numpy as np
+
+def ground_cov(d, h, f, pitch, sigma_px):
+    &quot;&quot;&quot;Ground covariance in the camera frame: x lateral, y depth (metres²).&quot;&quot;&quot;
+    a = np.arctan2(h, d) - pitch
+    depth = (h*h + d*d) / h * np.cos(a)**2 * sigma_px / f
+    side = np.hypot(h, d) * np.cos(a) * sigma_px / f
+    return np.diag([side**2, depth**2])
+
+def same_person(p1, cov1, p2, cov2, gate=5.991):   # χ², 2 dof, 95%
+    diff = p1 - p2
+    return diff @ np.linalg.inv(cov1 + cov2) @ diff &lt; gate</code></pre>
+<p>If the two cameras have different headings, rotate the covariances into the shared world frame before adding them: <code>R @ cov @ R.T</code>.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Distance to the first camera</th><th scope="col">Same person passes</th><th scope="col">1 m beside</th><th scope="col">1 m in depth</th></tr></thead><tbody><tr><td>15 m</td><td>95%</td><td>0%</td><td>67%</td></tr><tr><td>20 m</td><td>95%</td><td>0%</td><td>77%</td></tr><tr><td>24 m</td><td>95%</td><td>0%</td><td>86%</td></tr></tbody></table></div>
+<p>The rate for the same person stayed at 95% regardless of distance, and the person beside was fully separated. The last column shows the limit of the method: two cameras facing each other cannot separate two people standing <strong>one behind the other along that line</strong> by position. No gate solves this. A third camera looking from the side does.</p>
+<h2>What changes in practice?</h2>
+<ol><li>When planning cameras, write the <strong>expected error</strong> at each point on the map, not just the viewing distance.</li><li>Check the foot point before you suspect the calibration.</li><li>Add a camera at a right angle to a facing pair.</li><li>Account for time sync. Someone walking at 1.4 m/s moves 14 cm during a 100 ms offset.</li><li>After gating, assign all people jointly instead of one by one. The gate only removes the impossible.</li></ol>
+<h2>Limits</h2>
+<ul><li>The ground is assumed flat, lens distortion removed and calibration perfect. In reality calibration error comes on top.</li><li>5 pixels is an example value. Measure it for your own detector on labelled frames.</li><li>The tables belong to one geometry. Rerun the code and formulas with your own height and lens.</li></ul>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/deepstream/text/DS_MV3DT" target="_blank" rel="noopener">NVIDIA, Multi-View 3D Tracking (MV3DT)</a></li><li><a href="https://en.wikipedia.org/wiki/Mahalanobis_distance" target="_blank" rel="noopener">Mahalanobis distance</a></li><li><a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" target="_blank" rel="noopener">Hartley, R. and Zisserman, A. Multiple View Geometry in Computer Vision</a></li></ol>
+<p class="article__code"><strong>Experiment code:</strong> <a href="../articles/code/zemin_sim.py">zemin_sim.py</a></p>
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 5 dk okuma · Çoklu Kamera · Geometri</p>
+                <h1>Çok kameralı takipte konum hatası: Beş piksel zeminde kaç santimetre eder?</h1>
+                <p class="article__lead">Çok kameralı takipte kişileri zemindeki konumlarıyla eşleştiririz. Aynı piksel hatası yakında 4 santimetre, uzakta 1,4 metre olur. Formülü, simülasyonu ve eşik seçimine etkisi.</p>
+                <img class="article__cover" src="../img/articles/pixel-to-ground-error.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> Kalibre bir kamerada kişinin ayak noktasını zemine izdüşürerek konumunu buluruz. Derinlik hatasının uzaklığın yaklaşık karesiyle büyüdüğünü türettim ve 100 000 örnekli Monte Carlo ile doğruladım: 4 metre yükseklikteki bir kamerada 5 piksellik hata 4 metrede 4 cm, 30 metrede 1,4 metre. Bu yüzden kameralar arası eşlemede tek bir sabit mesafe eşiği, aynı kişiyi kaçırmak ile yanındakini karıştırmak arasında sıkışıyor.</p></div>
+<dl class="article__kpi"><div><dt>5 piksellik hata, 4 metrede</dt><dd>4 cm</dd></div><div><dt>aynı hata, 30 metrede</dt><dd>1,4 m</dd></div><div><dt>elips eşikle aynı kişiyi yakalama</dt><dd>%95</dd></div></dl>
+<p>İki kamera aynı kişiyi görüyor. Aynı kişi olduklarını nasıl anlarsınız? Görünüşe bakabilirsiniz, ama iş kıyafeti giyen on kişi birbirine çok benzer. Daha güvenilir ipucu konumdur: iki kamera da kişiyi zeminde aynı noktaya koyuyorsa aynı kişidir.</p>
+<p>NVIDIA'nın çok kameralı 3B takip çerçevesi MV3DT de kalibrasyon bilgisini kullanarak kameraları ortak bir koordinat sisteminde buluşturur [1]. Bu yöntemle çalışırken aklımda hep aynı soru vardı: "Aynı nokta" derken kaç metre toleranstan söz ediyoruz?</p>
+<h2>Geometri</h2>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" role="img" aria-label="Işın geometrisi" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="280" rx="8" fill="#160033"/><path d="M40 230H650" stroke="#ffffff" stroke-width="2"/><rect x="24" y="46" width="60" height="34" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="54.0" y="68.0" font-size="14" text-anchor="middle" fill="#ffffff" font-weight="700">CAM</text><polygon points="84,64 177.0,230 203.0,230" fill="#009dc0" opacity=".28"/><path d="M177.0 230H203.0" stroke="#009dc0" stroke-width="7"/><polygon points="84,64 462.0,230 578.0,230" fill="#e0663a" opacity=".28"/><path d="M462.0 230H578.0" stroke="#e0663a" stroke-width="7"/><text x="190.0" y="258.0" font-size="15" text-anchor="middle" fill="#ffffff">yakın: santimetreler</text><text x="520.0" y="258.0" font-size="15" text-anchor="middle" fill="#ffffff">uzak: metreler</text><text x="300.0" y="34.0" font-size="16" text-anchor="start" fill="#ffffff" font-weight="700">Aynı piksel hatası, farklı zemin hatası</text></svg></div><figcaption><strong>Şekil 1.</strong> Kameradan çıkan ışın uzaklaştıkça zemine yatık iner. Küçük bir açı hatası uzakta uzun bir zemin parçasına yayılır.</figcaption></figure>
+<p>Kamera <code>h</code> yüksekliğinde, kişi <code>d</code> yatay uzaklıkta olsun. Ayağa giden ışının yatayla yaptığı açı <code>φ</code> ise <code>d = h / tan φ</code>. Türevini alınca:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mfrac><mrow><mrow><mo>∂</mo></mrow><mrow><mi>d</mi></mrow></mrow><mrow><mrow><mo>∂</mo></mrow><mrow><mi>φ</mi></mrow></mrow></mfrac></mrow><mrow><mo stretchy="false">|</mo></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><mrow><mi>h</mi></mrow></mrow><mrow><msup><mrow><mi>sin</mi><mspace width=".15em"/></mrow><mn>2</mn></msup><mrow><mi>φ</mi></mrow></mrow></mfrac></mrow><mrow><mo>=</mo></mrow><mrow><mfrac><mrow><msup><mrow><mi>h</mi></mrow><mn>2</mn></msup><mrow><mo>+</mo></mrow><msup><mrow><mi>d</mi></mrow><mn>2</mn></msup></mrow><mrow><mrow><mi>h</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>Piksel hatası <code>δv</code>, odak uzaklığı <code>f</code> (piksel) ve ışının optik eksenle açısı <code>α</code> ise <code>δφ ≈ cos²α · δv / f</code>. Sonuç:</p>
+<div class="article__math" tabindex="0"><math display="block"><mrow><mrow><mtext>derinlik hatası</mtext></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mi>δ</mi></mrow><mrow><mi>d</mi></mrow><mrow><mo>≈</mo></mrow><mrow><mfrac><mrow><msup><mrow><mi>h</mi></mrow><mn>2</mn></msup><mrow><mo>+</mo></mrow><msup><mrow><mi>d</mi></mrow><mn>2</mn></msup></mrow><mrow><mrow><mi>h</mi></mrow></mrow></mfrac></mrow><mrow><mo>·</mo></mrow><msup><mrow><mi>cos</mi><mspace width=".15em"/></mrow><mn>2</mn></msup><mrow><mi>α</mi></mrow><mrow><mo>·</mo></mrow><mrow><mfrac><mrow><mrow><mi>δ</mi></mrow><mrow><mi>v</mi></mrow></mrow><mrow><mrow><mi>f</mi></mrow></mrow></mfrac></mrow></mrow></math><math display="block"><mrow><mrow><mtext>yanal hata</mtext></mrow><mrow><mspace width="1.6em"/></mrow><mrow><mi>δ</mi></mrow><mrow><mi>x</mi></mrow><mrow><mo>≈</mo></mrow><mrow><msqrt><mrow><msup><mrow><mi>h</mi></mrow><mn>2</mn></msup><mrow><mo>+</mo></mrow><msup><mrow><mi>d</mi></mrow><mn>2</mn></msup></mrow></msqrt></mrow><mrow><mo>·</mo></mrow><mrow><mi>cos</mi><mspace width=".15em"/></mrow><mrow><mi>α</mi></mrow><mrow><mo>·</mo></mrow><mrow><mfrac><mrow><mrow><mi>δ</mi></mrow><mrow><mi>u</mi></mrow></mrow><mrow><mrow><mi>f</mi></mrow></mrow></mfrac></mrow></mrow></math></div>
+<p>Derinlik hatası <code>d²</code> ile, yanal hata <code>d</code> ile büyür. Kamera yüksekliği paydada olduğu için kamerayı yükseltmek uzak noktalarda doğrudan kazandırır.</p>
+<h2>Doğrulama</h2>
+<p>Kamera 4 m yükseklikte, 1280×960, yatay görüş açısı 80° (f ≈ 763 piksel), optik ekseni 10 m'de zemine değiyor. Ayak noktasına standart sapması 5 piksel olan gürültü ekledim ve her uzaklıkta 100 000 örneği zemine izdüşürdüm.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 336" role="img" aria-label="Zemin hatası" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="336" rx="8" fill="#160033"/><path d="M70 274.0H540" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0,0</text><path d="M70 200.7H540" stroke="#3b2c57"/><text x="62.0" y="205.7" font-size="14" text-anchor="end" fill="#c4bfd2">0,5</text><path d="M70 127.3H540" stroke="#3b2c57"/><text x="62.0" y="132.3" font-size="14" text-anchor="end" fill="#c4bfd2">1,0</text><path d="M70 54.0H540" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">1,5</text><text x="88.1" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">5</text><text x="178.5" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">10</text><text x="268.8" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">15</text><text x="359.2" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">20</text><text x="449.6" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">25</text><text x="540.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">30</text><text x="305.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Kameraya yatay uzaklık (m)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Zemindeki hata, 1σ (m)</text><path d="M70.0 267.5L106.2 262.0L142.3 254.9L178.5 246.1L214.6 235.7L268.8 216.9L359.2 177.3L449.6 127.4L540.0 67.1" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="267.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,04 m</title></circle><circle cx="106.2" cy="262.1" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,08 m</title></circle><circle cx="142.3" cy="254.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,13 m</title></circle><circle cx="178.5" cy="246.2" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,19 m</title></circle><circle cx="214.6" cy="235.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,26 m</title></circle><circle cx="268.8" cy="216.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,39 m</title></circle><circle cx="359.2" cy="177.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,66 m</title></circle><circle cx="449.6" cy="127.9" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1,00 m</title></circle><circle cx="540.0" cy="68.6" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1,40 m</title></circle><path d="M70.0 269.0L106.2 267.2L142.3 265.4L178.5 263.7L214.6 261.9L268.8 259.2L359.2 254.6L449.6 250.1L540.0 245.9" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title></title></path><circle cx="70.0" cy="269.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,03 m</title></circle><circle cx="106.2" cy="267.2" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,05 m</title></circle><circle cx="142.3" cy="265.4" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,06 m</title></circle><circle cx="178.5" cy="263.7" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,07 m</title></circle><circle cx="214.6" cy="261.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,08 m</title></circle><circle cx="268.8" cy="259.2" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,10 m</title></circle><circle cx="359.2" cy="254.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,13 m</title></circle><circle cx="449.6" cy="250.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,16 m</title></circle><circle cx="540.0" cy="245.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>0,19 m</title></circle><text x="554.0" y="72.1" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">Derinlik</text><text x="554.0" y="250.9" font-size="15" text-anchor="start" fill="#ffffff" font-weight="700">Yanal</text></svg></div><figcaption><strong>Şekil 2.</strong> Çizgi formül, noktalar simülasyon (derinlik). 5 piksellik gürültünün zemindeki karşılığı.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Uzaklık</th><th scope="col">Derinlik (formül)</th><th scope="col">Derinlik (simülasyon)</th><th scope="col">Yanal (simülasyon)</th></tr></thead><tbody><tr><td>4 m</td><td>0,04 m</td><td>0,04 m</td><td>0,03 m</td></tr><tr><td>10 m</td><td>0,19 m</td><td>0,19 m</td><td>0,07 m</td></tr><tr><td>20 m</td><td>0,66 m</td><td>0,66 m</td><td>0,13 m</td></tr><tr><td>30 m</td><td>1,41 m</td><td>1,40 m</td><td>0,19 m</td></tr></tbody></table></div>
+<p>Hatanın şekli bir daire değil, kameradan uzağa doğru uzanan ince bir elips. 30 metrede boyu eninin yedi katı.</p>
+<h2>Ayak görünmüyorsa hata rastgele değildir</h2>
+<p>Çoğu sistem ayak noktası olarak kutunun alt kenarını alır. Kişinin ayağı bir makinenin arkasındaysa kutu erken biter ve kişi <strong>sistematik olarak daha uzağa</strong> yerleşir:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Uzaklık</th><th scope="col">Kutu 10 piksel kısa</th><th scope="col">20 piksel kısa</th><th scope="col">40 piksel kısa</th></tr></thead><tbody><tr><td>6 m</td><td>+0,17 m</td><td>+0,34 m</td><td>+0,71 m</td></tr><tr><td>10 m</td><td>+0,39 m</td><td>+0,81 m</td><td>+1,75 m</td></tr><tr><td>15 m</td><td>+0,82 m</td><td>+1,72 m</td><td>+3,83 m</td></tr></tbody></table></div>
+<p>Bu kayma ortalama alarak kaybolmaz. 15 metrede 20 piksellik bir örtülme 1,7 metre demek; kalibrasyonu ne kadar iyileştirirseniz iyileştirin yerinde kalır. Bu yüzden önce ayak noktasını düzeltmek gerekir: poz modelinden ayak bileğini almak ya da ayak görünmüyorsa o ölçüme güvenmemek.</p>
+<h2>Sabit eşik neden sıkışıyor?</h2>
+<p>Karşılıklı duran, aralarında 30 m olan iki kamera düşünün. Kişi tam ortada, her ikisine 15 m uzakta. İki kameranın hesapladığı konumlar arasındaki mesafe eşikten küçükse "aynı kişi" diyoruz. Yanında, yanal yönde 1 m ötede ikinci bir kişi daha var.</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 362" role="img" aria-label="Eşik" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="362" rx="8" fill="#160033"/><path d="M70 274.0H500" stroke="#3b2c57"/><text x="62.0" y="279.0" font-size="14" text-anchor="end" fill="#c4bfd2">0</text><path d="M70 219.0H500" stroke="#3b2c57"/><text x="62.0" y="224.0" font-size="14" text-anchor="end" fill="#c4bfd2">25</text><path d="M70 164.0H500" stroke="#3b2c57"/><text x="62.0" y="169.0" font-size="14" text-anchor="end" fill="#c4bfd2">50</text><path d="M70 109.0H500" stroke="#3b2c57"/><text x="62.0" y="114.0" font-size="14" text-anchor="end" fill="#c4bfd2">75</text><path d="M70 54.0H500" stroke="#3b2c57"/><text x="62.0" y="59.0" font-size="14" text-anchor="end" fill="#c4bfd2">100</text><text x="285.0" y="318.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Sabit eşik (m)</text><text x="28.0" y="40.0" font-size="14" text-anchor="start" fill="#c4bfd2">Eşiği geçen çiftler (%)</text><text x="131.4" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">0,5</text><text x="254.3" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1,0</text><text x="377.1" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">1,5</text><text x="500.0" y="295.0" font-size="14" text-anchor="middle" fill="#c4bfd2">2,0</text><path d="M70.0 211.9L131.4 139.0L192.9 94.2L254.3 70.0L340.3 57.4L377.1 55.6L500.0 54.1" stroke="#009dc0" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>Aynı kişi</title></path><circle cx="70.0" cy="211.9" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>28,2%</title></circle><circle cx="131.4" cy="139.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>61,4%</title></circle><circle cx="192.9" cy="94.2" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>81,7%</title></circle><circle cx="254.3" cy="70.0" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>92,7%</title></circle><circle cx="340.3" cy="57.4" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>98,4%</title></circle><circle cx="377.1" cy="55.6" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>99,3%</title></circle><circle cx="500.0" cy="54.1" r="5" fill="#009dc0" stroke="#160033" stroke-width="2"><title>100,0%</title></circle><path d="M70.0 274.0L131.4 274.0L192.9 270.7L254.3 214.7L340.3 83.7L377.1 66.4L500.0 54.5" stroke="#e0663a" stroke-width="2.5" fill="none" stroke-linejoin="round" stroke-linecap="round"><title>1 m yandaki kişi</title></path><circle cx="70.0" cy="274.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,0%</title></circle><circle cx="131.4" cy="274.0" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>0,0%</title></circle><circle cx="192.9" cy="270.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>1,5%</title></circle><circle cx="254.3" cy="214.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>27,0%</title></circle><circle cx="340.3" cy="83.7" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>86,5%</title></circle><circle cx="377.1" cy="66.4" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>94,4%</title></circle><circle cx="500.0" cy="54.5" r="5" fill="#e0663a" stroke="#160033" stroke-width="2"><title>99,8%</title></circle><rect x="70" y="335" width="14" height="14" rx="3" fill="#009dc0"/><text x="90.0" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">Aynı kişi</text><rect x="182.89999999999998" y="335" width="14" height="14" rx="3" fill="#e0663a"/><text x="202.9" y="347.0" font-size="15" text-anchor="start" fill="#c4bfd2">1 m yandaki başka kişi</text></svg></div><figcaption><strong>Şekil 3.</strong> Eşiği büyüttükçe aynı kişiyi yakalama oranı da yandaki kişiyi kabul etme oranı da artıyor.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col">Eşik</th><th scope="col">Aynı kişi geçer</th><th scope="col">1 m yandaki kişi geçer</th></tr></thead><tbody><tr><td>0,50 m</td><td>%61</td><td>%0</td></tr><tr><td>0,75 m</td><td>%82</td><td>%1,5</td></tr><tr><td>1,00 m</td><td>%93</td><td>%27</td></tr><tr><td>1,35 m</td><td>%98</td><td>%87</td></tr></tbody></table></div>
+<p>Hiçbir satır iyi değil. Sebep, eşiğin daire, hatanın ise elips olması. Eşiği derinlik hatasına yetecek kadar büyütünce, yanal yönde gereğinden çok fazla yer açılıyor.</p>
+<h2>Çözüm: Eşiği hatanın şekline uydurmak</h2>
+<p>Yukarıdaki formül her ölçümün kovaryansını veriyor. Öyleyse mesafeyi metreyle değil, beklenen hatayla ölçebiliriz. Bu Mahalanobis uzaklığıdır [2]:</p>
+<pre tabindex="0"><code>import numpy as np
+
+def ground_cov(d, h, f, pitch, sigma_px):
+    &quot;&quot;&quot;Kamera ekseninde zemin kovaryansı: x yanal, y derinlik (metre²).&quot;&quot;&quot;
+    a = np.arctan2(h, d) - pitch
+    depth = (h*h + d*d) / h * np.cos(a)**2 * sigma_px / f
+    side = np.hypot(h, d) * np.cos(a) * sigma_px / f
+    return np.diag([side**2, depth**2])
+
+def same_person(p1, cov1, p2, cov2, gate=5.991):   # χ², 2 serbestlik, %95
+    diff = p1 - p2
+    return diff @ np.linalg.inv(cov1 + cov2) @ diff &lt; gate</code></pre>
+<p>İki kameranın ekseni farklıysa kovaryansları ortak dünya eksenine döndürüp toplamayı unutmayın: <code>R @ cov @ R.T</code>.</p>
+<div class="article__table"><table><thead><tr><th scope="col">Kişinin birinci kameraya uzaklığı</th><th scope="col">Aynı kişi geçer</th><th scope="col">1 m yanda</th><th scope="col">1 m derinlikte</th></tr></thead><tbody><tr><td>15 m</td><td>%95</td><td>%0</td><td>%67</td></tr><tr><td>20 m</td><td>%95</td><td>%0</td><td>%77</td></tr><tr><td>24 m</td><td>%95</td><td>%0</td><td>%86</td></tr></tbody></table></div>
+<p>Aynı kişiyi yakalama oranı uzaklıktan bağımsız olarak %95'te kaldı, yandaki kişi tamamen ayrıldı. Son sütun ise yöntemin sınırını gösteriyor: karşılıklı iki kamera, <strong>aynı doğrultuda arka arkaya duran</strong> iki kişiyi konumla ayıramaz. Bunu hiçbir eşik çözmez. Çözüm, üçüncü bir kamerayı yandan bakacak şekilde yerleştirmek.</p>
+<h2>Uygulamada ne değişiyor?</h2>
+<ol><li>Kamera yerleşimini çizerken her noktaya kaç metreden bakıldığını değil, o noktadaki <strong>beklenen hatayı</strong> yazın.</li><li>Kalibrasyondan şüphelenmeden önce ayak noktasını kontrol edin.</li><li>Karşılıklı kamera çiftine dik açıyla bakan bir kamera ekleyin.</li><li>Zaman uyumunu hesaba katın. Saniyede 1,4 m yürüyen biri 100 ms'lik kaymada 14 cm yer değiştirir.</li><li>Eşik geçildikten sonra tek tek değil, bütün kişiler için birlikte atama yapın. Eşik yalnızca imkânsızları eler.</li></ol>
+<h2>Sınırlar</h2>
+<ul><li>Zemin düz, lens bozulması giderilmiş ve kalibrasyon hatasız kabul edildi. Gerçekte kalibrasyon hatası bunlara eklenir.</li><li>5 piksel örnek bir değer. Kendi dedektörünüz için etiketli karelerde ölçün.</li><li>Tablolar tek bir geometriye ait. Kod ve formüller sizin yüksekliğiniz ve lensinizle yeniden çalıştırılmalı.</li></ul>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/deepstream/text/DS_MV3DT" target="_blank" rel="noopener">NVIDIA, Multi-View 3D Tracking (MV3DT)</a></li><li><a href="https://en.wikipedia.org/wiki/Mahalanobis_distance" target="_blank" rel="noopener">Mahalanobis uzaklığı</a></li><li><a href="https://www.robots.ox.ac.uk/~vgg/hzbook/" target="_blank" rel="noopener">Hartley, R. ve Zisserman, A. Multiple View Geometry in Computer Vision</a></li></ol>
+<p class="article__code"><strong>Deney kodu:</strong> <a href="../articles/code/zemin_sim.py">zemin_sim.py</a></p>
+                </div>
+            </div>
+            <a class="article__next" href="detection-to-event.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">False alarms in video analytics: from frame detections to reliable events</span><span class="l-tr " lang="tr">Video analitiğinde yanlış alarm: Kare tespitinden güvenilir olaya</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

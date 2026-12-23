@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="The problems I met while moving a Python application to newer versions, what happened when I retried them on 9.0, and an order for the migration.">
+    <title data-en="Migrating from DeepStream 6.3 to 8 and 9: what changed for a Python application — Muhammed Talha Yayla" data-tr="DeepStream 6.3&#x27;ten 8 ve 9&#x27;a geçiş: Python uygulamasında neler değişti? — Muhammed Talha Yayla">Migrating from DeepStream 6.3 to 8 and 9: what changed for a Python application — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/articles/deepstream-6-to-9-migration.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/articles/deepstream-6-to-9-migration.html">
+    <meta property="og:title" content="Migrating from DeepStream 6.3 to 8 and 9: what changed for a Python application">
+    <meta property="og:description" content="The problems I met while moving a Python application to newer versions, what happened when I retried them on 9.0, and an order for the migration.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/deepstream-6-to-9-migration.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Migrating from DeepStream 6.3 to 8 and 9: what changed for a Python application", "alternativeHeadline": "DeepStream 6.3'ten 8 ve 9'a geçiş: Python uygulamasında neler değişti?", "description": "The problems I met while moving a Python application to newer versions, what happened when I retried them on 9.0, and an order for the migration.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/deepstream-6-to-9-migration.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/articles/deepstream-6-to-9-migration.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li class="active"><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../articles.html">&larr; <span class="l-en " lang="en">All articles</span><span class="l-tr " lang="tr">Tüm yazılar</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 5 min read · DeepStream · Python</p>
+                <h1>Migrating from DeepStream 6.3 to 8 and 9: what changed for a Python application</h1>
+                <p class="article__lead">The problems I met while moving a Python application to newer versions, what happened when I retried them on 9.0, and an order for the migration.</p>
+                <img class="article__cover" src="../img/articles/deepstream-6-to-9-migration.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Abstract.</strong> While moving a Python application from DeepStream 6.3, the differences that raised no error cost the most time: a frame number that never increased and dates showing 1970. I retried both in a clean DeepStream 9.0 container and did not see them with the source I tested. So they are not "a rule of the new version" but depend on the source and the pipeline. The right reflex is to measure, not to memorise.</p></div>
+<p>Moving a working system to a new version is not an easy decision. The first question should be "why". For me there were two answers: new features such as multi-camera tracking, and not staying tied to an old operating system and old drivers.</p>
+<h2>The ground moves first</h2>
+<p>DeepStream does not upgrade alone. Everything underneath comes with it [1]:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-label="Version stack" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="320" rx="8" fill="#160033"/><text x="300.0" y="34.0" font-size="17" text-anchor="middle" fill="#ffffff" font-weight="700">6.3</text><text x="540.0" y="34.0" font-size="17" text-anchor="middle" fill="#ffffff" font-weight="700">9.2</text><text x="24.0" y="78.0" font-size="16" text-anchor="start" fill="#c4bfd2">Application</text><rect x="200" y="50" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="77.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">pyds</text><path d="M402 72L438 72" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,72 429.0,67.7 429.0,76.3" fill="#c4bfd2"/><rect x="440" y="50" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="77.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">pyservicemaker*</text><text x="24.0" y="134.0" font-size="16" text-anchor="start" fill="#c4bfd2">DeepStream</text><rect x="200" y="106" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="133.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">6.3</text><path d="M402 128L438 128" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,128 429.0,123.7 429.0,132.3" fill="#c4bfd2"/><rect x="440" y="106" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="133.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">9.2</text><text x="24.0" y="190.0" font-size="16" text-anchor="start" fill="#c4bfd2">CUDA</text><rect x="200" y="162" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="189.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">12.1</text><path d="M402 184L438 184" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,184 429.0,179.7 429.0,188.3" fill="#c4bfd2"/><rect x="440" y="162" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="189.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">13.2</text><text x="24.0" y="246.0" font-size="16" text-anchor="start" fill="#c4bfd2">Ubuntu</text><rect x="200" y="218" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="245.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">20.04</text><path d="M402 240L438 240" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,240 429.0,235.7 429.0,244.3" fill="#c4bfd2"/><rect x="440" y="218" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="245.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">24.04</text><text x="24.0" y="300.0" font-size="14" text-anchor="start" fill="#c4bfd2">* Recommended for new projects; pyds is being phased out.</text></svg></div><figcaption><strong>Figure 1.</strong> The layers under the same application, 6.3 and 9.2.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col"></th><th scope="col">DeepStream 6.3</th><th scope="col">DeepStream 8.0</th><th scope="col">DeepStream 9.2</th></tr></thead><tbody><tr><td>Ubuntu</td><td>20.04</td><td>24.04</td><td>24.04</td></tr><tr><td>CUDA</td><td>12.1</td><td>12.8</td><td>13.2</td></tr></tbody></table></div>
+<p>TensorRT changes too, so you need to rebuild your <code>.engine</code> files from the ONNX model. Custom output parsers, such as the ones for YOLO, have to be compiled against the new version as well. Do the migration in a separate container, not on the running machine. The one thing to watch is the NVIDIA driver on the host: the container shares it, and a new version needs a newer driver.</p>
+<h2>Silent problem 1: The frame number is always zero</h2>
+<p>This was the hardest to notice. With some video files <code>frame_meta.frame_num</code> did not increase and always came back as 0. The application raised no error. Images with the same name simply overwrote each other.</p>
+<h2>Silent problem 2: The date is 1970</h2>
+<p>With the same sources <code>ntp_timestamp</code> arrived as zero, and records were dated 1 January 1970. There was a second difference: the container ran on UTC, so times were three hours behind.</p>
+<h2>Retrying it today</h2>
+<p>To see whether these two problems persist, I ran an H.264 file through <code>nvurisrcbin → nvstreammux</code> in the official DeepStream 9.0 container and read the metadata at the mux output:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Check</th><th scope="col">Result on 9.0</th></tr></thead><tbody><tr><td><code>frame_num</code></td><td>Increased with every frame (9117 at the end of the test)</td></tr><tr><td><code>ntp_timestamp</code></td><td>The date of the test</td></tr><tr><td>Default of <code>attach-sys-ts</code></td><td><code>true</code></td></tr></tbody></table></div>
+<p>Neither problem exists in this setup. That does not mean you will not meet them: ours appeared with other video files. My conclusion is to <strong>print both fields once for every source type</strong> before trusting them. Where I cannot trust them, I keep my own counter:</p>
+<pre tabindex="0"><code>from collections import defaultdict
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+frame_counter = defaultdict(int)
+
+def next_frame_id(source_id):
+    frame_counter[source_id] += 1
+    return frame_counter[source_id]
+
+def capture_time(ntp_ns):
+    &quot;&quot;&quot;Fall back to the system clock if ntp is empty; always store UTC.&quot;&quot;&quot;
+    if ntp_ns:
+        return datetime.fromtimestamp(ntp_ns / 1e9, timezone.utc)
+    return datetime.now(timezone.utc)
+
+shown = capture_time(0).astimezone(ZoneInfo(&quot;Europe/Istanbul&quot;))</code></pre>
+<p>Our first fix was to add three hours by hand. I do not recommend it. Store UTC and convert to local time only for display.</p>
+<h2>The noisy problem: GObject</h2>
+<p>Most old samples start with <code>GObject.threads_init()</code> and <code>GObject.MainLoop()</code>. I ran both on the current PyGObject 3.56. They do not fail, but they print warnings:</p>
+<pre tabindex="0"><code>Since version 3.11, calling threads_init is no longer needed.
+GObject.MainLoop is deprecated; use GLib.MainLoop instead</code></pre>
+<p>Delete the first and turn the second into <code>GLib.MainLoop()</code> [2].</p>
+<h2>Reconnection now lives inside the element</h2>
+<p>In the old application a separate script watched for lost cameras. In the new structure <code>nvurisrcbin</code> does this, but you have to write its settings out explicitly. The measurements are in <a href="deepstream-rtsp-reconnect.html">the camera loss article</a>.</p>
+<h2>The end of the road for pyds is in sight</h2>
+<p>Since the 9.0 release notes <code>pyds</code> is marked as deprecated and NVIDIA recommends <code>pyservicemaker</code> instead [3]. That does not mean your <code>pyds</code> application breaks today. But building a new project on it no longer feels right.</p>
+<p>In a running project, keep the two jobs apart:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 150" role="img" aria-label="Migration order" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="150" rx="8" fill="#160033"/><rect x="16" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="90.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Move the base</text><text x="90.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">container, driver</text><path d="M164 69L180 69" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="180,69 171.0,64.7 171.0,73.3" fill="#c4bfd2"/><rect x="182" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="256.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Match results</text><text x="256.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">same video</text><path d="M330 69L346 69" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="346,69 337.0,64.7 337.0,73.3" fill="#c4bfd2"/><rect x="348" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="422.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Change the API</text><text x="422.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">pyservicemaker</text><path d="M496 69L512 69" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="512,69 503.0,64.7 503.0,73.3" fill="#c4bfd2"/><rect x="514" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="588.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Field test</text><text x="588.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">cable test</text><text x="340.0" y="134.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Orange steps are gates: do not continue until they pass</text></svg></div><figcaption><strong>Figure 2.</strong> The order I recommend. If you change the version and the API together, finding the cause of a difference becomes very hard.</figcaption></figure>
+<h2>What do you get in return?</h2>
+<ul><li><strong>MV3DT (8.0):</strong> Tracks an object seen by several cameras under one identity in 3D space.</li><li><strong>MaskTracker (8.0):</strong> A new tracker based on Segment Anything Model 2.</li><li><strong>OpenTelemetry and Prometheus (9.0):</strong> Metrics export. Valuable for per-camera monitoring in a system that never stops.</li><li><strong>Open source (9.2):</strong> The source code of the <code>nvtracker</code> plugin is now open too.</li></ul>
+<h2>Checklist</h2>
+<ol><li>Set up the new version in a separate container and check the host driver.</li><li>Rebuild the model from ONNX; do not carry old <code>.engine</code> files over.</li><li>Replace <code>GObject</code> calls with <code>GLib</code>.</li><li>Print <code>frame_num</code> and <code>ntp_timestamp</code> for every source type.</li><li>Write the reconnection settings out and test them by pulling the cable.</li><li>Run the same video on the old and new versions and compare detection counts.</li></ol>
+<p>Do not skip step six. An application that starts without errors does not necessarily give the same results.</p>
+<h2>Limits</h2>
+<p>The 9.0 check used a single file type and was done in C; RTSP, MP4 and the Python side need their own check. The 9.2 information comes from the official documentation; I did not run that version for this article.</p>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/deepstream/text/DS_Installation" target="_blank" rel="noopener">NVIDIA, DeepStream Installation</a></li><li><a href="https://pygobject.gnome.org/guide/threading.html" target="_blank" rel="noopener">PyGObject, Threads &amp; Concurrency</a></li><li><a href="https://docs.nvidia.com/deepstream/text/DS_Release_notes" target="_blank" rel="noopener">NVIDIA, DeepStream Release Notes</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · DeepStream · Python</p>
+                <h1>DeepStream 6.3'ten 8 ve 9'a geçiş: Python uygulamasında neler değişti?</h1>
+                <p class="article__lead">Bir Python uygulamasını yeni sürümlere taşırken karşılaştığım sorunlar, bugün 9.0'da yeniden denediğimde çıkan sonuçlar ve bir geçiş sırası.</p>
+                <img class="article__cover" src="../img/articles/deepstream-6-to-9-migration.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Özet.</strong> DeepStream 6.3 üzerindeki bir Python uygulamasını taşırken en çok zamanı hata vermeyen farklar aldı: artmayan kare numarası ve 1970 görünen tarih. İkisini de temiz bir DeepStream 9.0 container'ında yeniden denedim ve test ettiğim kaynakta görmedim. Yani bunlar "yeni sürümün kuralı" değil, kaynağa ve pipeline'a bağlı. Doğru refleks ezberlemek değil, ölçmek.</p></div>
+<p>Çalışan bir sistemi yeni sürüme taşımak kolay verilecek bir karar değil. İlk soru "neden" olmalı. Benim için cevap iki şeydi: çok kameralı takip gibi yeni özellikler ve eski işletim sistemi ile sürücülere bağlı kalmamak.</p>
+<h2>Önce zemin değişiyor</h2>
+<p>DeepStream tek başına yükselmiyor. Altındaki her şey onunla birlikte geliyor [1]:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-label="Sürüm yığını" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="320" rx="8" fill="#160033"/><text x="300.0" y="34.0" font-size="17" text-anchor="middle" fill="#ffffff" font-weight="700">6.3</text><text x="540.0" y="34.0" font-size="17" text-anchor="middle" fill="#ffffff" font-weight="700">9.2</text><text x="24.0" y="78.0" font-size="16" text-anchor="start" fill="#c4bfd2">Uygulama</text><rect x="200" y="50" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="77.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">pyds</text><path d="M402 72L438 72" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,72 429.0,67.7 429.0,76.3" fill="#c4bfd2"/><rect x="440" y="50" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="77.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">pyservicemaker*</text><text x="24.0" y="134.0" font-size="16" text-anchor="start" fill="#c4bfd2">DeepStream</text><rect x="200" y="106" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="133.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">6.3</text><path d="M402 128L438 128" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,128 429.0,123.7 429.0,132.3" fill="#c4bfd2"/><rect x="440" y="106" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="133.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">9.2</text><text x="24.0" y="190.0" font-size="16" text-anchor="start" fill="#c4bfd2">CUDA</text><rect x="200" y="162" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="189.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">12.1</text><path d="M402 184L438 184" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,184 429.0,179.7 429.0,188.3" fill="#c4bfd2"/><rect x="440" y="162" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="189.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">13.2</text><text x="24.0" y="246.0" font-size="16" text-anchor="start" fill="#c4bfd2">Ubuntu</text><rect x="200" y="218" width="200" height="44" rx="8" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="300.0" y="245.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">20.04</text><path d="M402 240L438 240" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="438,240 429.0,235.7 429.0,244.3" fill="#c4bfd2"/><rect x="440" y="218" width="200" height="44" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="540.0" y="245.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">24.04</text><text x="24.0" y="300.0" font-size="14" text-anchor="start" fill="#c4bfd2">* Yeni projeler için önerilen; pyds kullanımdan kaldırılıyor.</text></svg></div><figcaption><strong>Şekil 1.</strong> Aynı uygulamanın altındaki katmanlar, 6.3 ve 9.2.</figcaption></figure>
+<div class="article__table"><table><thead><tr><th scope="col"></th><th scope="col">DeepStream 6.3</th><th scope="col">DeepStream 8.0</th><th scope="col">DeepStream 9.2</th></tr></thead><tbody><tr><td>Ubuntu</td><td>20.04</td><td>24.04</td><td>24.04</td></tr><tr><td>CUDA</td><td>12.1</td><td>12.8</td><td>13.2</td></tr></tbody></table></div>
+<p>TensorRT sürümü de değiştiği için <code>.engine</code> dosyalarını ONNX modelden yeniden üretmeniz gerekir. YOLO için kullandığınız özel çıktı ayrıştırıcısını da yeni sürüme göre derleyin. Geçişi çalışan makinenin üzerinde değil, ayrı bir container'da yapın. Tek dikkat edilecek nokta ana makinedeki NVIDIA sürücüsü: container onu paylaşır ve yeni sürüm daha yeni bir sürücü ister.</p>
+<h2>Sessiz sorun 1: Kare numarası hep sıfır</h2>
+<p>En sinsisi buydu. Bazı video dosyalarında <code>frame_meta.frame_num</code> artmıyor, hep 0 geliyordu. Uygulama hata vermiyordu. Yalnızca aynı ada sahip görüntüler birbirinin üzerine yazılıyordu.</p>
+<h2>Sessiz sorun 2: Tarih 1970</h2>
+<p>Aynı kaynaklarda <code>ntp_timestamp</code> sıfır gelince kayıtlar 1 Ocak 1970 tarihini aldı. İkinci bir fark daha vardı: container UTC ile çalıştığı için saatler üç saat geriydi.</p>
+<h2>Bugün yeniden denedim</h2>
+<p>Bu iki sorunun yeni sürümde sürüp sürmediğini görmek için DeepStream 9.0'ın resmî container'ında bir H.264 dosyasını <code>nvurisrcbin → nvstreammux</code> üzerinden çalıştırdım ve mux çıkışındaki meta veriyi okudum:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Kontrol</th><th scope="col">9.0'daki sonuç</th></tr></thead><tbody><tr><td><code>frame_num</code></td><td>Kareyle birlikte arttı (test sonunda 9117)</td></tr><tr><td><code>ntp_timestamp</code></td><td>Testin yapıldığı günün tarihi</td></tr><tr><td><code>attach-sys-ts</code> varsayılanı</td><td><code>true</code></td></tr></tbody></table></div>
+<p>Bu kurulumda iki sorun da yok. Bu, sizde de olmayacağı anlamına gelmiyor: bizim yaşadığımız durum başka video dosyalarıyla ortaya çıkmıştı. Benim çıkardığım sonuç, bu iki alana güvenmeden önce <strong>her kaynak türü için bir kez yazdırıp bakmak.</strong> Güvenemediğim yerde sayacı kendim tutuyorum:</p>
+<pre tabindex="0"><code>from collections import defaultdict
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+frame_counter = defaultdict(int)
+
+def next_frame_id(source_id):
+    frame_counter[source_id] += 1
+    return frame_counter[source_id]
+
+def capture_time(ntp_ns):
+    &quot;&quot;&quot;ntp boşsa sistem saatine dön; her zaman UTC sakla.&quot;&quot;&quot;
+    if ntp_ns:
+        return datetime.fromtimestamp(ntp_ns / 1e9, timezone.utc)
+    return datetime.now(timezone.utc)
+
+shown = capture_time(0).astimezone(ZoneInfo(&quot;Europe/Istanbul&quot;))</code></pre>
+<p>İlk çözüm olarak zamana elle üç saat eklemiştik. Bunu önermiyorum. UTC saklayın, yerel saate yalnızca gösterirken çevirin.</p>
+<h2>Gürültülü sorun: GObject</h2>
+<p>Eski örneklerin çoğu <code>GObject.threads_init()</code> ve <code>GObject.MainLoop()</code> ile başlar. Güncel PyGObject 3.56'da ikisini de çalıştırdım. Hata vermiyorlar, ama uyarı basıyorlar:</p>
+<pre tabindex="0"><code>Since version 3.11, calling threads_init is no longer needed.
+GObject.MainLoop is deprecated; use GLib.MainLoop instead</code></pre>
+<p>Birini silin, diğerini <code>GLib.MainLoop()</code> yapın [2].</p>
+<h2>Yeniden bağlanma artık elementin içinde</h2>
+<p>Eski uygulamada kopan kameraları ayrı bir betik izliyordu. Yeni yapıda bu işi <code>nvurisrcbin</code> üstlendi, ama ayarlarını açıkça yazmak şart. Ölçümleri <a href="deepstream-rtsp-reconnect.html">kamera kopması yazısında</a>.</p>
+<h2>pyds için yolun sonu göründü</h2>
+<p>9.0 sürüm notlarından itibaren <code>pyds</code> kullanımdan kaldırılacak olarak işaretli ve NVIDIA yerine <code>pyservicemaker</code> öneriyor [3]. Bu, <code>pyds</code> ile yazılmış uygulamanız bugün bozulacak demek değil. Ama yeni bir projeyi onun üzerine kurmak artık doğru gelmiyor.</p>
+<p>Çalışan bir projede iki işi ayırın:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 150" role="img" aria-label="Geçiş sırası" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="150" rx="8" fill="#160033"/><rect x="16" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="90.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Zemini yükselt</text><text x="90.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">container, driver</text><path d="M164 69L180 69" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="180,69 171.0,64.7 171.0,73.3" fill="#c4bfd2"/><rect x="182" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="256.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Aynı sonucu gör</text><text x="256.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">aynı video</text><path d="M330 69L346 69" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="346,69 337.0,64.7 337.0,73.3" fill="#c4bfd2"/><rect x="348" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="422.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">API'yi değiştir</text><text x="422.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">pyservicemaker</text><path d="M496 69L512 69" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="512,69 503.0,64.7 503.0,73.3" fill="#c4bfd2"/><rect x="514" y="34" width="148" height="70" rx="8" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="588.0" y="66.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">Sahada dene</text><text x="588.0" y="86.0" font-size="14" text-anchor="middle" fill="#c4bfd2">kablo testi</text><text x="340.0" y="134.0" font-size="14" text-anchor="middle" fill="#c4bfd2">Turuncu adımlar kontrol noktasıdır: geçmeden ilerlemeyin</text></svg></div><figcaption><strong>Şekil 2.</strong> Önerdiğim geçiş sırası. Sürümü ve API'yi aynı anda değiştirirseniz bir farkın nedenini bulmak çok zorlaşır.</figcaption></figure>
+<h2>Karşılığında ne geliyor?</h2>
+<ul><li><strong>MV3DT (8.0):</strong> Birden fazla kameranın gördüğü nesneyi üç boyutlu uzayda tek kimlikle takip eder.</li><li><strong>MaskTracker (8.0):</strong> Segment Anything Model 2 tabanlı yeni bir takipçi.</li><li><strong>OpenTelemetry ve Prometheus (9.0):</strong> Metrikleri dışarı aktarma. Sürekli çalışan bir sistemde kamera başına izleme için değerli.</li><li><strong>Açık kaynak (9.2):</strong> <code>nvtracker</code> eklentisinin kaynak kodu da artık açık.</li></ul>
+<h2>Kontrol listesi</h2>
+<ol><li>Yeni sürümü ayrı bir container'da kurun, ana makinedeki sürücüyü kontrol edin.</li><li>Modeli ONNX'ten yeniden derleyin, eski <code>.engine</code> dosyalarını taşımayın.</li><li><code>GObject</code> kullanımlarını <code>GLib</code> ile değiştirin.</li><li><code>frame_num</code> ve <code>ntp_timestamp</code> değerlerini her kaynak türü için yazdırın.</li><li>Yeniden bağlanma ayarlarını açıkça yazın ve kabloyu çekerek test edin.</li><li>Aynı videoyu eski ve yeni sürümde çalıştırıp tespit sayılarını karşılaştırın.</li></ol>
+<p>Altıncı adımı atlamayın. Uygulamanın hatasız açılması, aynı sonucu verdiği anlamına gelmiyor.</p>
+<h2>Sınırlar</h2>
+<p>9.0 denemesi tek bir dosya türüyle ve C tarafında yapıldı; RTSP, MP4 ve Python tarafı ayrıca kontrol edilmeli. 9.2 bilgileri resmî belgeden geliyor, o sürümü bu yazı için çalıştırmadım.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/deepstream/text/DS_Installation" target="_blank" rel="noopener">NVIDIA, DeepStream Installation</a></li><li><a href="https://pygobject.gnome.org/guide/threading.html" target="_blank" rel="noopener">PyGObject, Threads &amp; Concurrency</a></li><li><a href="https://docs.nvidia.com/deepstream/text/DS_Release_notes" target="_blank" rel="noopener">NVIDIA, DeepStream Release Notes</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="pose-speed-invariance.html"><small><span class="l-en " lang="en">Next article</span><span class="l-tr " lang="tr">Sıradaki yazı</span></small><span class="l-en " lang="en">Measuring speed from pose estimation: why a person standing still seems to walk</span><span class="l-tr " lang="tr">Poz tahmininden hız ölçmek: Duran insan neden yürüyor görünür?</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>

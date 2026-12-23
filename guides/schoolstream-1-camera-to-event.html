@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A first lesson for people who have never used DeepStream. See the difference between pixels, detections, objects and events with real numbers from one video.">
+    <title data-en="SchoolStream 1: From camera to event, what does DeepStream do? — Muhammed Talha Yayla" data-tr="SchoolStream 1: Kameradan olaya, DeepStream ne yapar? — Muhammed Talha Yayla">SchoolStream 1: From camera to event, what does DeepStream do? — Muhammed Talha Yayla</title>
+    <link rel="icon" type="image/png" href="../img/logo-icon.png">
+    <link rel="canonical" href="https://mtalhayayla.github.io/guides/schoolstream-1-camera-to-event.html">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mtalhayayla.github.io/guides/schoolstream-1-camera-to-event.html">
+    <meta property="og:title" content="SchoolStream 1: From camera to event, what does DeepStream do?">
+    <meta property="og:description" content="A first lesson for people who have never used DeepStream. See the difference between pixels, detections, objects and events with real numbers from one video.">
+    <meta property="og:image" content="https://mtalhayayla.github.io/img/og/schoolstream-1-camera-to-event.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "SchoolStream 1: From camera to event, what does DeepStream do?", "alternativeHeadline": "SchoolStream 1: Kameradan olaya, DeepStream ne yapar?", "description": "A first lesson for people who have never used DeepStream. See the difference between pixels, detections, objects and events with real numbers from one video.", "inLanguage": ["en", "tr"], "datePublished": "2026-12-23", "image": "https://mtalhayayla.github.io/img/og/schoolstream-1-camera-to-event.jpg", "mainEntityOfPage": "https://mtalhayayla.github.io/guides/schoolstream-1-camera-to-event.html", "author": {"@type": "Person", "name": "Muhammed Talha Yayla", "url": "https://mtalhayayla.github.io/"}}</script>
+    <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="../css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="../css/style.css?v=2b30ac54" type="text/css">
+</head>
+
+<body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <noscript><style>#preloder { display: none; }</style></noscript>
+    <!-- Page Preloader -->
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Header Section Begin -->
+    <header class="header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="header__logo">
+                        <a href="../index.html">
+                            <span class="header__logo__box">
+                                <img src="../img/logo-icon.png" alt="Talha Yayla" class="header__logo__img">
+                            </span>
+                            <div class="header__logo__text">
+                                <span class="logo-text">M. Talha Yayla</span>
+                                <span class="logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="header__nav__option">
+                        <nav class="header__nav__menu mobile-menu">
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li class="active"><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                            </ul>
+                        </nav>
+                        <div class="header__nav__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                            <button id="lang-toggle" onclick="toggleLang()" class="lang-btn">TR</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="mobile-menu-wrap"></div>
+        </div>
+    </header>
+    
+    <!-- Header End -->
+
+        <main id="main" tabindex="-1" class="article">
+        <article class="article__inner">
+            <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
+            <div class="l-en" lang="en">
+                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 1/5</p>
+                <h1>SchoolStream 1: From camera to event, what does DeepStream do?</h1>
+                <p class="article__lead">A first lesson for people who have never used DeepStream. See the difference between pixels, detections, objects and events with real numbers from one video.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-1-camera-to-event.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>In this series.</strong> SchoolStream is the name of the training I prepared to teach DeepStream from zero to people joining the team. These five lessons are a rewritten version open to everyone. I ran the code with DeepStream 9.0 on an RTX 5090. A little Python and terminal knowledge is enough.</p></div>
+<h2>A restaurant first</h2>
+<p>In a restaurant an order enters the kitchen, is cooked, plated, checked and taken to the table. Each station does one job and passes the result on. If the cook carried every plate to the table, the kitchen would stop.</p>
+<p>DeepStream is a line like this. Video enters at one end and each station adds something:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Kitchen</th><th scope="col">DeepStream</th><th scope="col">What it does</th></tr></thead><tbody><tr><td>Order taker</td><td><code>nvurisrcbin</code></td><td>Gets video from a camera or file and decodes it</td></tr><tr><td>Tray</td><td><code>nvstreammux</code></td><td>Puts frames from several cameras into one batch</td></tr><tr><td>Cook</td><td><code>nvinfer</code></td><td>Runs the model and finds the boxes</td></tr><tr><td>Labeller</td><td><code>nvtracker</code></td><td>Gives the same object the same number in every frame</td></tr><tr><td>Service</td><td>your code</td><td>Answers "what does this mean?"</td></tr></tbody></table></div>
+<p>The framework joining these stations is GStreamer. If it is new to you, first try the eight commands in <a href="../guides/gstreamer-first-steps.html">GStreamer first steps</a>.</p>
+<h2>Keep four words apart</h2>
+<p>This is where beginners get confused most. I ran NVIDIA's 48-second sample traffic video through the pipeline and counted each step:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" role="img" aria-label="From frame to event" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="200" rx="8" fill="#160033"/><rect x="20" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="94.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Frames</text><text x="94.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1,443</text><text x="94.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">pictures in</text><text x="94.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">the video</text><path d="M169 105L183 105" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="183,105 174.0,100.7 174.0,109.3" fill="#c4bfd2"/><rect x="184" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="258.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Detections</text><text x="258.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">25,242</text><text x="258.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">boxes in</text><text x="258.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">every frame</text><path d="M333 105L347 105" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="347,105 338.0,100.7 338.0,109.3" fill="#c4bfd2"/><rect x="348" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="422.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Objects</text><text x="422.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">383</text><text x="422.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">numbers given</text><text x="422.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">by tracking</text><path d="M497 105L511 105" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="511,105 502.0,100.7 502.0,109.3" fill="#c4bfd2"/><rect x="512" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="586.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Events</text><text x="586.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">141</text><text x="586.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">line</text><text x="586.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">crossings</text></svg></div><figcaption><strong>Figure 1.</strong> Four numbers from the same video. Each step draws meaning from the one before.</figcaption></figure>
+<ul><li><strong>Frame:</strong> one picture from the camera. No meaning yet.</li><li><strong>Detection:</strong> "There is a car here in this frame." The model looks at every frame as if for the first time. A parked car gives 100 detections in 100 frames.</li><li><strong>Object:</strong> "This is the same car as before." Tracking links detections across frames.</li><li><strong>Event:</strong> "A car crossed the line." This is what the business wants to hear, and you write the rule.</li></ul>
+<p>These numbers are not the true vehicle count. When a car is hidden and reappears, the tracker may give it a new number, so the object count goes above the truth.</p>
+<div class="article__abstract"><p><strong>Remember.</strong> The detection count does not answer "how many cars passed?" A system that counts detections would say more than 25 thousand here instead of 141.</p></div>
+<h2>Why a graphics card?</h2>
+<p>A 1080p frame has 1920 × 1080 pixels with three numbers each. At 30 frames per second that is 187 million numbers, for one camera. A graphics card applies the same operation to thousands of pixels at once.</p>
+<p>The real gain is that the video <strong>stays</strong> on the card. The card decodes, resizes and feeds the model; the frame never goes down to RAM. Your code only receives the result: "car, this position, 91%". I measured the cost of an unnecessary trip to RAM in <a href="../articles/deepstream-vs-gstreamer.html">DeepStream vs GStreamer</a>.</p>
+<h2>Why Docker?</h2>
+<p>Each DeepStream version works with particular Ubuntu, CUDA and TensorRT versions. Instead of matching them by hand we use NVIDIA's ready image. Only the graphics driver is installed on the computer; the rest is inside the image. We set this up in lesson two.</p>
+<h2>Three layers of the system</h2>
+<ol><li><strong>Video layer:</strong> camera, decoding, model, tracking. DeepStream's job.</li><li><strong>Logic layer:</strong> lines, zones, durations, repeats. Your Python code.</li><li><strong>Business layer:</strong> database, dashboard, factory system. It receives and stores the event.</li></ol>
+<p>Keep the layers separate. When a rule changes you leave the model alone, and when the model changes you leave the dashboard alone.</p>
+<h2>Exercise</h2>
+<p>Is each sentence about a frame, a detection, an object or an event?</p>
+<ol><li>"Person 7 has been in the area for 40 seconds."</li><li>"The door opened twice in the last 30 seconds."</li><li>"There are three hard hats in this picture."</li></ol>
+<p>Answers: 1 rests on an object, since it has a number; if you attach a rule to the 40-second limit it becomes an event. 2 is an event. 3 is a detection.</p>
+<h2>References</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/" target="_blank" rel="noopener">NVIDIA, DeepStream SDK Developer Guide</a></li></ol>
+
+                </div>
+            </div>
+            <div class="l-tr" lang="tr">
+                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 1/5</p>
+                <h1>SchoolStream 1: Kameradan olaya, DeepStream ne yapar?</h1>
+                <p class="article__lead">DeepStream'i hiç bilmeyenler için ilk ders. Piksel, tespit, nesne ve olay arasındaki farkı aynı videodan çıkan gerçek sayılarla görün.</p>
+                <img class="article__cover" src="../img/articles/schoolstream-1-camera-to-event.svg" alt="" width="1200" height="420">
+                <div class="article__text">
+<div class="article__abstract"><p><strong>Bu seride.</strong> SchoolStream, ekibe yeni katılanlara DeepStream'i sıfırdan anlatmak için hazırladığım eğitimin adı. Buradaki beş ders onun baştan yazılmış, herkese açık hâli. Kodları DeepStream 9.0 ile, RTX 5090 üzerinde çalıştırdım. Biraz Python ve terminal bilmek yeterli.</p></div>
+<h2>Önce bir restoran</h2>
+<p>Bir restoranda sipariş mutfağa girer, hazırlanır, tabağa konur, kontrol edilir ve masaya gider. Her istasyon tek iş yapar ve sonucu sıradakine verir. Aşçı her tabağı masaya kendisi taşısaydı mutfak dururdu.</p>
+<p>DeepStream de böyle bir hattır. Görüntü bir uçtan girer, her istasyon ona bir şey ekler:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Mutfak</th><th scope="col">DeepStream</th><th scope="col">Ne yapar</th></tr></thead><tbody><tr><td>Sipariş alan</td><td><code>nvurisrcbin</code></td><td>Kameradan ya da dosyadan görüntü alır, çözer</td></tr><tr><td>Tepsi</td><td><code>nvstreammux</code></td><td>Birkaç kameranın karelerini tek gruba koyar</td></tr><tr><td>Aşçı</td><td><code>nvinfer</code></td><td>Modeli çalıştırır, kutuları bulur</td></tr><tr><td>Etiketçi</td><td><code>nvtracker</code></td><td>Aynı nesneye her karede aynı numarayı verir</td></tr><tr><td>Servis</td><td>sizin kodunuz</td><td>"Bu ne anlama geliyor?" sorusunu yanıtlar</td></tr></tbody></table></div>
+<p>Bu istasyonları birbirine bağlayan altyapı GStreamer'dır. Henüz tanımıyorsanız önce <a href="../guides/gstreamer-first-steps.html">GStreamer'a giriş</a> rehberindeki sekiz komutu deneyin.</p>
+<h2>Dört kelimeyi ayırın</h2>
+<p>Yeni başlayanların en çok karıştırdığı yer burası. NVIDIA'nın 48 saniyelik örnek trafik videosunu hattan geçirip her basamağı saydım:</p>
+<figure><div class="article__fig" tabindex="0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 200" role="img" aria-label="Kareden olaya" font-family="Arial,Helvetica,sans-serif"><rect width="680" height="200" rx="8" fill="#160033"/><rect x="20" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#a07fe0" stroke-width="2"/><text x="94.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Kare</text><text x="94.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">1.443</text><text x="94.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">videodaki</text><text x="94.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">resim</text><path d="M169 105L183 105" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="183,105 174.0,100.7 174.0,109.3" fill="#c4bfd2"/><rect x="184" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="258.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Tespit</text><text x="258.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">25.242</text><text x="258.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">her</text><text x="258.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">karedeki kutular</text><path d="M333 105L347 105" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="347,105 338.0,100.7 338.0,109.3" fill="#c4bfd2"/><rect x="348" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#009dc0" stroke-width="2"/><text x="422.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Nesne</text><text x="422.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">383</text><text x="422.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">takibin</text><text x="422.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">verdiği numara</text><path d="M497 105L511 105" stroke="#c4bfd2" stroke-width="2" fill="none"/><polygon points="511,105 502.0,100.7 502.0,109.3" fill="#c4bfd2"/><rect x="512" y="40" width="148" height="130" rx="10" fill="#22084a" stroke="#e0663a" stroke-width="2"/><text x="586.0" y="72.0" font-size="16" text-anchor="middle" fill="#ffffff" font-weight="700">Olay</text><text x="586.0" y="112.0" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">141</text><text x="586.0" y="140.0" font-size="13" text-anchor="middle" fill="#c4bfd2">çizgiyi</text><text x="586.0" y="157.0" font-size="13" text-anchor="middle" fill="#c4bfd2">geçme</text></svg></div><figcaption><strong>Şekil 1.</strong> Aynı videodan çıkan dört sayı. Her basamak bir öncekinden anlam çıkarır.</figcaption></figure>
+<ul><li><strong>Kare:</strong> Kameranın verdiği tek resim. Henüz anlam yok.</li><li><strong>Tespit:</strong> "Bu karede, şurada bir araba var." Model her kareye ilk kez görüyormuş gibi bakar. Duran bir araba 100 karede 100 tespit üretir.</li><li><strong>Nesne:</strong> "Bu, az önceki araba." Takip, tespitleri kareler boyunca birbirine bağlar.</li><li><strong>Olay:</strong> "Bir araba çizgiyi geçti." İşletmenin duymak istediği budur ve kuralını siz yazarsınız.</li></ul>
+<p>Bu sayılar gerçek araç sayısı değildir. Takip, önü kapanan bir arabaya yeniden göründüğünde yeni numara verebilir. Nesne sayısı bu yüzden gerçeğin üstüne çıkar.</p>
+<div class="article__abstract"><p><strong>Aklınızda kalsın.</strong> "Kaç araba geçti?" sorusunun yanıtı tespit sayısı değildir. Tespitleri sayan bir sistem burada 141 yerine 25 binden fazla derdi.</p></div>
+<h2>Neden ekran kartı?</h2>
+<p>1080p bir kare 1920 × 1080 pikseldir, her piksel üç sayı taşır. Saniyede 30 karede bu 187 milyon sayı eder, üstelik tek kamera için. Ekran kartı aynı işlemi binlerce piksele birden uygular.</p>
+<p>Asıl kazanç, görüntünün kartta <strong>kalmasıdır</strong>. Kart videoyu çözer, küçültür, modele verir; kare RAM'e hiç inmez. Kodunuza yalnızca sonuç gelir: "araba, şu konum, %91". Kareyi gereksiz yere RAM'e indirmenin bedelini <a href="../articles/deepstream-vs-gstreamer.html">DeepStream ve GStreamer karşılaştırmasında</a> ölçtüm.</p>
+<h2>Neden Docker?</h2>
+<p>DeepStream sürümü belirli bir Ubuntu, CUDA ve TensorRT sürümüyle çalışır. Bunları elle eşleştirmek yerine NVIDIA'nın hazır imajını kullanırız. Bilgisayara yalnızca ekran kartı sürücüsü kurulur, gerisi imajın içindedir. İkinci derste bunu kuracağız.</p>
+<h2>Sistemin üç katmanı</h2>
+<ol><li><strong>Görüntü katmanı:</strong> Kamera, çözme, model, takip. DeepStream'in işi.</li><li><strong>Mantık katmanı:</strong> Çizgi, bölge, süre, tekrar. Sizin Python kodunuz.</li><li><strong>İş katmanı:</strong> Veritabanı, panel, fabrika sistemi. Olayı alır ve saklar.</li></ol>
+<p>Katmanları ayrı tutun. Kural değişince modele, model değişince panele dokunmazsınız.</p>
+<h2>Alıştırma</h2>
+<p>Şu cümlelerin her biri kare mi, tespit mi, nesne mi, olay mı?</p>
+<ol><li>"7 numaralı kişi 40 saniyedir sahada."</li><li>"Kapı son 30 saniyede iki kez açıldı."</li><li>"Bu resimde üç baret var."</li></ol>
+<p>Yanıtlar: 1'in dayanağı nesnedir, çünkü numarası var; "40 saniye" sınırına bir kural bağlarsanız olay olur. 2 olaydır. 3 tespittir.</p>
+<h2>Kaynaklar</h2>
+<ol><li><a href="https://docs.nvidia.com/metropolis/deepstream/dev-guide/" target="_blank" rel="noopener">NVIDIA, DeepStream SDK Developer Guide</a></li></ol>
+
+                </div>
+            </div>
+            <a class="article__next" href="schoolstream-2-installation.html"><small><span class="l-en " lang="en">Next guide</span><span class="l-tr " lang="tr">Sıradaki rehber</span></small><span class="l-en " lang="en">SchoolStream 2: Installation, testing every link</span><span class="l-tr " lang="tr">SchoolStream 2: Kurulum, her halkayı sınayarak</span></a>
+        </article>
+    </main>
+
+<!-- Footer Section Begin -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__top">
+                <div class="row">
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__logo">
+                            <a href="../index.html">
+                                <h3 class="footer-logo-text">Muhammed Talha Yayla</h3>
+                                <span class="footer-logo-subtitle" data-i18n="logo.role">AI & Computer Vision Engineer</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="footer__top__social">
+                            <a href="mailto:talha.muhammed.yayla@gmail.com" title="Email"><i class="fa fa-envelope"></i></a>
+                            <a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener" title="LinkedIn"><i class="fa fa-linkedin"></i></a>
+                            <a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener" title="GitHub"><i class="fa fa-github"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__option">
+                <div class="row">
+                    <div class="col-lg-5 col-md-6 col-sm-6">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.about.title">About</h5>
+                            <p data-i18n="footer.about.desc">AI & Computer Vision Engineer at İLGE AI, formerly AISOFT. 42 School and Istanbul University. Building computer vision systems and industrial AI from Turkey.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.nav.title">Navigation</h5>
+                            <ul>
+                                <li><a href="../index.html" data-i18n="nav.home">Home</a></li>
+                                <li><a href="../about.html" data-i18n="nav.about">About</a></li>
+                                <li><a href="../projects.html" data-i18n="nav.projects">Projects</a></li>
+                                <li><a href="../articles.html" data-i18n="nav.articles">Articles</a></li>
+                                <li><a href="../guides.html" data-i18n="nav.guides">Guides</a></li>
+                                <li><a href="../contact.html" data-i18n="nav.contact">Contact</a></li>
+                                <li><a href="https://github.com/mtalhaYAYLA" target="_blank" rel="noopener">GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-3 col-sm-3">
+                        <div class="footer__option__item">
+                            <h5 data-i18n="footer.contact.title">Contact</h5>
+                            <ul>
+                                <li><a href="mailto:talha.muhammed.yayla@gmail.com">talha.muhammed.yayla@gmail.com</a></li>
+                                <li><a href="https://www.linkedin.com/in/muhammed-talha-yayla/" target="_blank" rel="noopener">LinkedIn</a></li>
+                                <li><a href="../files/Muhammed_Talha_Yayla_CV_EN.pdf" data-i18n-href="../files/Muhammed_Talha_Yayla_CV_{LANG}.pdf" download data-i18n="footer.contact.cv">Download CV</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer__copyright">
+                <div class="row">
+                    <div class="col-lg-12 text-center">
+                        <p class="footer__copyright__text">
+                            Copyright &copy; <span id="year"></span> Muhammed Talha Yayla. <span data-i18n="footer.copyright">All rights reserved.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Footer Section End -->
+
+    <!-- Js Plugins -->
+    <script src="../js/jquery-3.3.1.min.js"></script>
+    <script src="../js/jquery.slicknav.js"></script>
+    <script src="../js/main.js?v=ecb35103"></script>
+    <script src="../js/i18n.js?v=6e062a78"></script>
+</body>
+
+</html>
