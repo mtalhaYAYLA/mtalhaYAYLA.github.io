@@ -80,7 +80,7 @@
         <article class="article__inner">
             <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
             <div class="l-en" lang="en">
-                <p class="article__meta">23 December 2026 · 5 min read · SchoolStream 6/8</p>
+                <p class="article__meta">23 December 2026 · 6 min read · SchoolStream 6/8</p>
                 <h1>SchoolStream 6: Plug in your own model</h1>
                 <p class="article__lead">How do you change the model without breaking the pipeline? A silent label mistake, a file path that costs 6 seconds at every start, and a small check that catches both.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-6-your-own-model.svg" alt="" width="1200" height="420">
@@ -90,6 +90,9 @@
 <p>Imagine turning a pipeline that finds hard hats into one that finds doors. The model knows four classes: <code>door</code>, <code>hinged</code>, <code>knob</code>, <code>lever</code>.</p>
 <div class="article__table"><table><thead><tr><th scope="col">Place</th><th scope="col">What it says</th><th scope="col">What it must match</th></tr></thead><tbody><tr><td>Model (<code>.onnx</code>)</td><td>Class 0, 1, 2, 3</td><td>The order used in training</td></tr><tr><td><code>labels.txt</code></td><td>One name per line</td><td>The order in the model</td></tr><tr><td><code>num-detected-classes</code></td><td>Number of classes</td><td>The number of lines</td></tr><tr><td>Your application's class list</td><td>Number and name</td><td><code>labels.txt</code></td></tr></tbody></table></div>
 <p>The model knows no names, it only gives numbers. The fact that "zero is a door" lives in the <code>data.yaml</code> file you trained with. Copy the list from there, not from memory.</p>
+<h2>Five words you need</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Word</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>best.pt</code></td><td>The model that comes out of training. PyTorch reads it, DeepStream does not</td></tr><tr><td>ONNX</td><td>A shared format for models. Different programs can open the same file</td></tr><tr><td>TensorRT</td><td>NVIDIA's tool that speeds a model up for a particular card</td></tr><tr><td><code>.engine</code></td><td>The ready file TensorRT produces. It usually does not work on another card model</td></tr><tr><td>Batch</td><td>The number of frames given to the model at once</td></tr></tbody></table></div>
+<p>The path is always the same: <code>best.pt</code> → <code>model.onnx</code> → <code>.engine</code>. You do the first step, DeepStream does the second by itself at the first start.</p>
 <h2>Step 1: Export the model</h2>
 <pre tabindex="0"><code>from ultralytics import YOLO
 model = YOLO(&#x27;best.pt&#x27;)
@@ -122,6 +125,8 @@ model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine</code></pre>
 <p>Its output for a label file with a changed order (<code>sinif</code> means class):</p>
 <pre tabindex="0"><code>sinif 1: labels=knob, json=hinged
 sinif 2: labels=hinged, json=knob</code></pre>
+<p>Read the first line like this: when the model gives number 1, DeepStream writes <code>knob</code> on the screen while your application takes the same number for <code>hinged</code>. The script checks these in order:</p>
+<ol><li>Are <code>labels.txt</code> and the application's class list in the same order?</li><li>Does <code>num-detected-classes</code> equal the number of labels?</li><li>Does <code>batch-size</code> cover the number of cameras?</li><li>Is the <code>b</code> number in the <code>.engine</code> file name large enough for that batch?</li><li>Is the camera list empty?</li></ol>
 <p>If it finds a problem it exits with an error code; put it on the first line of your start script and the application never starts with settings that disagree.</p>
 <p>It has one limit: the script compares the files with each other and does not know what is inside the model. If every file carries the same wrong order, it says "OK". Only the test video catches that.</p>
 <h2>Exercise</h2>
@@ -133,7 +138,7 @@ sinif 2: labels=hinged, json=knob</code></pre>
                 </div>
             </div>
             <div class="l-tr" lang="tr">
-                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 6/8</p>
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · SchoolStream 6/8</p>
                 <h1>SchoolStream 6: Kendi modelinizi takın</h1>
                 <p class="article__lead">Yeni bir model hattı bozmadan nasıl değişir? Sessiz kalan etiket hatası, her açılışta 6 saniye yiyen dosya yolu ve ikisini de yakalayan küçük bir kontrol.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-6-your-own-model.svg" alt="" width="1200" height="420">
@@ -143,6 +148,9 @@ sinif 2: labels=hinged, json=knob</code></pre>
 <p>Baret tanıyan bir hattı kapı tanıyacak hâle getirdiğinizi düşünün. Model dört sınıf bilsin: <code>door</code>, <code>hinged</code>, <code>knob</code>, <code>lever</code>.</p>
 <div class="article__table"><table><thead><tr><th scope="col">Yer</th><th scope="col">Ne söyler</th><th scope="col">Neyle aynı olmalı</th></tr></thead><tbody><tr><td>Model (<code>.onnx</code>)</td><td>Sınıf 0, 1, 2, 3</td><td>Eğitimdeki sırayla</td></tr><tr><td><code>labels.txt</code></td><td>Her satır bir ad</td><td>Modelin sırasıyla</td></tr><tr><td><code>num-detected-classes</code></td><td>Sınıf sayısı</td><td>Satır sayısıyla</td></tr><tr><td>Uygulamanızın sınıf listesi</td><td>Numara ve ad</td><td><code>labels.txt</code> ile</td></tr></tbody></table></div>
 <p>Model ad bilmez, yalnızca numara verir. "Sıfır numara kapıdır" bilgisi eğitimde kullandığınız <code>data.yaml</code> dosyasındadır. Listeyi hafızadan değil, oradan kopyalayın.</p>
+<h2>Bilmeniz gereken beş kelime</h2>
+<div class="article__table"><table><thead><tr><th scope="col">Kelime</th><th scope="col">Ne demek</th></tr></thead><tbody><tr><td><code>best.pt</code></td><td>Eğitimden çıkan model. PyTorch okur, DeepStream okumaz</td></tr><tr><td>ONNX</td><td>Modelin ortak biçimi. Farklı programlar aynı dosyayı açabilir</td></tr><tr><td>TensorRT</td><td>NVIDIA'nın, modeli belli bir karta göre hızlandıran aracı</td></tr><tr><td><code>.engine</code></td><td>TensorRT'nin ürettiği hazır dosya. Başka kart modelinde genelde çalışmaz</td></tr><tr><td>Batch</td><td>Modele tek seferde verilen kare sayısı</td></tr></tbody></table></div>
+<p>Yol hep aynıdır: <code>best.pt</code> → <code>model.onnx</code> → <code>.engine</code>. İlk adımı siz yaparsınız, ikincisini DeepStream ilk açılışta kendisi yapar.</p>
 <h2>1. Adım: Modeli dışa aktarın</h2>
 <pre tabindex="0"><code>from ultralytics import YOLO
 model = YOLO(&#x27;best.pt&#x27;)
@@ -175,6 +183,8 @@ model-engine-file=/ders/model.onnx_b1_gpu0_fp16.engine</code></pre>
 <p>Sırası değişmiş bir etiket dosyasında çıktısı:</p>
 <pre tabindex="0"><code>sinif 1: labels=knob, json=hinged
 sinif 2: labels=hinged, json=knob</code></pre>
+<p>İlk satırı şöyle okuyun: model 1 numarayı verdiğinde DeepStream ekrana <code>knob</code> yazar, uygulamanız ise aynı numarayı <code>hinged</code> sanır. Betik sırayla şunlara bakar:</p>
+<ol><li><code>labels.txt</code> ile uygulamanın sınıf listesi aynı sırada mı?</li><li><code>num-detected-classes</code>, etiket sayısına eşit mi?</li><li><code>batch-size</code>, kamera sayısını karşılıyor mu?</li><li><code>.engine</code> dosyasının adındaki <code>b</code> sayısı bu gruba yetiyor mu?</li><li>Kamera listesi boş mu?</li></ol>
 <p>Sorun bulursa hata koduyla çıkar; açılış betiğinin ilk satırına koyarsanız uyumsuz ayarla uygulama hiç başlamaz.</p>
 <p>Bir sınırı var: betik dosyaları birbiriyle karşılaştırır, modelin içini bilmez. Bütün dosyalar aynı yanlış sırayı taşıyorsa "tamam" der. Onu yalnızca deneme videosu yakalar.</p>
 <h2>Alıştırma</h2>

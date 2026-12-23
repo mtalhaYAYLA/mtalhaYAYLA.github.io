@@ -80,7 +80,7 @@
         <article class="article__inner">
             <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
             <div class="l-en" lang="en">
-                <p class="article__meta">23 December 2026 · 3 min read · SchoolStream 8/8</p>
+                <p class="article__meta">23 December 2026 · 5 min read · SchoolStream 8/8</p>
                 <h1>SchoolStream 8: When should we take a photo?</h1>
                 <p class="article__lead">The rule "take a photo if seen 3 times" took 6,799 photos of 20 visits in one hour. Here is the version that takes 20, and the three differences between them.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-8-when-to-save.svg" alt="" width="1200" height="420">
@@ -123,6 +123,13 @@ seen at 7 s → 3 → PHOTO</code></pre>
         # 3) one photo per object
         v[&#x27;done&#x27;] = True
         return True</code></pre>
+<h3>What does the code do?</h3>
+<p><code>hit</code> is called every time an object is seen and answers one question: "Should I take a photo now?" <code>key</code> holds the camera and the track number together, so the same number on two cameras does not get mixed up.</p>
+<p>Four things are kept for each object:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Field</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>n</code></td><td>How many samples were counted</td></tr><tr><td><code>last</code></td><td>Time of the last counted sample</td></tr><tr><td><code>done</code></td><td>Whether its photo was taken</td></tr><tr><td><code>t</code></td><td>When it was last seen</td></tr></tbody></table></div>
+<p>Let us follow one person. The camera gives 30 frames per second:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Time</th><th scope="col">What happens</th><th scope="col"><code>n</code></th></tr></thead><tbody><tr><td>0.00 s</td><td>First sighting, counted</td><td>1</td></tr><tr><td>0.03–0.97 s</td><td>Seen, but 1 second has not passed, not counted</td><td>1</td></tr><tr><td>Second 1</td><td>Counted</td><td>2</td></tr><tr><td>Second 2</td><td>Counted, <strong>photo taken</strong></td><td>3</td></tr><tr><td>After that</td><td><code>done</code> is true, no more photos</td><td>grows</td></tr><tr><td>30 s after leaving</td><td>The entry is deleted</td><td>none</td></tr></tbody></table></div>
+<p>A false detection of 3 frames is over in 0.1 seconds, <code>n</code> stays at 1 and no photo is taken. Starting <code>last</code> at <code>-1e9</code> makes the first sighting count at once.</p>
 <p>20 visits, 20 photos, no false ones. The price is delay: the photo is taken about 2 seconds after the person appears. For events fast enough to be over by then, make <code>gap</code> smaller.</p>
 <h2>The invisible line: Forgetting</h2>
 <p>Rule 3 had one more problem. It added an entry to the dictionary for every track number and never deleted any. After one hour 80 entries were left, against 1 or 2 with rule 4.</p>
@@ -139,7 +146,7 @@ seen at 7 s → 3 → PHOTO</code></pre>
                 </div>
             </div>
             <div class="l-tr" lang="tr">
-                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 8/8</p>
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · SchoolStream 8/8</p>
                 <h1>SchoolStream 8: Fotoğraf ne zaman çekilsin?</h1>
                 <p class="article__lead">"3 kez görürse fotoğraf çek" kuralı bir saatte 20 ziyaret için 6.799 fotoğraf çekti. Aynı kuralın 20 fotoğraf çeken hâli ve aradaki üç fark.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-8-when-to-save.svg" alt="" width="1200" height="420">
@@ -182,6 +189,13 @@ seen at 7 s → 3 → PHOTO</code></pre>
         # 3) nesne basina bir fotograf
         v[&#x27;done&#x27;] = True
         return True</code></pre>
+<h3>Kod ne yapıyor?</h3>
+<p><code>hit</code>, bir nesne her görüldüğünde çağrılır ve tek bir soruyu yanıtlar: "Şimdi fotoğraf çekeyim mi?" <code>key</code>, kamera ile takip numarasını birlikte taşır; iki kamerada aynı numara çıkarsa karışmasınlar.</p>
+<p>Her nesne için dört bilgi saklanır:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Alan</th><th scope="col">Anlamı</th></tr></thead><tbody><tr><td><code>n</code></td><td>Kaç örnek sayıldı</td></tr><tr><td><code>last</code></td><td>Son sayılan örneğin zamanı</td></tr><tr><td><code>done</code></td><td>Fotoğrafı çekildi mi</td></tr><tr><td><code>t</code></td><td>En son ne zaman görüldü</td></tr></tbody></table></div>
+<p>Bir kişiyi izleyelim. Kamera saniyede 30 kare veriyor:</p>
+<div class="article__table"><table><thead><tr><th scope="col">Zaman</th><th scope="col">Ne olur</th><th scope="col"><code>n</code></th></tr></thead><tbody><tr><td>0,00 sn</td><td>İlk görülme, sayılır</td><td>1</td></tr><tr><td>0,03–0,97 sn</td><td>Görülür ama 1 saniye dolmadı, sayılmaz</td><td>1</td></tr><tr><td>1. saniye</td><td>Sayılır</td><td>2</td></tr><tr><td>2. saniye</td><td>Sayılır, <strong>fotoğraf çekilir</strong></td><td>3</td></tr><tr><td>Sonrası</td><td><code>done</code> doğru, bir daha çekilmez</td><td>artar</td></tr><tr><td>Gittikten 30 sn sonra</td><td>Kaydı silinir</td><td>yok</td></tr></tbody></table></div>
+<p>3 karelik sahte tespit 0,1 saniyede biter, <code>n</code> 1'de kalır ve fotoğraf çekilmez. <code>last</code> alanının <code>-1e9</code> ile başlaması ilk görülmenin hemen sayılmasını sağlar.</p>
 <p>20 ziyaret, 20 fotoğraf, sahte yok. Bedeli gecikmedir: fotoğraf kişi göründükten yaklaşık 2 saniye sonra çekilir. O arada geçip gidecek kadar hızlı olaylar için <code>gap</code> değerini küçültün.</p>
 <h2>Görünmeyen satır: Gideni unutmak</h2>
 <p>Üçüncü kuralda bir sorun daha vardı. Her takip numarası için sözlüğe bir kayıt ekliyor ve hiç silmiyordu. Bir saatin sonunda sözlükte 80 kayıt kaldı, dördüncü kuralda 1–2.</p>

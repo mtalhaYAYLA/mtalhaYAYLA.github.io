@@ -80,7 +80,7 @@
         <article class="article__inner">
             <a class="article__back" href="../guides.html">&larr; <span class="l-en " lang="en">All guides</span><span class="l-tr " lang="tr">Tüm rehberler</span></a>
             <div class="l-en" lang="en">
-                <p class="article__meta">23 December 2026 · 4 min read · SchoolStream 7/8</p>
+                <p class="article__meta">23 December 2026 · 5 min read · SchoolStream 7/8</p>
                 <h1>SchoolStream 7: What colour is the helmet? The trap of averaging HSV</h1>
                 <p class="article__lead">The first idea for finding the colour inside a box never finds red. I measured why, and a short fix, on synthetic images.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-7-object-colour.svg" alt="" width="1200" height="420">
@@ -119,6 +119,9 @@ def name(h):
     if h &lt; 40: return &#x27;yellow&#x27;
     if h &lt; 85: return &#x27;green&#x27;
     return &#x27;blue&#x27; if h &lt; 130 else &#x27;other&#x27;</code></pre>
+<h3>What does the code do?</h3>
+<ol><li><strong>It drops the edges.</strong> <code>h//4:3*h//4</code> means the middle half of the height, and the width is cut the same way. What remains is a quarter of the box and almost all of it is helmet.</li><li><strong>It converts to HSV.</strong> <code>reshape(-1, 3)</code> turns the image into a long list with one pixel per row: hue, saturation, value.</li><li><strong>It removes colourless pixels.</strong> A pixel with saturation of 60 or less is grey or white, one with value of 40 or less is nearly black. The hue of both is random, so they do not vote.</li><li><strong>It decides on white.</strong> If more than half of the pixels were removed there is no clear colour; the result is <code>white</code>. A black or grey helmet also lands here, so check the value separately if you have them on site.</li><li><strong>It counts the votes.</strong> Every pixel picks a name from its hue and the most picked name wins. A pixel at 0 and a pixel at 179 both say <code>red</code>, so they no longer cancel each other.</li></ol>
+<p>A small example: say 6 of 10 pixels have hue 1 and 4 have hue 178. The average is (6×1 + 4×178) / 10 = 71.8, which is green. The vote says red, 10 to 0.</p>
 <p>How often each method was right, averaged over the three lights:</p>
 <div class="article__table"><table><thead><tr><th scope="col">Helmet</th><th scope="col">Whole box, average</th><th scope="col">Middle, average</th><th scope="col">Middle, vote</th></tr></thead><tbody><tr><td>Red</td><td>0%</td><td>0%</td><td>100%</td></tr><tr><td>Yellow</td><td>33%</td><td>100%</td><td>100%</td></tr><tr><td>Green</td><td>86%</td><td>100%</td><td>100%</td></tr><tr><td>Blue</td><td>60%</td><td>100%</td><td>100%</td></tr><tr><td>White</td><td>67%</td><td>67%</td><td>67%</td></tr></tbody></table></div>
 <p>Do not be fooled by the 100s: these are clean, synthetic images. The table compares the methods with each other, it does not tell you the success rate in the field.</p>
@@ -138,7 +141,7 @@ def name(h):
                 </div>
             </div>
             <div class="l-tr" lang="tr">
-                <p class="article__meta">23 Aralık 2026 · 3 dk okuma · SchoolStream 7/8</p>
+                <p class="article__meta">23 Aralık 2026 · 4 dk okuma · SchoolStream 7/8</p>
                 <h1>SchoolStream 7: Baret ne renk? HSV ortalamasının tuzağı</h1>
                 <p class="article__lead">Kutunun içindeki rengi bulmanın akla ilk gelen yolu kırmızıyı hiç bulamıyor. Nedenini ve kısa çözümünü yapay görüntülerle ölçtüm.</p>
                 <img class="article__cover" src="../img/articles/schoolstream-7-object-colour.svg" alt="" width="1200" height="420">
@@ -177,6 +180,9 @@ def name(h):
     if h &lt; 40: return &#x27;yellow&#x27;
     if h &lt; 85: return &#x27;green&#x27;
     return &#x27;blue&#x27; if h &lt; 130 else &#x27;other&#x27;</code></pre>
+<h3>Kod ne yapıyor?</h3>
+<ol><li><strong>Kenarları atar.</strong> <code>h//4:3*h//4</code> yüksekliğin ortadaki yarısı demektir, genişlikte de aynısı yapılır. Kalan parça kutunun dörtte biridir ve neredeyse tamamı barettir.</li><li><strong>HSV'ye çevirir.</strong> <code>reshape(-1, 3)</code> resmi, her satırı bir piksel olan uzun bir listeye dönüştürür: ton, doygunluk, parlaklık.</li><li><strong>Renksizleri eler.</strong> Doygunluğu 60 ve altındaki piksel gri ya da beyazdır, parlaklığı 40 ve altındaki neredeyse siyahtır. İkisinin de tonu rastgeledir, bu yüzden oy vermezler.</li><li><strong>Beyaza karar verir.</strong> Piksellerin yarısından fazlası elendiyse ortada belirgin bir renk yoktur; sonuç <code>white</code> olur. Siyah ya da gri bir baret de buraya düşer, sahanızda varsa parlaklığa ayrıca bakın.</li><li><strong>Oyları sayar.</strong> Her piksel tonuna göre bir ad seçer, en çok seçilen ad kazanır. 0'daki piksel de 179'daki piksel de <code>red</code> der, oylar artık birbirini götürmez.</li></ol>
+<p>Küçük bir örnek: 10 pikselin 6'sı 1, 4'ü 178 tonunda olsun. Ortalama (6×1 + 4×178) / 10 = 71,8, yani yeşil. Oylama ise 10'a 0 kırmızı der.</p>
 <p>Üç yöntemin doğru bulma oranı, üç ışığın ortalaması:</p>
 <div class="article__table"><table><thead><tr><th scope="col">Baret</th><th scope="col">Bütün kutu, ortalama</th><th scope="col">Orta bölge, ortalama</th><th scope="col">Orta bölge, oylama</th></tr></thead><tbody><tr><td>Kırmızı</td><td>%0</td><td>%0</td><td>%100</td></tr><tr><td>Sarı</td><td>%33</td><td>%100</td><td>%100</td></tr><tr><td>Yeşil</td><td>%86</td><td>%100</td><td>%100</td></tr><tr><td>Mavi</td><td>%60</td><td>%100</td><td>%100</td></tr><tr><td>Beyaz</td><td>%67</td><td>%67</td><td>%67</td></tr></tbody></table></div>
 <p>%100'lere aldanmayın: bunlar temiz, yapay görüntüler. Tablo yöntemleri birbiriyle karşılaştırır, sahadaki başarıyı söylemez.</p>
